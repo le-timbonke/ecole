@@ -424,6 +424,7 @@
     <button type="button" class="nav-tab" id="tab_BULLETIN">Bulletins &amp; classement</button>
     <button type="button" class="nav-tab" id="tab_RESULTS">Résultats par classe</button>
     <button type="button" class="nav-tab" id="tab_HONNEUR">Tableau d'honneur</button>
+    <button type="button" class="nav-tab" id="tab_COURS">Cours &amp; devoirs</button>
     <button type="button" class="nav-tab" id="tab_DIPLOMES">Diplômes préscolaire</button>
     <button type="button" class="nav-tab" id="tab_SATISF">Satisfecit professionnels</button>
     <button type="button" class="nav-tab" id="tab_GOUV">Gouvernement des élèves</button>
@@ -897,6 +898,22 @@
     <div id="releveSecond" style="margin-top: 1rem;"></div>
   </section>
   <!-- MESSAGERIE INTERNE -->
+  <section id="sec_COURS" class="hidden">
+    <div class="card no-print" id="crsPost" style="margin-bottom:1rem;"></div>
+    <div class="card no-print" id="crsRevise" style="margin-bottom:1rem;"></div>
+    <div class="card no-print" style="margin-bottom:1rem;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn btn-primary" data-crt="ALL">Tout</button>
+        <button type="button" class="btn btn-outline" data-crt="LECON">📘 Leçons</button>
+        <button type="button" class="btn btn-outline" data-crt="DEVOIR">📝 Devoirs</button>
+        <button type="button" class="btn btn-outline" data-crt="REVISION">🔁 Révisions</button>
+        <select id="crsFClasse" style="max-width:190px;"></select>
+        <select id="crsFMat" style="max-width:190px;"></select>
+      </div>
+      <p id="crsErr" style="font-size:0.8rem; color:var(--danger); margin-top:6px;"></p>
+    </div>
+    <div id="crsList"></div>
+  </section>
   <section id="sec_CHAT" class="hidden">
     <div class="card no-print">
       <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Messagerie</h2>
@@ -2620,6 +2637,7 @@ return r('./index');})();
   };
 
   const PERM_LABELS = {
+    cours_edit:    'Publier des leçons, devoirs et révisions',
     dashboard:     'Voir le tableau de bord',
     dashboard_fin: 'Voir les indicateurs financiers',
     notes_view:    'Consulter les notes de toutes les matières',
@@ -2640,7 +2658,7 @@ return r('./index');})();
   const DEFAULT_PERMS = {
     ADMIN:     Object.keys(PERM_LABELS),
     DIRECTION: ['dashboard', 'dashboard_fin', 'notes_view', 'bulletin_all', 'fin_view'],
-    PROF:      ['dashboard', 'notes_edit', 'bulletin_all'],
+    PROF:      ['dashboard', 'notes_edit', 'bulletin_all', 'cours_edit'],
     ELEVE:     ['bulletin_own'],
     PARENT:    ['bulletin_own', 'fin_own'],
     COMPTABLE: ['dashboard', 'dashboard_fin', 'fin_view', 'fin_edit']
@@ -2716,6 +2734,11 @@ return r('./index');})();
       Object.keys(ROLES).forEach(r => { if (!appState.rolePerms[r].includes('chat')) appState.rolePerms[r].push('chat'); });
       if (!appState.rolePerms.DIRECTION.includes('chat_all')) appState.rolePerms.DIRECTION.push('chat_all');
     }
+    if (!appState.permsCours) {
+      appState.permsCours = true;
+      ['ADMIN', 'PROF', 'DIRECTION'].forEach(r => { if (appState.rolePerms[r] && !appState.rolePerms[r].includes('cours_edit')) appState.rolePerms[r].push('cours_edit'); });
+    }
+    if (!Array.isArray(appState.cours)) appState.cours = [];
     if (!Array.isArray(appState.messages)) appState.messages = [];
     if (!appState.presenceCfg) appState.presenceCfg = { n: 2, labels: ['Matin', 'Après-midi'] };
     if (!appState.presence) appState.presence = {};
@@ -3027,9 +3050,131 @@ return r('./index');})();
     }
   });
 
-  const TAB_ORDER = ['DASH', 'NOTES', 'BULLETIN', 'RESULTS', 'HONNEUR', 'DIPLOMES', 'SATISF', 'GOUV', 'PRESENCE', 'EDT', 'CARTES', 'CONFIG', 'FINANCES', 'PAIE', 'BILAN', 'RECH', 'RELEVE', 'MSG', 'CHAT', 'ARCHIVES', 'USERS'];
+
+  // ===== Cours, devoirs et révisions =====
+  const crs = { cloud: new Map(), unsub: null, err: '', type: 'ALL', classe: '', mat: '' };
+  const CRS_T = { LECON: ['📘', 'Leçon'], DEVOIR: ['📝', 'Devoir'], REVISION: ['🔁', 'Révision'] };
+  const crsStaffAll = () => can('cours_edit') || can('bulletin_all') || can('config');
+  const crsCanPost = () => can('cours_edit') || can('config');
+  function crsMyClasses() { return [...new Set(ownStudents().map(s => s.classe))]; }
+  function crsAll() {
+    const l = isCloud() ? Array.from(crs.cloud.values()) : (appState.cours || []);
+    return l.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  }
+  function crsVisible() {
+    const l = crsAll();
+    if (crsStaffAll()) return l;
+    const mine = crsMyClasses(); return l.filter(x => mine.includes(x.classe));
+  }
+  function crsDetach() { if (crs.unsub) { try { crs.unsub(); } catch (e) {} crs.unsub = null; } crs.cloud = new Map(); crs.err = ''; }
+  function crsAttach() {
+    crsDetach(); if (!sync.db) return;
+    let q = sync.db.collection('cours');
+    if (!crsStaffAll()) { const mine = crsMyClasses().slice(0, 10); if (!mine.length) return; q = q.where('classe', 'in', mine); }
+    crs.unsub = q.onSnapshot(snap => {
+      const m = new Map(); snap.forEach(d => m.set(d.id, { id: d.id, ...d.data() })); crs.cloud = m; crs.err = '';
+      if (currentTab === 'COURS') renderCours();
+    }, err => { crs.err = (err && err.message) || 'erreur'; if (currentTab === 'COURS') renderCours(); });
+  }
+  const crsDoneKey = () => 'erp_crs_done_' + (currentUser ? currentUser.id : '');
+  function crsDone() { try { return new Set(JSON.parse(localStorage.getItem(crsDoneKey()) || '[]')); } catch (e) { return new Set(); } }
+  function crsDoneSave(set) { try { localStorage.setItem(crsDoneKey(), JSON.stringify(Array.from(set))); } catch (e) {} }
+  function crsPostClasses() {
+    if (can('config') || !currentUser || currentUser.role !== 'PROF' || !(currentUser.affect || []).length) return appState.classes.map(c => c.nom);
+    return [...new Set(currentUser.affect.map(a => a.classe))];
+  }
+  function renderCours() {
+    const post = document.getElementById('crsPost');
+    if (crsCanPost()) {
+      const cls = crsPostClasses(), cur = (document.getElementById('crClasse') || {}).value;
+      const keep = id => (document.getElementById(id) || {}).value || '';
+      const kT = keep('crType'), kTi = keep('crTitre'), kC = keep('crContenu'), kL = keep('crLien'), kD = keep('crLimite'), kM = keep('crMat');
+      const cl = cls.includes(cur) ? cur : (cls.includes(appState.classe) ? appState.classe : cls[0] || '');
+      const subs = (appState.subjects[cl] || []).map(x => x.nom);
+      post.innerHTML = `<h2 style="font-size:1.05rem; margin-bottom:8px;">Publier un cours, un devoir ou une révision</h2>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px;">
+          <div><label for="crType">Type</label><select id="crType">${Object.entries(CRS_T).map(([k, v]) => `<option value="${k}" ${k === kT ? 'selected' : ''}>${v[0]} ${v[1]}</option>`).join('')}</select></div>
+          <div><label for="crClasse">Classe</label><select id="crClasse">${cls.map(c => `<option ${c === cl ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+          <div><label for="crMat">Matière</label><input type="text" id="crMat" list="crMatList" value="${esc(kM)}" placeholder="ex. Mathématiques" /><datalist id="crMatList">${subs.map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
+          <div id="crLimiteBox"><label for="crLimite">À rendre pour le (devoir)</label><input type="date" id="crLimite" value="${esc(kD)}" /></div>
+        </div>
+        <div style="margin-top:8px;"><label for="crTitre">Titre</label><input type="text" id="crTitre" value="${esc(kTi)}" placeholder="ex. Les fractions — chapitre 3" style="width:100%;" /></div>
+        <div style="margin-top:8px;"><label for="crContenu">Contenu (leçon, consignes, exercices…)</label><textarea id="crContenu" rows="5" style="width:100%;">${esc(kC)}</textarea></div>
+        <div style="margin-top:8px;"><label for="crLien">Lien (facultatif : vidéo, document en ligne…)</label><input type="url" id="crLien" value="${esc(kL)}" placeholder="https://…" style="width:100%;" /></div>
+        <div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="crPublish">Publier pour les élèves de la classe</button></div>`;
+    } else post.innerHTML = '';
+    post.classList.toggle('hidden', !crsCanPost());
+    // révision conseillée (élève / parent)
+    const rv = document.getElementById('crsRevise'); let rhtml = '';
+    if (!crsStaffAll()) {
+      ownStudents().forEach(st => {
+        try {
+          const b = computeStudentBulletin(st), cyc = classCycle(st.classe) || appState.cycle, lim = cyc === 'PRIMAIRE' ? 5 : 10;
+          const weak = b.rows.filter(r => r.moy > 0 && r.moy < lim).sort((a, c) => a.moy - c.moy);
+          const nbRev = nm => crsVisible().filter(x => x.type === 'REVISION' && x.classe === st.classe && String(x.matiere || '').toLowerCase() === String(nm).toLowerCase()).length;
+          rhtml += `<div style="margin-bottom:8px;"><strong>${esc(prenomNom(st.nom))}</strong> (${esc(st.classe)}) — ` + (weak.length ? 'matières à réviser en priorité : ' + weak.map(r => `<button type="button" class="btn btn-outline" data-crmat="${esc(r.nom)}" data-crcl="${esc(st.classe)}" style="padding:2px 8px; margin:2px;">${esc(r.nom)} (${r.moy.toFixed(1)}) · ${nbRev(r.nom)} fiche(s)</button>`).join('') : 'aucune matière en difficulté pour le moment. Continuez ainsi ! 🎉') + '</div>';
+        } catch (e) {}
+      });
+    }
+    rv.innerHTML = rhtml ? '<h2 style="font-size:1.05rem; margin-bottom:8px;">🔁 Page de révision</h2>' + rhtml : '';
+    rv.classList.toggle('hidden', !rhtml);
+    document.querySelectorAll('[data-crt]').forEach(b => { const on = b.dataset.crt === crs.type; b.classList.toggle('btn-primary', on); b.classList.toggle('btn-outline', !on); });
+    const all = crsVisible();
+    const fC = document.getElementById('crsFClasse'), fM = document.getElementById('crsFMat');
+    const classes = [...new Set(all.map(x => x.classe))].sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
+    fC.innerHTML = '<option value="">Toutes les classes</option>' + classes.map(c => `<option ${c === crs.classe ? 'selected' : ''}>${esc(c)}</option>`).join('');
+    const mats = [...new Set(all.filter(x => !crs.classe || x.classe === crs.classe).map(x => x.matiere).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+    fM.innerHTML = '<option value="">Toutes les matières</option>' + mats.map(m => `<option ${m === crs.mat ? 'selected' : ''}>${esc(m)}</option>`).join('');
+    document.getElementById('crsErr').textContent = crs.err ? 'Chargement impossible : ' + crs.err + ' (vérifiez les règles Firestore de la collection « cours »).' : '';
+    const done = crsDone(), list = all.filter(x => (crs.type === 'ALL' || x.type === crs.type) && (!crs.classe || x.classe === crs.classe) && (!crs.mat || x.matiere === crs.mat));
+    const today = todayISO();
+    document.getElementById('crsList').innerHTML = list.length ? list.map(x => {
+      const t = CRS_T[x.type] || ['📄', 'Cours'], ownerOk = can('config') || (currentUser && x.auteurId === currentUser.id);
+      let badge = '';
+      if (x.type === 'DEVOIR' && x.limite) { const late = x.limite < today, isDone = done.has(x.id); badge = `<span style="font-size:0.75rem; padding:2px 8px; border-radius:99px; background:${isDone ? '#dcfce7' : late ? '#fee2e2' : '#fef3c7'}; color:${isDone ? '#166534' : late ? '#991b1b' : '#92400e'};">${isDone ? '✔ Fait' : 'À rendre pour le ' + fmtDate(x.limite)}${late && !isDone ? ' (dépassé)' : ''}</span>`; }
+      const safeLink = /^https?:\/\//i.test(x.lien || '') ? x.lien : '';
+      return `<div class="card" style="margin-bottom:10px;"><div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center;">
+        <div><strong style="font-size:1.02rem;">${t[0]} ${esc(x.titre)}</strong><div style="font-size:0.78rem; color:var(--muted);">${t[1]} • ${esc(x.classe)}${x.matiere ? ' • ' + esc(x.matiere) : ''} • ${esc(x.auteurNom || '')} • ${fmtDate(new Date(x.ts || Date.now()).toISOString().slice(0, 10))}</div></div>${badge}</div>
+        ${x.contenu ? `<div style="white-space:pre-wrap; margin-top:8px; font-size:0.92rem;">${esc(x.contenu)}</div>` : ''}
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">${safeLink ? `<a class="btn btn-outline" href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer">🔗 Ouvrir le lien</a>` : ''}
+        ${x.type === 'DEVOIR' && !crsStaffAll() ? `<button type="button" class="btn btn-outline" data-crdone="${esc(x.id)}">${done.has(x.id) ? 'Marquer non fait' : '✔ Marquer comme fait'}</button>` : ''}
+        ${ownerOk && crsCanPost() ? `<button type="button" class="btn btn-outline" data-crdel="${esc(x.id)}" style="color:var(--danger);">Supprimer</button>` : ''}</div></div>`;
+    }).join('') : '<div class="card"><p style="color:var(--muted);">Aucun contenu pour le moment.</p></div>';
+    const lb = document.getElementById('crLimiteBox'); if (lb) lb.classList.toggle('hidden', (document.getElementById('crType') || {}).value !== 'DEVOIR');
+  }
+  document.getElementById('sec_COURS').addEventListener('click', async (e) => {
+    const d = e.target.dataset || {};
+    if (d.crt) { crs.type = d.crt; return renderCours(); }
+    if (d.crmat) { crs.classe = d.crcl; crs.mat = d.crmat; crs.type = 'REVISION'; return renderCours(); }
+    if (d.crdone) { const set = crsDone(); set.has(d.crdone) ? set.delete(d.crdone) : set.add(d.crdone); crsDoneSave(set); return renderCours(); }
+    if (d.crdel && confirm('Supprimer ce contenu ?')) {
+      try { if (isCloud()) await sync.db.collection('cours').doc(d.crdel).delete(); else { appState.cours = appState.cours.filter(x => x.id !== d.crdel); saveState(false); renderCours(); } }
+      catch (err) { showAlert('Suppression impossible : ' + ((err && err.message) || '')); }
+      return;
+    }
+    if (e.target.id === 'crPublish') {
+      const v = id => document.getElementById(id).value.trim();
+      const titre = v('crTitre'), classe = v('crClasse'); if (!titre || !classe) return alert('Le titre et la classe sont obligatoires.');
+      const type = v('crType');
+      const doc = { type, classe, matiere: v('crMat'), titre: titre.slice(0, 160), contenu: v('crContenu').slice(0, 6000), lien: v('crLien').slice(0, 500), limite: type === 'DEVOIR' ? v('crLimite') : '', auteurId: currentUser.id, auteurNom: currentUser.nom, ts: Date.now() };
+      try {
+        if (isCloud()) { if (!sync.db) return showAlert('Connexion au serveur en cours : réessayez.'); await sync.db.collection('cours').add(doc); }
+        else { doc.id = 'c_' + Date.now() + '_' + Math.floor(Math.random() * 1000); appState.cours.push(doc); saveState(false); }
+        ['crTitre', 'crContenu', 'crLien', 'crLimite'].forEach(id => { document.getElementById(id).value = ''; });
+        showAlert('Publié pour la classe ' + classe + '.'); renderCours();
+      } catch (err) { showAlert('Publication impossible : ' + ((err && err.message) || '')); }
+    }
+  });
+  document.getElementById('sec_COURS').addEventListener('change', (e) => {
+    if (e.target.id === 'crsFClasse') { crs.classe = e.target.value; crs.mat = ''; renderCours(); }
+    else if (e.target.id === 'crsFMat') { crs.mat = e.target.value; renderCours(); }
+    else if (e.target.id === 'crClasse' || e.target.id === 'crType') renderCours();
+  });
+
+  const TAB_ORDER = ['DASH', 'COURS', 'NOTES', 'BULLETIN', 'RESULTS', 'HONNEUR', 'DIPLOMES', 'SATISF', 'GOUV', 'PRESENCE', 'EDT', 'CARTES', 'CONFIG', 'FINANCES', 'PAIE', 'BILAN', 'RECH', 'RELEVE', 'MSG', 'CHAT', 'ARCHIVES', 'USERS'];
   const TABS = {
     DASH:     { label: () => 'Tableau de bord', allowed: () => can('dashboard') },
+    COURS:    { label: () => 'Cours & devoirs', allowed: () => !!currentUser },
     NOTES:    { label: () => can('notes_edit') ? 'Saisie des notes' : 'Consultation des notes', allowed: () => can('notes_view') || can('notes_edit') },
     BULLETIN: { label: () => 'Bulletins & classement', allowed: () => can('bulletin_all') || can('bulletin_own') },
     RESULTS:  { label: () => 'Résultats par classe', allowed: () => can('bulletin_all') },
@@ -3220,7 +3365,7 @@ return r('./index');})();
 
   function updateContextBar() {
     const viewer = isViewerOnly();
-    const show = !!currentTab && currentTab !== 'USERS' && currentTab !== 'PRESENCE' && currentTab !== 'PAIE' && currentTab !== 'CARTES' && currentTab !== 'EDT' && currentTab !== 'RELEVE' && currentTab !== 'MSG' && currentTab !== 'CHAT' && currentTab !== 'ARCHIVES' && !(viewer && currentTab === 'FINANCES');
+    const show = !!currentTab && currentTab !== 'USERS' && currentTab !== 'PRESENCE' && currentTab !== 'PAIE' && currentTab !== 'CARTES' && currentTab !== 'EDT' && currentTab !== 'RELEVE' && currentTab !== 'MSG' && currentTab !== 'COURS' && currentTab !== 'CHAT' && currentTab !== 'ARCHIVES' && !(viewer && currentTab === 'FINANCES');
     document.getElementById('contextBar').classList.toggle('hidden', !show);
     document.getElementById('classeBox').classList.toggle('hidden', viewer);
     document.getElementById('cycleBox').classList.toggle('hidden', viewer);
@@ -5783,6 +5928,7 @@ return r('./index');})();
     if (currentTab === 'DASH') renderDash();
     if (currentTab === 'RESULTS') renderResults();
     if (currentTab === 'HONNEUR') renderHonneur();
+    if (currentTab === 'COURS') renderCours();
     if (currentTab === 'DIPLOMES') renderDiplomes();
     if (currentTab === 'SATISF') renderSatisf();
     if (currentTab === 'GOUV') renderGouv();
@@ -6956,7 +7102,7 @@ let pendingPhoto = null;
   }
   function cloudSignOut() {
     if (!isCloud()) return;
-    try { if (sync.unsub) sync.unsub(); if (sync.unsubProf) sync.unsubProf(); chatDetach(); } catch (e) {}
+    try { if (sync.unsub) sync.unsub(); if (sync.unsubProf) sync.unsubProf(); chatDetach(); crsDetach(); } catch (e) {}
     sync.unsub = null; sync.unsubProf = null; sync.db = null; sync.profReady = false; sync.profJ = {}; sync.remote = new Map(); sync.first = true;
     clearTimeout(sync.retry);
     syncStatus('off');
@@ -7059,6 +7205,7 @@ let pendingPhoto = null;
       }, err => syncStatus('error', err && err.message));
       if (isCloud() && currentUser.role === 'ADMIN') attachProfiles();
       if (isCloud() && can('chat')) chatAttach();
+      if (isCloud()) crsAttach();
     } catch (err) {
       sync.db = null;
       syncStatus(navigator.onLine ? 'error' : 'offline', err && err.message);
