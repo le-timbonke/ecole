@@ -40,6 +40,52 @@
     .nav-tabs { display: flex; gap: 1.5rem; overflow-x: auto; }
     .nav-tab { border: none; background: transparent; padding: 0.9rem 0; font-weight: 600; font-size: 0.9rem; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
     .nav-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    /* Menu latéral (hamburger) */
+    .menu-btn { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35); border-radius: 10px; width: 42px; height: 40px; padding: 0; display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; cursor: pointer; margin-right: 10px; flex: 0 0 auto; }
+    .menu-btn span { display: block; width: 22px; height: 3px; background: #fff; border-radius: 2px; }
+    .menu-btn:hover { background: rgba(255,255,255,.28); }
+    #mainNav { padding: 0; backdrop-filter: none; position: fixed; top: 0; left: 0; bottom: 0; width: 300px; max-width: 86vw; background: #fff; z-index: 1001; transform: translateX(-105%); transition: transform .22s ease; box-shadow: 6px 0 28px rgba(0,0,0,.28); overflow-y: auto; border: 0; }
+    #mainNav.open { transform: none; }
+    #mainNav .nav-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: var(--primary-dark, #064e3b); color: #fff; position: sticky; top: 0; z-index: 1; }
+    #mainNav .nav-head button { background: transparent; border: 0; color: #fff; font-size: 1.3rem; cursor: pointer; }
+    #mainNav .nav-tabs { flex-direction: column; gap: 2px; padding: 10px; overflow: visible; max-width: none; margin: 0; }
+    #mainNav .nav-tab { width: 100%; text-align: left; border-radius: 10px; padding: .72rem .9rem; white-space: normal; font-size: .92rem; }
+    #navOverlay { position: fixed; inset: 0; background: rgba(0,0,0,.42); z-index: 1000; display: none; }
+    #navOverlay.open { display: block; }
+    /* Diplômes, satisfecits, gouvernement */
+    .dipl { position: relative; border: 6px double #b8860b; outline: 2px solid #0b5d4b; outline-offset: -14px; border-radius: 6px; padding: 26px 34px; margin: 0 auto 1.2rem; max-width: 1050px; aspect-ratio: 297/205; display: flex; flex-direction: column; justify-content: space-between; background: #fffdf5; text-align: center; page-break-after: always; break-after: page; box-sizing: border-box; }
+    .dipl .d-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: .74rem; font-weight: 700; line-height: 1.3; text-align: left; }
+    .dipl .d-head .d-mid { text-align: center; flex: 1; }
+    .dipl .d-logo { width: 78px; height: 78px; object-fit: contain; }
+    .dipl h2.d-title { font-family: Georgia, 'Times New Roman', serif; font-size: 2.3rem; color: #0b5d4b; letter-spacing: 3px; text-transform: uppercase; margin: 4px 0 0; }
+    .dipl .d-sub { font-size: .95rem; color: #555; }
+    .dipl .d-name { font-family: Georgia, serif; font-style: italic; font-size: 2rem; color: #7a1f1f; border-bottom: 2px dotted #b8860b; display: inline-block; padding: 0 20px; }
+    .dipl .d-photo { width: 98px; height: 122px; object-fit: cover; border: 3px solid #b8860b; border-radius: 6px; background: #eee; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.6rem; color: #888; }
+    .dipl .d-text { font-size: 1.05rem; line-height: 1.5; max-width: 760px; margin: 0 auto; }
+    .dipl .d-sign { display: flex; justify-content: space-between; font-size: .85rem; font-weight: 700; padding: 0 30px; }
+    .dipl .d-sign div { min-width: 190px; }
+    .dipl .d-sign span { display: block; height: 38px; }
+    .dipl-off { opacity: .35; }
+    .dipl-bar { display: flex; gap: 8px; align-items: center; justify-content: center; margin-bottom: 6px; font-size: .82rem; flex-wrap: wrap; }
+    .gv-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 8px 0 14px; }
+    .gv-card { width: 168px; border: 2px solid var(--primary, #0b5d4b); border-radius: 12px; padding: 8px; text-align: center; background: #fff; }
+    .gv-card.top { width: 210px; border-color: #b8860b; background: #fffdf0; }
+    .gv-card .gv-ph { width: 62px; height: 78px; object-fit: cover; border-radius: 6px; border: 2px solid #ddd; display: inline-flex; align-items: center; justify-content: center; background: #f1f5f9; color: #94a3b8; font-weight: 800; }
+    .gv-card.top .gv-ph { width: 78px; height: 98px; }
+    .gv-card .gv-t { font-weight: 800; font-size: .78rem; color: var(--primary, #0b5d4b); text-transform: uppercase; margin-top: 4px; }
+    .gv-card .gv-n { font-weight: 700; font-size: .88rem; }
+    .gv-card .gv-c { font-size: .72rem; color: #64748b; }
+    .gv-lines { text-align: center; color: #b8860b; line-height: 1; font-size: 1.1rem; }
+    @media print {
+      .dipl-off { display: none !important; }
+      .dipl { max-width: none; width: 100%; aspect-ratio: auto; margin: 0; }
+      .dipl { page-break-after: auto !important; break-after: auto !important; height: 182mm; overflow: hidden; }
+      .dipl-wrap { page-break-after: always; break-after: page; }
+      #diplArea .dipl-wrap:last-child, #satArea .dipl-wrap:last-child { page-break-after: auto; break-after: auto; }
+      body.print-dipl { background: #fff; }
+      .gv-card { break-inside: avoid; }
+    }
+
     main { padding: 1.5rem; }
     .card { background: var(--card); border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 1.5rem; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
@@ -344,6 +390,7 @@
 <header class="no-print">
   <div class="container header-flex">
     <div class="brand">
+    <button type="button" class="menu-btn" id="btnMenu" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button>
       <div class="logo">GS</div>
       <div>
         <h1 style="font-size: 1.15rem;" id="appTitle">GESTION SCOLAIRE</h1>
@@ -359,13 +406,18 @@
   </div>
 </header>
 
-<nav id="mainNav" class="no-print">
-  <div class="container nav-tabs">
+<div id="navOverlay" class="no-print"></div>
+<nav id="mainNav" class="no-print" aria-label="Menu principal">
+  <div class="nav-head"><strong>☰ Menu</strong><button type="button" id="btnNavClose" aria-label="Fermer">✕</button></div>
+  <div class="nav-tabs">
     <button type="button" class="nav-tab" id="tab_DASH">Tableau de bord</button>
     <button type="button" class="nav-tab" id="tab_NOTES">Saisie des notes</button>
     <button type="button" class="nav-tab" id="tab_BULLETIN">Bulletins &amp; classement</button>
     <button type="button" class="nav-tab" id="tab_RESULTS">Résultats par classe</button>
     <button type="button" class="nav-tab" id="tab_HONNEUR">Tableau d'honneur</button>
+    <button type="button" class="nav-tab" id="tab_DIPLOMES">Diplômes préscolaire</button>
+    <button type="button" class="nav-tab" id="tab_SATISF">Satisfecit professionnels</button>
+    <button type="button" class="nav-tab" id="tab_GOUV">Gouvernement des élèves</button>
     <button type="button" class="nav-tab" id="tab_PRESENCE">Contrôle de présence</button>
     <button type="button" class="nav-tab" id="tab_EDT">Emplois du temps</button>
     <button type="button" class="nav-tab" id="tab_CARTES">Cartes scolaires</button>
@@ -617,7 +669,7 @@
       <h2 style="font-size: 1.05rem; margin-bottom: 1rem;">Classes &amp; frais de scolarité (GNF)</h2>
       <form id="formAddClass" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem;">
         <input type="text" id="newClassName" placeholder="Nom de la classe (ex. 6ème B)..." style="flex: 1; min-width: 180px;" required />
-        <select id="newClassCycle" style="width: 220px;"><option value="COLLEGE">Collège / Lycée (/20)</option><option value="PRIMAIRE">Primaire (/10)</option></select>
+        <select id="newClassCycle" style="width: 220px;"><option value="COLLEGE">Collège / Lycée (/20)</option><option value="PRIMAIRE">Primaire (/10)</option><option value="PRESCOLAIRE">Préscolaire (Petite / Moyenne / Grande Section)</option></select>
         <select id="newClassCopy" style="width: 240px;" title="Matières de la nouvelle classe"></select>
         <button type="submit" class="btn btn-dark">+ Créer la classe</button>
       </form>
@@ -968,6 +1020,42 @@
       <button type="button" class="btn btn-primary no-print" id="btnPrintHonneur">Imprimer / Enregistrer en PDF</button>
     </div>
     <div class="card" id="honArea"></div>
+  </section>
+
+  <!-- DIPLÔMES PRÉSCOLAIRE -->
+  <section id="sec_DIPLOMES" class="hidden">
+    <div class="flex-between no-print" style="margin-bottom: 1rem; gap:8px; flex-wrap:wrap;">
+      <div><h2 style="font-size: 1.15rem;">Diplômes de mérite — Préscolaire</h2>
+      <p style="font-size: 0.82rem; color: var(--muted);">Petite, Moyenne et Grande Section. Choisissez la classe et la distinction ; décochez les enfants à ne pas imprimer.</p></div>
+      <button type="button" class="btn btn-primary" id="btnPrintDipl">Imprimer / Enregistrer en PDF</button>
+    </div>
+    <div class="card no-print" style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:1rem;">
+      <div><label for="diplClasse">Classe</label><select id="diplClasse"></select></div>
+      <div><label for="diplMention">Distinction (par défaut)</label><select id="diplMention"></select></div>
+      <div><label for="diplDate">Date</label><input type="date" id="diplDate" /></div>
+      <button type="button" class="btn btn-outline" id="btnDiplAll">Tout cocher / décocher</button>
+    </div>
+    <div id="diplArea"></div>
+  </section>
+  <!-- SATISFECIT PROFESSIONNEL -->
+  <section id="sec_SATISF" class="hidden">
+    <div class="flex-between no-print" style="margin-bottom: 1rem; gap:8px; flex-wrap:wrap;">
+      <div><h2 style="font-size: 1.15rem;">Satisfecit professionnel</h2>
+      <p style="font-size: 0.82rem; color: var(--muted);">Récompensez les enseignants qui se distinguent : certificat personnalisé avec le logo de l'école et la photo de l'enseignant.</p></div>
+      <button type="button" class="btn btn-primary" id="btnPrintSatisf">Imprimer / Enregistrer en PDF</button>
+    </div>
+    <div class="card no-print" id="satForm" style="margin-bottom:1rem;"></div>
+    <div id="satArea"></div>
+  </section>
+  <!-- GOUVERNEMENT DES ÉLÈVES -->
+  <section id="sec_GOUV" class="hidden">
+    <div class="flex-between no-print" style="margin-bottom: 1rem; gap:8px; flex-wrap:wrap;">
+      <div><h2 style="font-size: 1.15rem;">Gouvernement des élèves</h2>
+      <p style="font-size: 0.82rem; color: var(--muted);">Du Président jusqu'au dernier membre du gouvernement. L'ordre du tableau est l'ordre hiérarchique.</p></div>
+      <button type="button" class="btn btn-primary" id="btnPrintGouv">Imprimer / Enregistrer en PDF</button>
+    </div>
+    <div class="card no-print" id="gouvForm" style="margin-bottom:1rem;"></div>
+    <div class="card" id="gouvArea"></div>
   </section>
 
   <!-- CONTRÔLE DE PRÉSENCE -->
@@ -2380,7 +2468,10 @@ return r('./index');})();
     periode: 'S1',
     classes: [
       { nom: '10ème Année A', cycle: 'COLLEGE' },
-      { nom: 'CM2', cycle: 'PRIMAIRE' }
+      { nom: 'CM2', cycle: 'PRIMAIRE' },
+      { nom: 'Petite Section', cycle: 'PRIMAIRE', niveau: 'PRESCOLAIRE' },
+      { nom: 'Moyenne Section', cycle: 'PRIMAIRE', niveau: 'PRESCOLAIRE' },
+      { nom: 'Grande Section', cycle: 'PRIMAIRE', niveau: 'PRESCOLAIRE' }
     ],
     subjects: {
       PRIMAIRE: [
@@ -2578,6 +2669,18 @@ return r('./index');})();
     if (!appState.presence) appState.presence = {};
     if (!appState.paie) appState.paie = {};
     if (!appState.depenses || Array.isArray(appState.depenses)) appState.depenses = {};
+    ['gouv', 'satisf', 'dipl'].forEach(k => { if (!appState[k] || Array.isArray(appState[k])) appState[k] = {}; });
+    if (Array.isArray(appState.classes) && !appState.prescoV1) {
+      appState.prescoV1 = true;
+      ['Petite Section', 'Moyenne Section', 'Grande Section'].forEach(nm => {
+        if (appState.classes.some(c => c.nom.toLowerCase() === nm.toLowerCase())) return;
+        appState.classes.push({ nom: nm, cycle: 'PRIMAIRE', niveau: 'PRESCOLAIRE' });
+        appState.subjects = appState.subjects || {}; appState.fees = appState.fees || {};
+        if (!appState.subjects[nm]) appState.subjects[nm] = [{ id: 'ps1', nom: 'Langage', coef: 1 }, { id: 'ps2', nom: 'Graphisme et écriture', coef: 1 }, { id: 'ps3', nom: 'Éveil et découverte', coef: 1 }, { id: 'ps4', nom: 'Activités manuelles', coef: 1 }, { id: 'ps5', nom: 'Éducation physique', coef: 1 }];
+        if (!appState.fees[nm]) appState.fees[nm] = clone(DEFAULT_FEES.PRIMAIRE);
+      });
+    }
+    sortClasses();
     if (!Array.isArray(appState.employes)) appState.employes = [
       { id: 'm1', nom: 'M. Soumah', fonction: 'Enseignant', type: 'HORAIRE', montant: 45000 },
       { id: 'm2', nom: 'Mme Barry', fonction: 'Enseignant', type: 'MENSUEL', montant: 1850000 },
@@ -2872,13 +2975,16 @@ return r('./index');})();
     }
   });
 
-  const TAB_ORDER = ['DASH', 'NOTES', 'BULLETIN', 'RESULTS', 'HONNEUR', 'PRESENCE', 'EDT', 'CARTES', 'CONFIG', 'FINANCES', 'PAIE', 'BILAN', 'RECH', 'RELEVE', 'MSG', 'CHAT', 'ARCHIVES', 'USERS'];
+  const TAB_ORDER = ['DASH', 'NOTES', 'BULLETIN', 'RESULTS', 'HONNEUR', 'DIPLOMES', 'SATISF', 'GOUV', 'PRESENCE', 'EDT', 'CARTES', 'CONFIG', 'FINANCES', 'PAIE', 'BILAN', 'RECH', 'RELEVE', 'MSG', 'CHAT', 'ARCHIVES', 'USERS'];
   const TABS = {
     DASH:     { label: () => 'Tableau de bord', allowed: () => can('dashboard') },
     NOTES:    { label: () => can('notes_edit') ? 'Saisie des notes' : 'Consultation des notes', allowed: () => can('notes_view') || can('notes_edit') },
     BULLETIN: { label: () => 'Bulletins & classement', allowed: () => can('bulletin_all') || can('bulletin_own') },
     RESULTS:  { label: () => 'Résultats par classe', allowed: () => can('bulletin_all') },
     HONNEUR:  { label: () => "Tableau d'honneur", allowed: () => can('bulletin_all') },
+    DIPLOMES: { label: () => 'Diplômes préscolaire', allowed: () => can('bulletin_all') || can('config') },
+    SATISF:   { label: () => 'Satisfecit professionnels', allowed: () => can('config') || can('fin_view') || can('fin_edit') },
+    GOUV:     { label: () => 'Gouvernement des élèves', allowed: () => can('bulletin_all') || can('config') },
     PRESENCE: { label: () => 'Contrôle de présence', allowed: () => can('presence') || can('config') || can('notes_edit') },
     CARTES:   { label: () => 'Cartes scolaires', allowed: () => can('config') || can('fin_edit') || can('users') },
     EDT:      { label: () => 'Emplois du temps', allowed: () => !!currentUser },
@@ -2951,6 +3057,7 @@ return r('./index');})();
   }
   // Regroupe une liste d'élèves par classe (ordre des classes déclarées)
   function groupedByClass(list, keepEmpty) {
+    sortClasses();
     const names = appState.classes.map(c => c.nom);
     const groups = appState.classes.map(c => ({ classe: c.nom, cycle: c.cycle, students: list.filter(st => st.classe === c.nom) }));
     const orphans = list.filter(st => !names.includes(st.classe));
@@ -2958,6 +3065,7 @@ return r('./index');})();
     return keepEmpty ? groups : groups.filter(g => g.students.length);
   }
   function populateClassSelect() {
+    sortClasses();
     const sel = document.getElementById('classeInput');
     let list = appState.classes.filter(c => c.cycle === appState.cycle);
     if (isScopedTeacher() && teacherClasses()) list = list.filter(c => teacherClasses().includes(c.nom));
@@ -3048,6 +3156,7 @@ return r('./index');})();
     });
     refreshTabLabels();
     document.getElementById('mainNav').classList.toggle('hidden', allowedTabs().length <= 1);
+    document.getElementById('btnMenu').classList.toggle('hidden', allowedTabs().length <= 1);
     document.getElementById('classeInput').disabled = false;
     setTab(firstAllowedTab());
   }
@@ -3349,6 +3458,7 @@ return r('./index');})();
   }
 
   function renderConfig() {
+    sortClasses();
     const cycle = appState.cycle;
     document.getElementById('dirEtudes').value = (appState.direction || {}).etudes || '';
     document.getElementById('dirGeneral').value = (appState.direction || {}).general || '';
@@ -3760,7 +3870,7 @@ return r('./index');})();
     const rows = list.map(c => {
       const st = appState.students.filter(x => x.classe === c.nom);
       const bareme = c.cycle === 'PRIMAIRE' ? 10 : 20;
-      const cyc = c.cycle === 'PRIMAIRE' ? 'Primaire' : 'Collège / Lycée';
+      const cyc = c.niveau === 'PRESCOLAIRE' ? 'Préscolaire' : c.cycle === 'PRIMAIRE' ? 'Primaire' : 'Collège / Lycée';
       const cols = showFin ? 7 : 6;
       if (!st.length) return `<tr><td><strong>${esc(c.nom)}</strong></td><td>${cyc}</td><td class="text-center">0</td>${'<td class="text-center">—</td>'.repeat(cols - 3)}</tr>`;
       const applicable = c.cycle === appState.cycle && pid !== 'AN';
@@ -3799,7 +3909,7 @@ return r('./index');})();
     { const all = (can('config') || can('users') || can('fin_view') || can('bulletin_all')) ? appState.students : visibleStudents();
       const cnt = {}; all.forEach(st => { const l = levelOf(st.classe); (cnt[l] = cnt[l] || []).push(st); });
       const card = (lab, arr) => `<div class="kpi"><div class="kpi-label">${lab}</div><div class="kpi-value">${arr.length}</div><div class="kpi-sub">${arr.filter(x => x.sexe === 'F').length} filles • ${arr.filter(x => x.sexe !== 'F').length} garçons</div></div>`;
-      document.getElementById('dashLevels').innerHTML = card('Total des élèves', all) + ['Primaire', 'Collège', 'Lycée', 'Secondaire'].filter(l => l !== 'Secondaire' || cnt[l]).map(l => card(l, cnt[l] || [])).join(''); }
+      document.getElementById('dashLevels').innerHTML = card('Total des élèves', all) + ['Préscolaire', 'Primaire', 'Collège', 'Lycée', 'Secondaire'].filter(l => (l !== 'Secondaire' && l !== 'Préscolaire') || cnt[l]).map(l => card(l, cnt[l] || [])).join(''); }
     const data = students.map(s => ({ s, moy: computeStudentBulletin(s).moyGen }));
     const n = data.length;
     const kpis = document.getElementById('dashKpis');
@@ -4389,7 +4499,7 @@ return r('./index');})();
   function printPaie(cls) {
     document.body.classList.add(cls);
     let pst = null;
-    if (cls === 'print-recouv' || cls === 'print-resB') { pst = document.createElement('style'); pst.textContent = '@page { size: A4 landscape; margin: 8mm; }'; document.head.appendChild(pst); }
+    if (cls === 'print-recouv' || cls === 'print-resB' || cls === 'print-dipl') { pst = document.createElement('style'); pst.textContent = '@page { size: A4 landscape; margin: 8mm; }'; document.head.appendChild(pst); }
     const done = () => { document.body.classList.remove(cls); if (pst) pst.remove(); window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
     window.print();
@@ -4773,7 +4883,7 @@ return r('./index');})();
   const TILE_GROUPS = [
     ['Inscriptions et listes', [['CONFIG', '👤', 'Inscription et liste des élèves'], ['CONFIG', '📥', 'Importer des élèves'], ['CARTES', '🪪', 'Cartes scolaires']]],
     ['Matières, classes et emplois du temps', [['CONFIG', '⚙️', 'Matières et classes'], ['EDT', '🗓️', 'Emplois du temps'], ['PRESENCE', '✅', 'Contrôle de présence']]],
-    ['Saisie des notes et bulletins', [['NOTES', '📝', 'Saisie des notes'], ['BULLETIN', '📄', 'Bulletins de notes'], ['RESULTS', '🏆', 'Résultats par classe'], ['HONNEUR', '🏅', "Tableau d'honneur"]]],
+    ['Saisie des notes et bulletins', [['NOTES', '📝', 'Saisie des notes'], ['BULLETIN', '📄', 'Bulletins de notes'], ['RESULTS', '🏆', 'Résultats par classe'], ['HONNEUR', '🏅', "Tableau d'honneur"], ['DIPLOMES', '🎓', 'Diplômes préscolaire'], ['SATISF', '🌟', 'Satisfecit professionnels'], ['GOUV', '🏛️', 'Gouvernement des élèves']]],
     ['Scolarité et paie', [['FINANCES', '💰', 'Scolarité et recouvrement'], ['RELEVE', '🧾', 'Relevé de scolarité'], ['MSG', '💬', 'Messages aux parents'], ['PAIE', '👨‍🏫', 'Paie du personnel'], ['BILAN', '📊', 'Revenu annuel et dépenses'], ['RECH', '🔎', 'Recherche élève']]],
     ['Communication', [['CHAT', '✉️', 'Messagerie']]],
     ['Administration', [['USERS', '🔐', 'Comptes et accès'], ['ARCHIVES', '🗄️', 'Archives']]]
@@ -4785,8 +4895,28 @@ return r('./index');})();
     }).join('');
   }
   document.getElementById('dashTiles').addEventListener('click', (e) => { const t = e.target.closest('[data-go]'); if (t) setTab(t.dataset.go); });
+  function isPresco(nom) {
+    const c = appState.classes.find(x => x.nom === nom);
+    return c ? c.niveau === 'PRESCOLAIRE' : /section\s*$|^\s*(petite|moyenne|grande)\s+section/i.test(String(nom));
+  }
+  function classSub(nom) {
+    const t = String(nom).toLowerCase();
+    let m;
+    if (/petite/.test(t)) return 1; if (/moyenne/.test(t)) return 2; if (/grande/.test(t)) return 3;
+    if ((m = t.match(/^\s*(cp|ce|cm)\s*(\d)?/))) return ({ cp: 10, ce: 20, cm: 30 })[m[1]] + (parseInt(m[2]) || 0);
+    if (/^\s*t(erm|le)/.test(t)) return 13;
+    m = t.match(/\d+/); return m ? parseInt(m[0]) : 99;
+  }
+  function sortClasses() {
+    if (!Array.isArray(appState.classes)) return;
+    const LEVEL_RANK = { 'Préscolaire': 0, 'Primaire': 1, 'Secondaire': 2, 'Collège': 2, 'Lycée': 3 };
+    const arr = appState.classes, before = arr.map(c => c.nom).join('|');
+    const sorted = arr.slice().sort((a, b) => (LEVEL_RANK[levelOf(a.nom)] - LEVEL_RANK[levelOf(b.nom)]) || (classSub(a.nom) - classSub(b.nom)) || a.nom.localeCompare(b.nom, 'fr', { numeric: true }));
+    if (sorted.map(c => c.nom).join('|') !== before) sorted.forEach((c, i) => { arr[i] = c; });
+  }
   function levelOf(classe) {
     const c = appState.classes.find(x => x.nom === classe);
+    if (isPresco(classe)) return 'Préscolaire';
     if (c && c.cycle === 'PRIMAIRE') return 'Primaire';
     const n = parseInt((String(classe).match(/\d+/) || [0])[0]);
     if (/^\s*t(erm|le)/i.test(classe) || n >= 11) return 'Lycée';
@@ -4808,7 +4938,7 @@ return r('./index');})();
     });
     document.getElementById('honSub').textContent = periodLabel() + ' • les 5 meilleurs élèves de chaque niveau • cliquez sur un commentaire pour le modifier';
     const full = st => [st.prenom, st.nomFamille].filter(Boolean).join(' ') || st.nom;
-    const order = ['Primaire', 'Collège', 'Lycée', 'Secondaire'].filter(l => groups[l]);
+    const order = ['Préscolaire', 'Primaire', 'Collège', 'Lycée', 'Secondaire'].filter(l => groups[l]);
     const coms = appState.honneurCom || {};
     const html = order.map(l => {
       const top = groups[l].sort((a, b) => b.n20 - a.n20).slice(0, 5);
@@ -4825,6 +4955,175 @@ return r('./index');})();
     const t = el.innerText.trim(); appState.honneurCom = appState.honneurCom || {};
     if (!t || t === el.dataset.auto) delete appState.honneurCom[el.dataset.k]; else appState.honneurCom[el.dataset.k] = t.slice(0, 160);
     saveState(false);
+  });
+
+  // ===== Diplômes (préscolaire), satisfecit, gouvernement des élèves =====
+  const stuFull = st => [st.prenom, st.nomFamille].filter(Boolean).join(' ') || st.nom || '';
+  const initials = t => (String(t).trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('') || '?').toUpperCase();
+  const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const DIPL_MENTIONS = ['Excellence et assiduité', 'Très bon travail', 'Bon comportement', 'Esprit d\'équipe et gentillesse', 'Meilleurs progrès', 'Participation et courage', 'Créativité et imagination', 'Politesse et respect'];
+  const SAT_MOTIFS = ['son travail remarquable, son sérieux et son dévouement envers les élèves', 'ses excellents résultats pédagogiques et son engagement constant', 'son assiduité, sa ponctualité et son exemplarité tout au long de l\'année', 'son esprit d\'équipe et sa contribution au rayonnement de l\'école', 'son innovation pédagogique et la qualité de son enseignement'];
+  const certHeader = (inner) => {
+    const d = appState.direction || {}, lg = d.logo ? `<img class="d-logo" src="${d.logo}" alt="" />` : '';
+    return `<div class="d-head"><div style="flex:1;"><div>${esc(d.mepu || 'MEPU-A')}</div><div>IRE : ${esc(d.ire || '………………')}</div><div>DCE : ${esc(d.dce || '………………')}</div></div>
+      <div class="d-mid">${lg}<div style="font-size:.95rem; color:#0b5d4b;">${esc(schoolName())}</div><div style="font-weight:400;">${esc(d.ville || 'Conakry')}</div></div>
+      <div style="flex:1; text-align:right;"><div>REPUBLIQUE DE GUINEE</div><div style="font-weight:600; font-size:.68rem;">Travail - Justice - Solidarité</div></div></div>`;
+  };
+  const certSign = (a, b) => `<div class="d-sign"><div><span></span>${a}</div><div><span></span>${b}</div></div>`;
+  const yearTxt = () => `${START_YEAR} - ${START_YEAR + 1}`;
+  const diplOff = new Set();
+
+  function renderDiplomes() {
+    const edit = can('config') || can('bulletin_all');
+    const classes = appState.classes.filter(c => isPresco(c.nom));
+    const selC = document.getElementById('diplClasse'), selM = document.getElementById('diplMention'), dt = document.getElementById('diplDate');
+    const pc = selC.value, pm = selM.value;
+    selC.innerHTML = classes.map(c => `<option value="${esc(c.nom)}">${esc(c.nom)}</option>`).join('') || '<option value="">Aucune classe préscolaire</option>';
+    if (classes.some(c => c.nom === pc)) selC.value = pc;
+    selM.innerHTML = DIPL_MENTIONS.map(m => `<option>${esc(m)}</option>`).join('');
+    if (DIPL_MENTIONS.includes(pm)) selM.value = pm;
+    if (!dt.value) dt.value = todayISO();
+    const list = appState.students.filter(st => st.classe === selC.value).sort((a, b) => stuFull(a).localeCompare(stuFull(b), 'fr'));
+    const area = document.getElementById('diplArea');
+    if (!list.length) { area.innerHTML = '<div class="card"><p style="color:var(--muted);">Aucun enfant inscrit dans cette classe. Inscrivez les enfants du préscolaire dans « Matières &amp; élèves » en choisissant Petite, Moyenne ou Grande Section.</p></div>'; return; }
+    const dd = appState.dipl || (appState.dipl = {});
+    area.innerHTML = list.map(st => {
+      const mention = (dd[st.id] && dd[st.id].mention) || selM.value, ph = photoOf(st), off = diplOff.has(String(st.id));
+      return `<div class="dipl-wrap" data-id="${esc(st.id)}"><div class="dipl-bar no-print"><label style="display:flex;gap:4px;align-items:center;"><input type="checkbox" class="dp-sel" ${off ? '' : 'checked'} /> Imprimer</label>
+        <select class="dp-men" ${edit ? '' : 'disabled'}>${DIPL_MENTIONS.map(m => `<option ${m === mention ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
+        <div class="dipl ${off ? 'dipl-off' : ''}">${certHeader()}
+          <div><h2 class="d-title">Diplôme de mérite</h2><div class="d-sub">Préscolaire • ${esc(st.classe)}</div></div>
+          <div>${ph ? `<img class="d-photo" src="${ph}" alt="" />` : `<div class="d-photo">${esc(initials(stuFull(st)))}</div>`}</div>
+          <div><div class="d-sub">est décerné à</div><div class="d-name">${esc(stuFull(st))}</div>
+          <p class="d-text" style="margin-top:8px;">en récompense de son <strong>${esc(mention.toLowerCase())}</strong> durant l'année scolaire ${yearTxt()}.<br>Bravo, petit(e) champion(ne) ! Continue ainsi.</p></div>
+          ${certSign('L\'Éducatrice / L\'Éducateur', 'Le Directeur')}
+          <div style="font-size:.78rem; color:#555;">Fait à ${esc((appState.direction || {}).ville || 'Conakry')}, le ${fmtDate(dt.value)}</div>
+        </div></div>`;
+    }).join('');
+  }
+  ['diplClasse', 'diplMention', 'diplDate'].forEach(id => document.getElementById(id).addEventListener('change', () => { if (id === 'diplMention') appState.dipl = {}; renderDiplomes(); }));
+  document.getElementById('diplArea').addEventListener('change', (e) => {
+    const w = e.target.closest('.dipl-wrap'); if (!w) return;
+    if (e.target.classList.contains('dp-sel')) { e.target.checked ? diplOff.delete(w.dataset.id) : diplOff.add(w.dataset.id); w.querySelector('.dipl').classList.toggle('dipl-off', !e.target.checked); }
+    else if (e.target.classList.contains('dp-men') && (can('config') || can('bulletin_all'))) { appState.dipl = appState.dipl || {}; appState.dipl[w.dataset.id] = { mention: e.target.value }; saveState(false); renderDiplomes(); }
+  });
+  document.getElementById('btnDiplAll').addEventListener('click', () => {
+    const boxes = Array.from(document.querySelectorAll('#diplArea .dp-sel')); const allOn = boxes.every(b => b.checked);
+    boxes.forEach(b => { b.checked = !allOn; b.dispatchEvent(new Event('change', { bubbles: true })); });
+  });
+
+  // --- Satisfecit professionnel
+  const empKey = e => String(e.matricule || ('emp_' + e.id)).trim().toLowerCase();
+  const empPhoto = e => (appState.photos || {})[empKey(e)] || e.photo || '';
+  let satSel = '';
+  function renderSatisf() {
+    const edit = can('config') || can('fin_edit');
+    const emps = (appState.employes || []).slice().sort((a, b) => String(a.nom).localeCompare(String(b.nom), 'fr'));
+    if (!emps.some(e => e.id === satSel)) satSel = emps.length ? emps[0].id : '';
+    const cur = emps.find(e => e.id === satSel), ph = cur ? empPhoto(cur) : '';
+    document.getElementById('satForm').innerHTML = !emps.length ? '<p style="color:var(--muted);">Aucun membre du personnel. Ajoutez d\'abord les enseignants dans « Paie du personnel ».</p>' : `
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; align-items:end;">
+        <div><label for="satEmp">Enseignant(e)</label><select id="satEmp">${emps.map(e => `<option value="${esc(e.id)}" ${e.id === satSel ? 'selected' : ''}>${esc(prenomNom(e.nom))} — ${esc(e.fonction || '')}</option>`).join('')}</select></div>
+        <div><label for="satPhoto">Photo ${ph ? '(déjà enregistrée)' : '(à ajouter)'}</label><input type="file" id="satPhoto" accept="image/*" ${edit ? '' : 'disabled'} /></div>
+        <div><label for="satMotifSel">Motif (modèle)</label><select id="satMotifSel">${SAT_MOTIFS.map(m => `<option>${esc(m)}</option>`).join('')}</select></div>
+        <div><label for="satDate">Date</label><input type="date" id="satDate" value="${todayISO()}" /></div>
+      </div>
+      <div style="margin-top:8px;"><label for="satMotif">Motif (modifiable)</label><textarea id="satMotif" rows="2" style="width:100%;">${esc(SAT_MOTIFS[0])}</textarea></div>
+      <div style="margin-top:8px; display:flex; gap:10px; align-items:center;">${ph ? `<img src="${ph}" alt="" style="width:46px;height:58px;object-fit:cover;border-radius:6px;" />` : ''}<button type="button" class="btn btn-primary" id="btnSatAdd" ${edit ? '' : 'disabled'}>+ Décerner un satisfecit</button></div>`;
+    const sd = Object.values(appState.satisf || {}).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    document.getElementById('satArea').innerHTML = sd.length ? sd.map(x => {
+      const e = (appState.employes || []).find(y => y.id === x.empId); if (!e) return '';
+      const p = empPhoto(e), nm = prenomNom(e.nom);
+      return `<div class="dipl-wrap" data-id="${esc(x.id)}"><div class="dipl-bar no-print"><label style="display:flex;gap:4px;align-items:center;"><input type="checkbox" class="sat-sel" checked /> Imprimer</label>${edit ? '<button type="button" class="btn btn-outline sat-del" style="padding:2px 8px;">Supprimer</button>' : ''}</div>
+        <div class="dipl">${certHeader()}
+          <div><h2 class="d-title" style="font-size:2.1rem;">Satisfecit professionnel</h2><div class="d-sub">Année scolaire ${yearTxt()}</div></div>
+          <div>${p ? `<img class="d-photo" src="${p}" alt="" />` : `<div class="d-photo">${esc(initials(nm))}</div>`}</div>
+          <div><div class="d-sub">est décerné à</div><div class="d-name">${esc(nm)}</div><div class="d-sub" style="margin-top:4px;">${esc(e.fonction || 'Enseignant')}</div>
+          <p class="d-text" style="margin-top:8px;">La Direction du ${esc(schoolName())} lui témoigne sa gratitude et lui adresse ses sincères félicitations pour ${esc(x.motif)}.</p></div>
+          ${certSign('Le Directeur', 'Le Fondateur / La Direction générale')}
+          <div style="font-size:.78rem; color:#555;">Fait à ${esc((appState.direction || {}).ville || 'Conakry')}, le ${fmtDate(x.date)}</div>
+        </div></div>`;
+    }).join('') : '<div class="card"><p style="color:var(--muted);">Aucun satisfecit pour le moment.</p></div>';
+  }
+  document.getElementById('satForm').addEventListener('change', async (e) => {
+    if (e.target.id === 'satEmp') { satSel = e.target.value; renderSatisf(); }
+    else if (e.target.id === 'satMotifSel') document.getElementById('satMotif').value = e.target.value;
+    else if (e.target.id === 'satPhoto' && e.target.files[0]) {
+      const emp = (appState.employes || []).find(x => x.id === satSel); if (!emp) return;
+      try { appState.photos = appState.photos || {}; appState.photos[empKey(emp)] = await resizePhoto(e.target.files[0]); saveState(false); showAlert('Photo enregistrée.'); } catch (err) { alert('Photo illisible.'); }
+      renderSatisf();
+    }
+  });
+  document.getElementById('satForm').addEventListener('click', (e) => {
+    if (e.target.id !== 'btnSatAdd' || !(can('config') || can('fin_edit'))) return;
+    const motif = document.getElementById('satMotif').value.trim(); if (!satSel || !motif) return alert('Choisissez un enseignant et un motif.');
+    const id = newId('s'); appState.satisf = appState.satisf || {};
+    appState.satisf[id] = { id, empId: satSel, motif: motif.replace(/[.\s]+$/, ''), date: document.getElementById('satDate').value || todayISO() };
+    saveState(false); renderSatisf(); showAlert('Satisfecit ajouté.');
+  });
+  document.getElementById('satArea').addEventListener('click', (e) => {
+    const w = e.target.closest('.dipl-wrap'); if (!w) return;
+    if (e.target.classList.contains('sat-del') && confirm('Supprimer ce satisfecit ?')) { delete appState.satisf[w.dataset.id]; saveState(false); renderSatisf(); }
+  });
+  document.getElementById('satArea').addEventListener('change', (e) => {
+    if (e.target.classList.contains('sat-sel')) e.target.closest('.dipl-wrap').querySelector('.dipl').classList.toggle('dipl-off', !e.target.checked);
+  });
+
+  // --- Gouvernement des élèves
+  const GOUV_STD = ['Président', 'Vice-président', 'Secrétaire général', 'Secrétaire général adjoint', 'Ministre de l\'Éducation et des Études', 'Ministre de la Discipline et de l\'Ordre', 'Ministre de la Santé et de l\'Hygiène', 'Ministre des Sports et des Loisirs', 'Ministre de la Culture et de l\'Animation', 'Ministre de l\'Environnement et de la Propreté', 'Ministre de la Communication', 'Ministre des Finances (Trésorier)', 'Ministre de la Solidarité et des Affaires sociales', 'Membre du gouvernement'];
+  const gouvList = () => Object.values(appState.gouv || {}).sort((a, b) => (a.ordre || 0) - (b.ordre || 0));
+  function renderGouv() {
+    const edit = can('config');
+    const list = gouvList();
+    const studs = appState.students.slice().sort((a, b) => stuFull(a).localeCompare(stuFull(b), 'fr'));
+    const opt = sel => '<option value="">— Non attribué —</option>' + studs.map(s => `<option value="${esc(s.id)}" ${String(s.id) === String(sel) ? 'selected' : ''}>${esc(stuFull(s))} (${esc(s.classe)})</option>`).join('');
+    document.getElementById('gouvForm').innerHTML = (edit ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <button type="button" class="btn btn-outline" id="btnGouvStd">Charger la structure standard</button>
+        <input type="text" id="gouvNewTitre" placeholder="Nouveau poste (ex. Ministre des Arts)…" style="flex:1; min-width:200px;" />
+        <button type="button" class="btn btn-dark" id="btnGouvAdd">+ Ajouter le poste</button>
+        <button type="button" class="btn btn-outline" id="btnGouvClear" style="color:var(--danger);">Vider</button></div>` : '') +
+      (list.length ? `<div class="table-wrap"><table><thead><tr><th class="text-center">Rang</th><th>Poste</th><th>Élève</th>${edit ? '<th class="text-center">Ordre</th>' : ''}</tr></thead><tbody>${list.map((g, i) => `<tr data-id="${esc(g.id)}"><td class="text-center">${i + 1}</td>
+        <td>${edit ? `<input type="text" class="gv-titre" value="${esc(g.titre)}" />` : esc(g.titre)}</td>
+        <td>${edit ? `<select class="gv-eleve">${opt(g.eleveId)}</select>` : esc((() => { const s = studs.find(x => String(x.id) === String(g.eleveId)); return s ? stuFull(s) : '—'; })())}</td>
+        ${edit ? `<td class="text-center" style="white-space:nowrap;"><button type="button" class="btn btn-outline gv-up" ${i ? '' : 'disabled'}>↑</button> <button type="button" class="btn btn-outline gv-down" ${i < list.length - 1 ? '' : 'disabled'}>↓</button> <button type="button" class="btn btn-outline gv-del" style="color:var(--danger);">✕</button></td>` : ''}</tr>`).join('')}</tbody></table></div>` : '<p style="color:var(--muted);">Aucun poste. Cliquez sur « Charger la structure standard » pour commencer.</p>');
+    // organigramme
+    const card = (g, top) => {
+      const s = studs.find(x => String(x.id) === String(g.eleveId)), ph = s ? photoOf(s) : '', nm = s ? stuFull(s) : '…………………';
+      return `<div class="gv-card ${top ? 'top' : ''}">${ph ? `<img class="gv-ph" src="${ph}" alt="" />` : `<div class="gv-ph">${s ? esc(initials(nm)) : '?'}</div>`}<div class="gv-t">${esc(g.titre)}</div><div class="gv-n">${esc(nm)}</div><div class="gv-c">${s ? esc(s.classe) : ''}</div></div>`;
+    };
+    let rows = '', i = 0; const sizes = [1, 3];
+    while (i < list.length) { const n = sizes.length ? sizes.shift() : 4; rows += (i ? '<div class="gv-lines">│</div>' : '') + `<div class="gv-grid">${list.slice(i, i + n).map(g => card(g, i === 0)).join('')}</div>`; i += n; }
+    document.getElementById('gouvArea').innerHTML = docHeaderHtml(`<p style="font-size:0.85rem; margin-top:0.7rem;">Année : <strong>${yearTxt()}</strong></p>`) +
+      `<div class="bulletin-title" style="text-transform:uppercase; padding:4px; margin:0.6rem 0;">Gouvernement des élèves</div>` + (rows || '<p style="color:var(--muted);">Structure vide.</p>');
+  }
+  function gouvRenumber(list) { list.forEach((g, i) => { g.ordre = i + 1; }); }
+  document.getElementById('gouvForm').addEventListener('click', (e) => {
+    if (!can('config')) return;
+    const t = e.target, tr = t.closest('tr');
+    appState.gouv = appState.gouv || {};
+    if (t.id === 'btnGouvStd') {
+      if (gouvList().length && !confirm('Remplacer la structure actuelle par la structure standard ?')) return;
+      appState.gouv = {}; GOUV_STD.forEach((titre, i) => { const id = newId('g') + i; appState.gouv[id] = { id, ordre: i + 1, titre, eleveId: '' }; });
+    } else if (t.id === 'btnGouvAdd') {
+      const inp = document.getElementById('gouvNewTitre'), titre = inp.value.trim(); if (!titre) return;
+      const id = newId('g'); appState.gouv[id] = { id, ordre: gouvList().length + 1, titre, eleveId: '' };
+    } else if (t.id === 'btnGouvClear') {
+      if (!confirm('Vider tout le gouvernement ?')) return; appState.gouv = {};
+    } else if (tr && (t.classList.contains('gv-up') || t.classList.contains('gv-down') || t.classList.contains('gv-del'))) {
+      const list = gouvList(), i = list.findIndex(g => g.id === tr.dataset.id); if (i < 0) return;
+      if (t.classList.contains('gv-del')) { delete appState.gouv[list[i].id]; list.splice(i, 1); }
+      else { const j = t.classList.contains('gv-up') ? i - 1 : i + 1; if (j < 0 || j >= list.length) return; [list[i], list[j]] = [list[j], list[i]]; }
+      gouvRenumber(list); list.forEach(g => { appState.gouv[g.id] = g; });
+    } else return;
+    saveState(false); renderGouv();
+  });
+  document.getElementById('gouvForm').addEventListener('change', (e) => {
+    if (!can('config')) return; const tr = e.target.closest('tr'); if (!tr || !appState.gouv[tr.dataset.id]) return;
+    const g = appState.gouv[tr.dataset.id];
+    if (e.target.classList.contains('gv-titre')) g.titre = e.target.value.trim() || g.titre;
+    else if (e.target.classList.contains('gv-eleve')) g.eleveId = e.target.value;
+    else return;
+    saveState(false); renderGouv();
   });
 
   // ===== Revenu annuel et autres dépenses =====
@@ -4966,7 +5265,7 @@ return r('./index');})();
     const pool = (can('config') || can('users') || can('fin_view')) ? appState.students : visibleStudents();
     const groups = {};
     pool.forEach(st => { const b = computeStudentBulletin(st); if (b.totalCoef > 0 && b.moyGen > 0) (groups[levelOf(st.classe)] = groups[levelOf(st.classe)] || []).push({ st, m: b.moyGen, bar: classCycle(st.classe) === 'PRIMAIRE' ? 10 : 20 }); });
-    const html = ['Primaire', 'Collège', 'Lycée', 'Secondaire'].filter(l => groups[l]).map(l =>
+    const html = ['Préscolaire', 'Primaire', 'Collège', 'Lycée', 'Secondaire'].filter(l => groups[l]).map(l =>
       `<p style="margin:10px 0 4px; font-size:0.78rem; font-weight:800; color:var(--primary); text-transform:uppercase;">${l}</p>` +
       groups[l].sort((a, b) => b.m - a.m).slice(0, 3).map((d, i) => `<div class="rank-row"><span><strong>${i + 1}.</strong> ${esc(d.st.nom)} <small style="color:var(--muted)">${esc(d.st.classe)}</small></span><span class="badge badge-ok">${fmt(d.m)} / ${d.bar}</span></div>`).join('')).join('');
     document.getElementById('dashTop').innerHTML = html || '<p style="color:var(--muted)">Aucune note saisie.</p>';
@@ -5196,6 +5495,9 @@ return r('./index');})();
     if (currentTab === 'DASH') renderDash();
     if (currentTab === 'RESULTS') renderResults();
     if (currentTab === 'HONNEUR') renderHonneur();
+    if (currentTab === 'DIPLOMES') renderDiplomes();
+    if (currentTab === 'SATISF') renderSatisf();
+    if (currentTab === 'GOUV') renderGouv();
     if (currentTab === 'BILAN') renderBilan();
     if (currentTab === 'RECH') renderRech();
     if (currentTab === 'PRESENCE') renderPresence();
@@ -5215,7 +5517,19 @@ return r('./index');})();
   }
 
   // Attachement propre des événements (addEventListener)
-  TAB_ORDER.forEach(t => document.getElementById('tab_' + t).addEventListener('click', () => setTab(t)));
+  function navOpen(o) {
+    document.getElementById('mainNav').classList.toggle('open', o);
+    document.getElementById('navOverlay').classList.toggle('open', o);
+    document.getElementById('btnMenu').setAttribute('aria-expanded', o ? 'true' : 'false');
+  }
+  document.getElementById('btnMenu').addEventListener('click', () => navOpen(!document.getElementById('mainNav').classList.contains('open')));
+  document.getElementById('navOverlay').addEventListener('click', () => navOpen(false));
+  document.getElementById('btnNavClose').addEventListener('click', () => navOpen(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') navOpen(false); });
+  TAB_ORDER.forEach(t => document.getElementById('tab_' + t).addEventListener('click', () => { setTab(t); navOpen(false); window.scrollTo(0, 0); }));
+  document.getElementById('btnPrintDipl').addEventListener('click', () => printPaie('print-dipl'));
+  document.getElementById('btnPrintSatisf').addEventListener('click', () => printPaie('print-dipl'));
+  document.getElementById('btnPrintGouv').addEventListener('click', () => window.print());
   document.getElementById('btnLogout').addEventListener('click', logout);
   document.getElementById('btnPrintDash').addEventListener('click', () => window.print());
   document.getElementById('btnPrintResults').addEventListener('click', () => printPaie('print-resA'));
@@ -5522,7 +5836,8 @@ return r('./index');})();
     e.preventDefault();
     if (!can('config')) return;
     const nom = document.getElementById('newClassName').value.trim();
-    const cycle = document.getElementById('newClassCycle').value;
+    let cycle = document.getElementById('newClassCycle').value;
+    const presco = cycle === 'PRESCOLAIRE'; if (presco) cycle = 'PRIMAIRE';
     if (!nom) return;
     if (appState.classes.some(c => c.nom.toLowerCase() === nom.toLowerCase())) return alert('Cette classe existe déjà.');
     const copyFrom = document.getElementById('newClassCopy').value;
@@ -5536,7 +5851,8 @@ return r('./index');})();
     appState.subjects[nom] = subs;
     const srcName = (copyFrom && copyFrom !== '__auto__') ? copyFrom : ((appState.classes.find(c => c.cycle === cycle) || {}).nom);
     appState.fees[nom] = (srcName && appState.fees[srcName]) ? clone(appState.fees[srcName]) : clone(DEFAULT_FEES[cycle]);
-    appState.classes.push({ nom, cycle });
+    appState.classes.push(presco ? { nom, cycle, niveau: 'PRESCOLAIRE' } : { nom, cycle });
+    sortClasses();
     document.getElementById('newClassName').value = '';
     populateClassSelect();
     saveState(false);
@@ -5635,7 +5951,7 @@ let pendingPhoto = null;
       paie: clone(appState.paie || {}), depenses: clone(appState.depenses || {}) };
     if (exist >= 0) appState.archives[exist] = snap; else appState.archives.push(snap);
     appState.students = [];
-    appState.presence = {}; appState.paie = {}; appState.depenses = {};
+    appState.presence = {}; appState.paie = {}; appState.depenses = {}; appState.gouv = {}; appState.satisf = {}; appState.dipl = {};
     appState.anneeDebut = next; START_YEAR = next;
     appState.periode = (PERIODS[appState.cycle] || PERIODS.COLLEGE)[0].id;
     saveState(false);
@@ -6054,7 +6370,7 @@ let pendingPhoto = null;
   // ===== Synchronisation Firebase (hors ligne / en ligne) =====
   const SYNC_CFG_KEY = 'erp_sync_cfg', SYNC_META_KEY = 'erp_sync_meta';
   const SYNC_KEYS = ['classes', 'subjects', 'fees', 'direction', 'presenceCfg', 'employes', 'edt', 'rolePerms', 'profsPublic', 'anneeDebut'];
-  const SYNC_DICTS = { presence: 'pres', paie: 'paie', depenses: 'dep' };
+  const SYNC_DICTS = { presence: 'pres', paie: 'paie', depenses: 'dep', gouv: 'gov', satisf: 'sat', dipl: 'dip' };
   const SDK = 'https://www.gstatic.com/firebasejs/9.23.0/';
   const sync = { cfg: null, db: null, remote: new Map(), meta: {}, lct: {}, unsub: null, timer: null, running: false, again: false, mode: null, applying: false, pendingRender: false, state: 'off' };
   try { sync.cfg = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || 'null'); sync.meta = JSON.parse(localStorage.getItem(SYNC_META_KEY) || '{}'); } catch (e) {}
@@ -6282,6 +6598,8 @@ let pendingPhoto = null;
   function cachePut(email, pass, user) { const c = cacheGet(); c[email.toLowerCase()] = { h: hashPwd(pass), user }; try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch (e) {} }
 
   function cloudEnter(user) {
+    try { localStorage.setItem('erp_admin_exists', '1'); } catch (e) {}
+    document.getElementById('firstInstallP').classList.add('hidden');
     if (accessExpired(user)) { showExpiredMsg(user); try { firebase.auth().signOut(); } catch (e) {} return; }
     if (user.role !== 'ADMIN') appState.users = [user];
     const info = document.getElementById('loginInfo'); if (info) info.classList.add('hidden');
@@ -6347,8 +6665,20 @@ let pendingPhoto = null;
     syncStatus('off');
     try { if (window.firebase && firebase.apps.length) firebase.auth().signOut(); } catch (e) {}
   }
+  async function checkFirstInstall() {
+    const p = document.getElementById('firstInstallP');
+    try { if (/#(admin|install)/.test(location.hash)) { p.classList.remove('hidden'); return; } } catch (e) {}
+    try { if (localStorage.getItem('erp_admin_exists')) { p.classList.add('hidden'); return; } } catch (e) {}
+    try {
+      await ensureFirebase();
+      const d = await firebase.firestore().collection('config').doc('admin').get();
+      if (d.exists) { try { localStorage.setItem('erp_admin_exists', '1'); } catch (e) {} p.classList.add('hidden'); }
+      else p.classList.remove('hidden');
+    } catch (e) { p.classList.add('hidden'); }
+  }
   async function cloudInit() {
-    document.getElementById('firstInstallP').classList.remove('hidden');
+    // le lien « Première installation » n'apparaît que tant qu'aucun administrateur n'existe
+    checkFirstInstall();
     document.getElementById('demoAccounts').classList.add('hidden');
     const card = document.getElementById('syncCard');
     if (card) card.innerHTML = `<h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Synchronisation en ligne</h2><p style="font-size: 0.82rem; color: var(--muted);">Mode multi-utilisateurs actif : chaque personne se connecte avec son propre compte et les données sont partagées automatiquement. Sans internet, vos modifications sont conservées et envoyées au retour de la connexion.</p><p id="syncMsg" style="font-size: 0.82rem; margin-top: 8px;"></p>`;
