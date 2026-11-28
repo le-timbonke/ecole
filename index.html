@@ -65,6 +65,7 @@
     .dipl .d-sub { font-size: .95rem; color: #555; }
     .dipl .d-name { font-family: Georgia, serif; font-style: italic; font-size: 2rem; color: #7a1f1f; border-bottom: 2px dotted #b8860b; display: inline-block; padding: 0 20px; }
     .dipl .d-photo { width: 98px; height: 122px; object-fit: cover; border: 3px solid #b8860b; border-radius: 6px; background: #eee; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.6rem; color: #888; }
+    .dipl .d-photo-lg { width: 122px; height: 152px; }
     .dipl .d-text { font-size: 1.05rem; line-height: 1.5; max-width: 760px; margin: 0 auto; }
     .dipl .d-sign { display: flex; justify-content: space-between; font-size: .85rem; font-weight: 700; padding: 0 30px; }
     .dipl .d-sign div { min-width: 190px; }
@@ -553,7 +554,7 @@
 
       <div class="bulletin-title">Bulletin de Notes et de Comportement</div>
 
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 0.75rem;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 0.15rem;">
         <div style="flex: 1;">
           <div style="display: flex; flex-wrap: wrap; gap: 0.4rem 2rem; font-size: 0.92rem;">
             <div>Élève : <strong id="bNom" style="font-size: 1.05rem;"></strong></div>
@@ -565,7 +566,7 @@
         <div id="bPhoto" style="width: 104px; height: 128px; border: 1px solid #1e293b; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 0.65rem; color: var(--muted); flex-shrink: 0;">Photo</div>
       </div>
 
-      <table>
+      <table style="margin-top: 3px;">
         <thead id="bHead"></thead>
         <tbody id="bBody"></tbody>
         <tfoot id="bFoot"></tfoot>
@@ -5046,6 +5047,18 @@ return r('./index');})();
   const empKey = e => String(e.matricule || ('emp_' + e.id)).trim().toLowerCase();
   const empPhoto = e => (appState.photos || {})[empKey(e)] || e.photo || '';
   let satSel = '';
+  function empTeaching(e) {
+    const nom = String(e.nom || '').trim().toLowerCase();
+    const mine = (appState.edt || []).filter(x => (e.userId && x.profId === e.userId) || (nom && String(profName(x.profId)).trim().toLowerCase() === nom));
+    const u = a => [...new Set(a.filter(Boolean))];
+    return { classes: u(mine.map(x => x.classe)), matieres: u(mine.map(x => x.matiere)) };
+  }
+  function satTitle(e, classes) {
+    const sec = (classes || []).some(c => { const l = levelOf(c); return l === 'Collège' || l === 'Lycée' || l === 'Secondaire'; });
+    const fem = /^\s*(mme|mlle|madame|mademoiselle)\b/i.test(e.nom || '');
+    if (sec) return fem ? 'Professeure' : 'Professeur';
+    return e.fonction || 'Enseignant';
+  }
   function renderSatisf() {
     const edit = can('config') || can('fin_edit');
     const emps = (appState.employes || []).slice().sort((a, b) => String(a.nom).localeCompare(String(b.nom), 'fr'));
@@ -5057,18 +5070,22 @@ return r('./index');})();
         <div><label for="satPhoto">Photo ${ph ? '(déjà enregistrée)' : '(à ajouter)'}</label><input type="file" id="satPhoto" accept="image/*" ${edit ? '' : 'disabled'} /></div>
         <div><label for="satMotifSel">Motif (modèle)</label><select id="satMotifSel">${SAT_MOTIFS.map(m => `<option>${esc(m)}</option>`).join('')}</select></div>
         <div><label for="satDate">Date</label><input type="date" id="satDate" value="${todayISO()}" /></div>
+        <div><label for="satClasses">Classe(s) tenue(s)</label><input type="text" id="satClasses" value="${esc(cur ? empTeaching(cur).classes.join(', ') : '')}" placeholder="ex. 10ème Année A, 11ème Année B" /></div>
+        <div><label for="satMat">Matière(s) enseignée(s)</label><input type="text" id="satMat" value="${esc(cur ? empTeaching(cur).matieres.join(', ') : '')}" placeholder="ex. Mathématiques" /></div>
       </div>
       <div style="margin-top:8px;"><label for="satMotif">Motif (modifiable)</label><textarea id="satMotif" rows="2" style="width:100%;">${esc(SAT_MOTIFS[0])}</textarea></div>
       <div style="margin-top:8px; display:flex; gap:10px; align-items:center;">${ph ? `<img src="${ph}" alt="" style="width:46px;height:58px;object-fit:cover;border-radius:6px;" />` : ''}<button type="button" class="btn btn-primary" id="btnSatAdd" ${edit ? '' : 'disabled'}>+ Décerner un satisfecit</button></div>`;
     const sd = Object.values(appState.satisf || {}).sort((a, b) => String(b.date).localeCompare(String(a.date)));
     document.getElementById('satArea').innerHTML = sd.length ? sd.map(x => {
       const e = (appState.employes || []).find(y => y.id === x.empId); if (!e) return '';
-      const p = empPhoto(e), nm = prenomNom(e.nom);
+      const p = empPhoto(e), nm = prenomNom(e.nom), tch = empTeaching(e);
+      const split = v => String(v).split(',').map(t => t.trim()).filter(Boolean);
+      const cls = x.classes !== undefined ? split(x.classes) : tch.classes, mat = x.matieres !== undefined ? split(x.matieres) : tch.matieres;
       return `<div class="dipl-wrap" data-id="${esc(x.id)}"><div class="dipl-bar no-print"><label style="display:flex;gap:4px;align-items:center;"><input type="checkbox" class="sat-sel" checked /> Imprimer</label>${edit ? '<button type="button" class="btn btn-outline sat-del" style="padding:2px 8px;">Supprimer</button>' : ''}</div>
         <div class="dipl">${certHeader()}
           <div><h2 class="d-title" style="font-size:2.1rem;">Satisfecit professionnel</h2><div class="d-sub">Année scolaire ${yearTxt()}</div></div>
-          <div>${p ? `<img class="d-photo" src="${p}" alt="" />` : `<div class="d-photo">${esc(initials(nm))}</div>`}</div>
-          <div><div class="d-sub">est décerné à</div><div class="d-name">${esc(nm)}</div><div class="d-sub" style="margin-top:4px;">${esc(e.fonction || 'Enseignant')}</div>
+          <div>${p ? `<img class="d-photo d-photo-lg" src="${p}" alt="" />` : `<div class="d-photo d-photo-lg">${esc(initials(nm))}</div>`}</div>
+          <div><div class="d-sub">est décerné à</div><div class="d-name">${esc(nm)}</div><div class="d-sub" style="margin-top:4px;"><strong>${esc(satTitle(e, cls))}</strong>${cls.length ? ` — Classe${cls.length > 1 ? 's' : ''} tenue${cls.length > 1 ? 's' : ''} : ${esc(cls.join(', '))}` : ''}${mat.length ? `<br>Matière${mat.length > 1 ? 's' : ''} enseignée${mat.length > 1 ? 's' : ''} : ${esc(mat.join(', '))}` : ''}</div>
           <p class="d-text" style="margin-top:8px;">La Direction du ${esc(schoolName())} lui témoigne sa gratitude et lui adresse ses sincères félicitations pour ${esc(x.motif)}.</p></div>
           ${certSign('Le Directeur des Études', (appState.direction || {}).etudes, 'etudes', 'Le Fondateur / Directeur Général', (appState.direction || {}).general, 'general')}
           <div style="font-size:.78rem; color:#555;">Fait à ${esc((appState.direction || {}).ville || 'Conakry')}, le ${fmtDate(x.date)}</div>
@@ -5088,7 +5105,7 @@ return r('./index');})();
     if (e.target.id !== 'btnSatAdd' || !(can('config') || can('fin_edit'))) return;
     const motif = document.getElementById('satMotif').value.trim(); if (!satSel || !motif) return alert('Choisissez un enseignant et un motif.');
     const id = newId('s'); appState.satisf = appState.satisf || {};
-    appState.satisf[id] = { id, empId: satSel, motif: motif.replace(/[.\s]+$/, ''), date: document.getElementById('satDate').value || todayISO() };
+    appState.satisf[id] = { id, empId: satSel, classes: document.getElementById('satClasses').value.trim(), matieres: document.getElementById('satMat').value.trim(), motif: motif.replace(/[.\s]+$/, ''), date: document.getElementById('satDate').value || todayISO() };
     saveState(false); renderSatisf(); showAlert('Satisfecit ajouté.');
   });
   document.getElementById('satArea').addEventListener('click', (e) => {
