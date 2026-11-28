@@ -734,10 +734,23 @@
         </div>
         <button type="submit" class="btn btn-primary">Inscrire l'élève</button>
       </form>
+      <div id="cropModal" style="position:fixed; inset:0; background:rgba(0,0,0,.8); z-index:2100; display:none; align-items:center; justify-content:center; padding:12px;">
+        <div style="background:#fff; border-radius:12px; padding:12px; max-width:340px; width:100%; text-align:center;">
+          <p style="font-size:0.82rem; margin-bottom:6px;"><strong>Recadrer la photo</strong> — glissez pour déplacer, curseur pour zoomer</p>
+          <canvas id="cropCanvas" width="240" height="300" style="width:240px; height:300px; max-width:100%; border:2px solid var(--primary); border-radius:6px; touch-action:none; cursor:grab; background:#fff;"></canvas>
+          <input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1" style="width:100%; margin-top:8px;" />
+          <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin:6px 0;">
+            <button type="button" class="btn btn-outline" id="cropRotL" title="Tourner à gauche">↺ Tourner</button>
+            <button type="button" class="btn btn-outline" id="cropRotR" title="Tourner à droite">↻ Tourner</button>
+            <button type="button" class="btn btn-outline" id="cropMirror" title="Miroir">⇋ Miroir</button>
+          </div>
+          <div style="display:flex; gap:8px; justify-content:center;"><button type="button" class="btn btn-primary" id="cropOk">✔ Valider</button><button type="button" class="btn btn-outline" id="cropCancel">Annuler</button></div>
+        </div>
+      </div>
       <div id="camModal" style="position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:2000; display:none; align-items:center; justify-content:center; padding:12px;">
         <div style="background:#fff; border-radius:12px; padding:12px; max-width:460px; width:100%; text-align:center;">
           <video id="camVideo" autoplay playsinline muted style="width:100%; border-radius:8px; background:#000; max-height:60vh;"></video>
-          <div style="display:flex; gap:8px; justify-content:center; margin-top:10px;"><button type="button" class="btn btn-primary" id="camShot">📸 Capturer</button><button type="button" class="btn btn-outline" id="camCancel">Annuler</button></div>
+          <div style="display:flex; gap:8px; justify-content:center; margin-top:10px;"><button type="button" class="btn btn-primary" id="camShot">📸 Capturer</button><button type="button" class="btn btn-dark" id="camFlip">🔄 Changer de caméra</button><button type="button" class="btn btn-outline" id="camCancel">Annuler</button></div>
         </div>
       </div>
 
@@ -5196,6 +5209,50 @@ return r('./index');})();
 
 
 
+
+  // ===== Éditeur de photo (recadrer / tourner) =====
+  function editPhoto(file) {
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onerror = () => reject(new Error('lecture'));
+      fr.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('image'));
+        img.onload = () => {
+          const modal = document.getElementById('cropModal'), cv = document.getElementById('cropCanvas'), zoom = document.getElementById('cropZoom');
+          const st = { rot: 0, mir: false, ox: 0, oy: 0 };
+          zoom.value = 1;
+          const draw = (c, W, H, k) => {
+            const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+            const q = (st.rot % 2) ? [img.height, img.width] : [img.width, img.height];
+            const base = Math.max(W / q[0], H / q[1]) * parseFloat(zoom.value);
+            ctx.save(); ctx.translate(W / 2 + st.ox * k, H / 2 + st.oy * k); ctx.rotate(st.rot * Math.PI / 2); ctx.scale(st.mir ? -base : base, base);
+            ctx.drawImage(img, -img.width / 2, -img.height / 2); ctx.restore();
+          };
+          const redraw = () => draw(cv, cv.width, cv.height, 1);
+          const done = (val) => { modal.style.display = 'none'; cleanup(); resolve(val); };
+          let drag = null;
+          const pd = e => { drag = { x: e.clientX, y: e.clientY, ox: st.ox, oy: st.oy }; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; };
+          const pm = e => { if (!drag) return; const r = cv.getBoundingClientRect(), f = cv.width / r.width; st.ox = drag.ox + (e.clientX - drag.x) * f; st.oy = drag.oy + (e.clientY - drag.y) * f; redraw(); };
+          const pu = () => { drag = null; cv.style.cursor = 'grab'; };
+          const L = () => { st.rot = (st.rot + 3) % 4; redraw(); }, R = () => { st.rot = (st.rot + 1) % 4; redraw(); }, M = () => { st.mir = !st.mir; redraw(); };
+          const OK = () => { const o = document.createElement('canvas'); o.width = 200; o.height = 250; draw(o, 200, 250, 200 / cv.width); done(o.toDataURL('image/jpeg', 0.8)); };
+          const CA = () => done(null);
+          const byId = id => document.getElementById(id);
+          cv.addEventListener('pointerdown', pd); cv.addEventListener('pointermove', pm); cv.addEventListener('pointerup', pu); cv.addEventListener('pointercancel', pu);
+          zoom.addEventListener('input', redraw); byId('cropRotL').addEventListener('click', L); byId('cropRotR').addEventListener('click', R); byId('cropMirror').addEventListener('click', M); byId('cropOk').addEventListener('click', OK); byId('cropCancel').addEventListener('click', CA);
+          function cleanup() {
+            cv.removeEventListener('pointerdown', pd); cv.removeEventListener('pointermove', pm); cv.removeEventListener('pointerup', pu); cv.removeEventListener('pointercancel', pu);
+            zoom.removeEventListener('input', redraw); byId('cropRotL').removeEventListener('click', L); byId('cropRotR').removeEventListener('click', R); byId('cropMirror').removeEventListener('click', M); byId('cropOk').removeEventListener('click', OK); byId('cropCancel').removeEventListener('click', CA);
+          }
+          modal.style.display = 'flex'; redraw();
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+
   // ===== Photo à l'inscription (caméra ou fichier, nommée par matricule) =====
   let nsPhotoData = '';
   function nsHint() {
@@ -5209,9 +5266,9 @@ return r('./index');})();
     document.getElementById('btnNsClear').classList.toggle('hidden', !nsPhotoData);
     nsHint();
   }
-  let camStream = null, camCb = null;
+  let camStream = null, camCb = null, camFacing = 'user';
   function camStop() { if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } const m = document.getElementById('camModal'); m.style.display = 'none'; }
-  async function nsFromBlob(b) { try { setNsPhoto(await resizePhoto(b)); } catch (e) { alert('Image illisible.'); } }
+  async function nsFromBlob(b) { try { const d = await editPhoto(b); if (d) setNsPhoto(d); } catch (e) { alert('Image illisible.'); } }
   document.getElementById('btnNsFile').addEventListener('click', () => document.getElementById('nsPhotoFile').click());
   document.getElementById('nsPhotoFile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) nsFromBlob(f); });
   document.getElementById('nsPhotoCam').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f && camCb) camCb(f); });
@@ -5222,12 +5279,14 @@ return r('./index');})();
     camCb = cb;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return document.getElementById('nsPhotoCam').click();
     try {
-      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 1200 } }, audio: false });
+      if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing, width: { ideal: 960 }, height: { ideal: 1200 } }, audio: false });
       const v = document.getElementById('camVideo'); v.srcObject = camStream;
       document.getElementById('camModal').style.display = 'flex';
     } catch (err) { document.getElementById('nsPhotoCam').click(); }
   }
   document.getElementById('camCancel').addEventListener('click', camStop);
+  document.getElementById('camFlip').addEventListener('click', () => { camFacing = camFacing === 'user' ? 'environment' : 'user'; startCam(camCb); });
   document.getElementById('camShot').addEventListener('click', () => {
     const v = document.getElementById('camVideo'); if (!v.videoWidth) return;
     const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
@@ -5272,7 +5331,7 @@ return r('./index');})();
     appState.students.forEach(st => { if (String(st.matricule || '').trim().toLowerCase() === k) delete st.photo; });
   }
   async function phSet(mat, blobOrData) {
-    try { appState.photos = appState.photos || {}; appState.photos[mat] = typeof blobOrData === 'string' ? blobOrData : await resizePhoto(blobOrData); saveState(false); showAlert('Photo enregistrée.'); } catch (err) { alert('Photo illisible ou mémoire pleine.'); }
+    try { appState.photos = appState.photos || {}; let d = blobOrData; if (typeof d !== 'string') { d = await editPhoto(d); if (!d) return; } appState.photos[mat] = d; saveState(false); showAlert('Photo enregistrée.'); } catch (err) { alert('Photo illisible ou mémoire pleine.'); }
     renderPhotoMgr();
   }
   document.getElementById('photoMgr').addEventListener('change', (e) => {
