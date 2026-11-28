@@ -5209,28 +5209,30 @@ return r('./index');})();
     document.getElementById('btnNsClear').classList.toggle('hidden', !nsPhotoData);
     nsHint();
   }
-  let camStream = null;
+  let camStream = null, camCb = null;
   function camStop() { if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } const m = document.getElementById('camModal'); m.style.display = 'none'; }
   async function nsFromBlob(b) { try { setNsPhoto(await resizePhoto(b)); } catch (e) { alert('Image illisible.'); } }
   document.getElementById('btnNsFile').addEventListener('click', () => document.getElementById('nsPhotoFile').click());
   document.getElementById('nsPhotoFile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) nsFromBlob(f); });
-  document.getElementById('nsPhotoCam').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) nsFromBlob(f); });
+  document.getElementById('nsPhotoCam').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f && camCb) camCb(f); });
   document.getElementById('btnNsClear').addEventListener('click', () => setNsPhoto(''));
   document.getElementById('nsMatricule').addEventListener('input', nsHint);
-  document.getElementById('btnNsCam').addEventListener('click', async () => {
+  document.getElementById('btnNsCam').addEventListener('click', () => startCam(nsFromBlob));
+  async function startCam(cb) {
+    camCb = cb;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return document.getElementById('nsPhotoCam').click();
     try {
       camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 1200 } }, audio: false });
       const v = document.getElementById('camVideo'); v.srcObject = camStream;
       document.getElementById('camModal').style.display = 'flex';
     } catch (err) { document.getElementById('nsPhotoCam').click(); }
-  });
+  }
   document.getElementById('camCancel').addEventListener('click', camStop);
   document.getElementById('camShot').addEventListener('click', () => {
     const v = document.getElementById('camVideo'); if (!v.videoWidth) return;
     const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
     c.getContext('2d').drawImage(v, 0, 0);
-    c.toBlob(b => { camStop(); if (b) nsFromBlob(b); }, 'image/jpeg', 0.9);
+    c.toBlob(b => { camStop(); if (b && camCb) camCb(b); }, 'image/jpeg', 0.9);
   });
 
   // ===== Gestion des photos =====
@@ -5241,12 +5243,23 @@ return r('./index');})();
     if (e) return { n: 'Personnel : ' + prenomNom(e.nom) };
     return null;
   }
+  let phClassF = '', phTarget = '';
   function renderPhotoMgr() {
     const box = document.getElementById('photoMgrList'); if (!box) return;
     const keys = Object.keys(appState.photos || {}).sort();
-    if (!keys.length) { box.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">Aucune photo enregistrée.</p>'; return; }
-    const orphans = keys.filter(k => !photoOwner(k)).length;
-    box.innerHTML = `<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;"><span><strong>${keys.length}</strong> photo(s)${orphans ? ` dont <strong style="color:var(--danger);">${orphans}</strong> sans élève` : ''}</span>
+    const orphanKeys = keys.filter(k => !photoOwner(k));
+    const noPh = appState.students.filter(st => !photoOf(st)).sort((a, b) => String(a.classe).localeCompare(String(b.classe), 'fr', { numeric: true }) || stuFull(a).localeCompare(stuFull(b), 'fr'));
+    const shown = noPh.filter(st => !phClassF || st.classe === phClassF);
+    const missHtml = `<div style="margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:8px;"><strong style="color:${noPh.length ? 'var(--danger)' : 'var(--primary)'};">${noPh.length} élève(s) sans photo</strong>
+        <select id="phClassF" style="max-width:200px;"><option value="">Toutes les classes</option>${appState.classes.map(c => `<option value="${esc(c.nom)}" ${c.nom === phClassF ? 'selected' : ''}>${esc(c.nom)}</option>`).join('')}</select></div>
+      ${shown.length ? `<div class="table-wrap" style="max-height:380px; overflow:auto;"><table><thead><tr><th>Élève</th><th>Classe</th><th>Matricule</th><th>Action</th></tr></thead><tbody>${shown.map(st => `<tr data-mat="${esc(String(st.matricule || '').trim().toLowerCase())}"><td>${esc(stuFull(st))}</td><td>${esc(st.classe)}</td><td><code>${esc(st.matricule)}</code></td>
+        <td style="white-space:nowrap;"><button type="button" class="btn btn-dark" data-phcam="1" style="padding:3px 9px;">📷 Photographier</button> <button type="button" class="btn btn-outline" data-phfile="1" style="padding:3px 9px;">📁 Fichier</button>
+        ${orphanKeys.length ? ` <select data-phassign="1" style="max-width:150px;"><option value="">Attribuer une photo importée…</option>${orphanKeys.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('')}</select>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p style="color:var(--muted); font-size:0.85rem;">Aucun élève sans photo à afficher.</p>'}
+      <input type="file" id="phPickFile" accept="image/*" class="hidden" /></div>`;
+    if (!keys.length) { box.innerHTML = missHtml + '<p style="color:var(--muted); font-size:0.85rem;">Aucune photo enregistrée.</p>'; return; }
+    const orphans = orphanKeys.length;
+    box.innerHTML = missHtml + `<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;"><span><strong>${keys.length}</strong> photo(s)${orphans ? ` dont <strong style="color:var(--danger);">${orphans}</strong> sans élève` : ''}</span>
       ${orphans ? '<button type="button" class="btn btn-outline" data-phdel="__orphans" style="color:var(--danger);">Supprimer celles sans élève</button>' : ''}
       <button type="button" class="btn btn-outline" data-phdel="__all" style="color:var(--danger);">Tout supprimer</button></div>
       <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; max-height:420px; overflow:auto;">${keys.map(k => { const o = photoOwner(k); return `<div style="border:1px solid var(--border); border-radius:8px; padding:6px; text-align:center; font-size:0.74rem;">
@@ -5258,7 +5271,22 @@ return r('./index');})();
     delete appState.photos[k];
     appState.students.forEach(st => { if (String(st.matricule || '').trim().toLowerCase() === k) delete st.photo; });
   }
+  async function phSet(mat, blobOrData) {
+    try { appState.photos = appState.photos || {}; appState.photos[mat] = typeof blobOrData === 'string' ? blobOrData : await resizePhoto(blobOrData); saveState(false); showAlert('Photo enregistrée.'); } catch (err) { alert('Photo illisible ou mémoire pleine.'); }
+    renderPhotoMgr();
+  }
+  document.getElementById('photoMgr').addEventListener('change', (e) => {
+    if (e.target.id === 'phClassF') { phClassF = e.target.value; renderPhotoMgr(); }
+    else if (e.target.id === 'phPickFile') { const f = e.target.files[0]; e.target.value = ''; if (f && phTarget) phSet(phTarget, f); }
+    else if (e.target.dataset && e.target.dataset.phassign && e.target.value) {
+      const mat = e.target.closest('tr').dataset.mat, k = e.target.value;
+      if (appState.photos[k]) { const d = appState.photos[k]; delete appState.photos[k]; phSet(mat, d); }
+    }
+  });
   document.getElementById('photoMgr').addEventListener('click', (e) => {
+    const tr = e.target.closest('tr');
+    if (tr && e.target.dataset.phcam) { phTarget = tr.dataset.mat; startCam(b => phSet(phTarget, b)); return; }
+    if (tr && e.target.dataset.phfile) { phTarget = tr.dataset.mat; document.getElementById('phPickFile').click(); return; }
     const k = e.target.dataset && e.target.dataset.phdel; if (!k) return;
     if (k === '__all') { if (!confirm('Supprimer TOUTES les photos ?')) return; Object.keys(appState.photos).forEach(delPhotoKey); }
     else if (k === '__orphans') { if (!confirm('Supprimer les photos qui ne correspondent à aucun élève ?')) return; Object.keys(appState.photos).filter(x => !photoOwner(x)).forEach(delPhotoKey); }
