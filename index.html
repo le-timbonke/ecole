@@ -670,7 +670,7 @@
     </div>
     <div class="card" id="sigCard">
       <h2 style="font-size: 1.05rem; margin-bottom: 0.4rem;">Signatures (bulletins, relevés, reçus)</h2>
-      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:0.8rem;">Ajoutez une image de signature (fond blanc ou transparent). Elle s'imprime automatiquement au-dessus du nom. Le comptable ajoute sa propre signature avec le bouton « ✍ Ma signature » en haut de l'écran.</p>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:0.8rem;">Ajoutez une image de signature (fond blanc ou transparent). Elle s'affiche automatiquement partout où le nom de cette personne figure (bulletins, résultats, relevés, reçus). Le comptable ajoute sa propre signature avec le bouton « ✍ Ma signature » en haut de l'écran.</p>
       <div id="sigList"></div>
     </div>
     <div class="card">
@@ -3401,9 +3401,9 @@ return r('./index');})();
       const dir = appState.direction || {};
       document.getElementById('bSigDE').textContent = dir.etudes || '';
       document.getElementById('bSigDG').textContent = dir.general || '';
-      document.getElementById('bSigImgNom').innerHTML = sigImg(sigKeyClass(appState.classe));
-      document.getElementById('bSigImgDE').innerHTML = sigImg('etudes');
-      document.getElementById('bSigImgDG').innerHTML = sigImg('general');
+      document.getElementById('bSigImgNom').innerHTML = sigImg(sigKeyClass(appState.classe), cl.titulaire);
+      document.getElementById('bSigImgDE').innerHTML = sigImg('etudes', dir.etudes);
+      document.getElementById('bSigImgDG').innerHTML = sigImg('general', dir.general);
       const dots = v => v || '………………';
       document.getElementById('bIre').textContent = dots(dir.ire);
       document.getElementById('bDce').textContent = dots(dir.dce);
@@ -3777,9 +3777,9 @@ return r('./index');})();
       const dir = appState.direction || {};
       document.getElementById('rpSigDE').textContent = dir.etudes || '';
       document.getElementById('rpSigDG').textContent = dir.general || '';
-      document.getElementById('rpSigImgNom').innerHTML = sigImg(sigKeyClass(appState.classe));
-      document.getElementById('rpSigImgDE').innerHTML = sigImg('etudes');
-      document.getElementById('rpSigImgDG').innerHTML = sigImg('general'); }
+      document.getElementById('rpSigImgNom').innerHTML = sigImg(sigKeyClass(appState.classe), cl.titulaire);
+      document.getElementById('rpSigImgDE').innerHTML = sigImg('etudes', dir.etudes);
+      document.getElementById('rpSigImgDG').innerHTML = sigImg('general', dir.general); }
     const kp = document.getElementById('resKpis');
     const empty = '<tr><td style="padding: 1rem; color: var(--muted);">Aucun élève dans cette classe.</td></tr>';
     if (!sts.length) {
@@ -3840,7 +3840,7 @@ return r('./index');})();
       document.getElementById('resMeritHeader').innerHTML = docHeaderHtml(`<p style="font-size:0.85rem; margin-top:0.7rem;">Classe : <strong>${esc(appState.classe || '')}</strong></p>`);
       document.getElementById('resMeritTitre').textContent = 'Résultats par matière (notes coefficiées) — ordre de mérite — ' + periodLabel();
       { const dd = appState.direction || {}, cl2 = appState.classes.find(c => c.nom === appState.classe) || {};
-        document.getElementById('resSigB').innerHTML = `<div class="flex-between" style="align-items: flex-start;"><div style="text-align:center; flex:1;"><strong>${cycle === 'PRIMAIRE' ? 'Le Maître' : 'Le Professeur Principal'}</strong><div class="sigbox">${sigImg(sigKeyClass(appState.classe))}</div><span>${esc(cl2.titulaire || '')}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur des Études</strong><div class="sigbox">${sigImg('etudes')}</div><span>${esc(dd.etudes || '')}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div class="sigbox">${sigImg('general')}</div><span>${esc(dd.general || '')}</span></div></div>`; }
+        document.getElementById('resSigB').innerHTML = `<div class="flex-between" style="align-items: flex-start;"><div style="text-align:center; flex:1;"><strong>${cycle === 'PRIMAIRE' ? 'Le Maître' : 'Le Professeur Principal'}</strong><div class="sigbox">${sigImg(sigKeyClass(appState.classe), cl2.titulaire)}</div><span>${esc(cl2.titulaire || '')}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur des Études</strong><div class="sigbox">${sigImg('etudes', dd.etudes)}</div><span>${esc(dd.etudes || '')}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div class="sigbox">${sigImg('general', dd.general)}</div><span>${esc(dd.general || '')}</span></div></div>`; }
       document.getElementById('resMeritFoot').innerHTML = ''; }
 
     // Statistiques (F = filles, G = garçons)
@@ -5145,11 +5145,13 @@ return r('./index');})();
   // ===== Signatures =====
   const sigKeyClass = c => 'c_' + encodeURIComponent(String(c || ''));
   const sigData = k => { const x = (appState.sigs || {})[k]; return x && x.img ? x.img : ''; };
-  const sigImg = k => { const d = sigData(k); return d ? `<img class="sig-img" src="${d}" alt="" />` : ''; };
+  const sigNorm = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^(m\.|mme|mlle|dr|pr|mr)\s+/, '').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean).sort().join('_');
+  const sigNameKey = n => { const k = sigNorm(n); return k ? 'n_' + k : ''; };
+  const sigImg = (k, name) => { const d = (name && sigData(sigNameKey(name))) || sigData(k); return d ? `<img class="sig-img" src="${d}" alt="" />` : ''; };
   function accountant() {
     const dir = appState.direction || {};
-    if (currentUser && currentUser.role === 'COMPTABLE') return { nom: prenomNom(currentUser.nom), img: sigData('u_' + currentUser.id) || sigData('comptable') };
-    return { nom: dir.comptable || '', img: sigData('comptable') };
+    if (currentUser && currentUser.role === 'COMPTABLE') return { nom: prenomNom(currentUser.nom), img: sigData(sigNameKey(currentUser.nom)) || sigData('u_' + currentUser.id) || sigData('comptable') };
+    return { nom: dir.comptable || '', img: sigData(sigNameKey(dir.comptable)) || sigData('comptable') };
   }
   function moisPar(st, k) {
     const l = (st.paiements || []).filter(p => p.type !== 'DROIT' && p.mois === k && p.par);
@@ -5173,9 +5175,13 @@ return r('./index');})();
   }
   function renderSigCard() {
     const box = document.getElementById('sigList'); if (!box) return;
-    const rows = [['etudes', 'Directeur des Études', (appState.direction || {}).etudes], ['general', 'Directeur Général', (appState.direction || {}).general], ['comptable', 'Comptable (par défaut)', (appState.direction || {}).comptable]]
-      .concat(appState.classes.map(c => [sigKeyClass(c.nom), (c.cycle === 'PRIMAIRE' ? 'Maître' : 'Prof. principal') + ' — ' + c.nom, c.titulaire]));
-    box.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Poste</th><th>Nom</th><th>Signature</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r[1])}</td><td>${esc(r[2] || '—')}</td><td>${sigImg(r[0]) || '<span style="color:var(--muted);">—</span>'}</td><td style="white-space:nowrap;"><input type="file" accept="image/*" data-sigk="${esc(r[0])}" style="max-width:190px;" />${sigData(r[0]) ? ` <button type="button" class="btn btn-outline" data-sigdel="${esc(r[0])}" style="padding:2px 8px;color:var(--danger);">✕</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+    const dir = appState.direction || {}, seen = new Set(), rows = [];
+    const add = (nom, role) => { const k = sigNameKey(nom); if (!k || seen.has(k)) return; seen.add(k); rows.push([k, role, prenomNom(nom)]); };
+    add(dir.general, 'Directeur Général'); add(dir.etudes, 'Directeur des Études'); add(dir.comptable, 'Comptable');
+    appState.classes.forEach(c => add(c.titulaire, (c.cycle === 'PRIMAIRE' ? 'Maître' : 'Prof. principal') + ' — ' + c.nom));
+    (appState.employes || []).forEach(e => add(e.nom, e.fonction || 'Personnel'));
+    (appState.users || []).filter(u => u.role !== 'ELEVE' && u.role !== 'PARENT').forEach(u => add(u.nom, (ROLES[u.role] && ROLES[u.role].label) || u.role));
+    box.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Nom</th><th>Fonction</th><th>Signature</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td><strong>${esc(r[2])}</strong></td><td>${esc(r[1])}</td><td>${sigImg(r[0]) || '<span style="color:var(--muted);">—</span>'}</td><td style="white-space:nowrap;"><input type="file" accept="image/*" data-sigk="${esc(r[0])}" style="max-width:190px;" />${sigData(r[0]) ? ` <button type="button" class="btn btn-outline" data-sigdel="${esc(r[0])}" style="padding:2px 8px;color:var(--danger);">✕</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
   }
   document.getElementById('sigCard').addEventListener('change', async (e) => {
     const k = e.target.dataset && e.target.dataset.sigk; if (!k || !e.target.files[0]) return;
@@ -5188,7 +5194,7 @@ return r('./index');})();
   document.getElementById('btnMySig').addEventListener('click', () => document.getElementById('mySigFile').click());
   document.getElementById('mySigFile').addEventListener('change', async (e) => {
     const f = e.target.files[0]; e.target.value = ''; if (!f || !currentUser) return;
-    try { setSig('u_' + currentUser.id, await readSig(f)); showAlert('Votre signature est enregistrée : elle sera imprimée automatiquement.'); } catch (err) { alert('Image illisible.'); }
+    try { setSig(sigNameKey(currentUser.nom) || ('u_' + currentUser.id), await readSig(f)); showAlert('Votre signature est enregistrée : elle sera imprimée automatiquement.'); } catch (err) { alert('Image illisible.'); }
   });
 
   // ===== Revenu annuel et autres dépenses =====
@@ -5542,7 +5548,7 @@ return r('./index');})();
       <div style="overflow-x:auto;"><table><thead><tr><th>Nº</th><th>Matricule</th><th>Prénoms et Nom</th><th>Classe</th><th class="text-right">Total dû (GNF)</th>${['Oct', 'Nov', 'Déc', 'Janv', 'Fév', 'Mars', 'Avr', 'Mai', 'Juin'].map(m => `<th class="text-right" style="${MC}">${m}</th>`).join('')}<th class="text-right">Total payé (GNF)</th><th class="text-right">Reste à payer (GNF)</th><th>Taux</th><th>Statut</th><th class="no-print">Relance</th></tr></thead><tbody>${body || '<tr><td colspan="19" style="color:var(--muted);">Aucun élève.</td></tr>'}</tbody>
       <tfoot><tr style="font-weight:800; background:#f2f7f5;"><td colspan="4">TOTAL (${list.length} élève${list.length > 1 ? 's' : ''})</td><td class="text-right">${formatGNF(tD)}</td>${tM.map(v => `<td class="text-right" style="${MC}">${formatGNF(v)}</td>`).join('')}<td class="text-right">${formatGNF(tP)}</td><td class="text-right">${formatGNF(tR)}</td><td class="text-center">${tD ? Math.round(tP / tD * 100) : 0} %</td><td></td></tr></tfoot></table></div>
       <p style="font-size:0.78rem; margin-top:0.4rem;">Édité le ${new Date().toLocaleDateString('fr-FR')}</p>
-      <div style="display:flex; margin-top:0.6rem; font-size:0.85rem; align-items:flex-start;"><div style="text-align:center; flex:1;"><strong>Le Comptable</strong><div class="sigbox">${accountant().img ? '<img class="sig-img" src="' + accountant().img + '" alt="" />' : ''}</div><span>${esc(accountant().nom)}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div class="sigbox">${sigImg('general')}</div><span>${esc(dir.general || '')}</span></div></div>`;
+      <div style="display:flex; margin-top:0.6rem; font-size:0.85rem; align-items:flex-start;"><div style="text-align:center; flex:1;"><strong>Le Comptable</strong><div class="sigbox">${accountant().img ? '<img class="sig-img" src="' + accountant().img + '" alt="" />' : ''}</div><span>${esc(accountant().nom)}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div class="sigbox">${sigImg('general', dir.general)}</div><span>${esc(dir.general || '')}</span></div></div>`;
   }
   document.getElementById('recouvCard').addEventListener('change', renderRecouv);
   document.getElementById('btnPrintRecouv').addEventListener('click', () => printPaie('print-recouv'));
