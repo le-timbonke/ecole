@@ -3683,11 +3683,11 @@ return r('./index');})();
           <p style="font-size: 0.85rem; margin-top: 0.7rem;">Année Scolaire : <strong>${START_YEAR} - ${START_YEAR + 1}</strong></p>
         </div>
       </div>
-      <div class="bulletin-title" style="padding: 4px; margin-bottom: 0.5rem;">Relevé de scolarité et de paiements</div>
-      <div class="flex-between" style="margin-bottom: 0.4rem; font-size: 0.92rem;">
-        <div>Élève : <strong style="font-size: 1.05rem;">${esc(st.nom)}</strong></div>
-        <div>Matricule : <code style="font-weight: 700;">${esc(st.matricule)}</code></div>
-        <div>Classe : <strong>${esc(st.classe)}</strong></div>
+      <div class="bulletin-title" style="padding: 4px 22px; margin: 0 auto 0.5rem; width: fit-content; max-width: 100%;">Relevé de scolarité et de paiements</div>
+      <div class="flex-between" style="margin-bottom: 0.4rem; font-size: 0.92rem; align-items: center; gap: 12px;">
+        <div style="flex:1;">Élève : <strong style="font-size: 1.05rem;">${esc(st.nom)}</strong></div>
+        <div style="line-height:1.7;"><div>Matricule : <code style="font-weight: 700;">${esc(st.matricule)}</code></div><div>Classe : <strong>${esc(st.classe)}</strong></div></div>
+        <div>${photoOf(st) ? `<img src="${photoOf(st)}" alt="" style="width:64px;height:80px;object-fit:cover;border:1px solid #cbd5e1;border-radius:4px;display:block;" />` : `<div style="width:64px;height:80px;border:1px dashed #cbd5e1;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-weight:800;">${esc(((st.prenom || '')[0] || '') + ((st.nomFamille || st.nom || '')[0] || ''))}</div>`}</div>
       </div>
 
       <p style="font-size: 0.85rem; margin-bottom: 0.4rem;">Mois entièrement payés : <strong>${soldes.length ? soldes.join(', ') : 'aucun'}</strong></p>
