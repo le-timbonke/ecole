@@ -222,6 +222,8 @@
     .id-head .t b { display: block; font-size: 8.4pt; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .id-head .t span { font-size: 5.6pt; letter-spacing: .18em; color: #f6d98a; font-weight: 700; }
     .id-body { display: flex; gap: 2.4mm; padding: 2mm 2.6mm 0; flex: 1; min-height: 0; }
+    .id-phwrap { position: relative; width: 22mm; height: 28mm; flex-shrink: 0; }
+    .id-sig { position: absolute; left: 50%; bottom: -1.8mm; transform: translateX(-50%); max-height: 10mm; max-width: 21mm; object-fit: contain; z-index: 3; pointer-events: none; }
     .id-photo { width: 22mm; height: 28mm; border: .5mm solid #d9a21b; border-radius: 1.2mm; background: #eef2f1; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 6pt; overflow: hidden; flex-shrink: 0; box-shadow: 0 0 0 .3mm #0b5d4b; }
     .id-photo img { width: 100%; height: 100%; object-fit: cover; }
     .id-info { flex: 1; min-width: 0; }
@@ -4682,7 +4684,7 @@ return r('./index');})();
       const recto = `<div class="id-card">
         <div class="id-head">${logo}<div class="t"><b><span class="school-name">GROUPE SCOLAIRE EXCELLENCE</span></b><span>CARTE SCOLAIRE &bull; ${START_YEAR}-${START_YEAR + 1}</span></div>${logo ? '<div style="width:8mm"></div>' : ''}</div>
         <div class="id-body">
-          <div class="id-photo">${ph ? `<img src="${ph}" alt="" />` : 'Photo'}</div>
+          <div class="id-phwrap"><div class="id-photo">${ph ? `<img src="${ph}" alt="" />` : 'Photo'}</div>${sigData('general') || sigData(sigNameKey(dir.general)) ? `<img class="id-sig" src="${sigData(sigNameKey(dir.general)) || sigData('general')}" alt="" />` : ''}</div>
           <div class="id-info">
             <div class="nm">${esc(name)}</div>
             ${row('Matricule', st.matricule)}${row('Classe', st.classe)}${row('Sexe', st.sexe === 'F' ? 'Féminin' : 'Masculin')}
