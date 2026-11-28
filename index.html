@@ -519,7 +519,7 @@
         <label style="margin:0; white-space:nowrap;">2ème bulletin :</label>
         <select id="bulletinStudentSelect2" style="max-width: 300px;"></select>
       </div>
-      <button type="button" class="btn btn-primary" id="btnPrintBulletin">Imprimer / Enregistrer en PDF</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="btn btn-primary" id="btnPrintBulletin">Imprimer / Enregistrer en PDF</button><button type="button" class="btn btn-dark" id="btnPrintClassBulletins">Imprimer toute la classe</button></div>
     </div>
 
     <div id="bulletinEmpty" class="card hidden">Aucun élève à afficher : la classe est vide ou aucun élève n'est rattaché à ce compte.</div>
@@ -555,7 +555,7 @@
             <div>Matricule : <code id="bMatricule" style="font-weight: 700;"></code></div>
             <div>Absences : <strong id="bAbsences"></strong></div>
           </div>
-          <p id="bEtatCivil" style="font-size: 0.85rem; margin: 0.4rem 0 0;"></p>
+          <p id="bEtatCivil" style="font-size: 0.85rem; margin: 0.4rem 0 0; line-height: 1.5;"></p>
         </div>
         <div id="bPhoto" style="width: 104px; height: 128px; border: 1px solid #1e293b; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 0.65rem; color: var(--muted); flex-shrink: 0;">Photo</div>
       </div>
@@ -3419,7 +3419,7 @@ return r('./index');})();
     if (student.naissance) ec.push('Né(e) le ' + fmtDate(student.naissance) + (student.lieuNaissance ? ' à ' + student.lieuNaissance : ''));
     if (student.sexe) ec.push('Sexe : ' + (student.sexe === 'F' ? 'Féminin' : 'Masculin'));
     if (student.pere || student.mere) ec.push('Parents : ' + [student.pere, student.mere].filter(Boolean).join(' & '));
-    document.getElementById('bEtatCivil').textContent = ec.join(' • ');
+    document.getElementById('bEtatCivil').innerHTML = ec.map(esc).join('<br>');
 
     const bHead = document.getElementById('bHead');
     const bBody = document.getElementById('bBody');
@@ -3684,13 +3684,15 @@ return r('./index');})();
         </div>
       </div>
       <div class="bulletin-title" style="padding: 4px 22px; margin: 0 auto 0.5rem; width: fit-content; max-width: 100%;">Relevé de scolarité et de paiements</div>
-      <div class="flex-between" style="margin-bottom: 0.4rem; font-size: 0.92rem; align-items: center; gap: 12px;">
-        <div style="flex:1;">Élève : <strong style="font-size: 1.05rem;">${esc(st.nom)}</strong></div>
-        <div style="line-height:1.7;"><div>Matricule : <code style="font-weight: 700;">${esc(st.matricule)}</code></div><div>Classe : <strong>${esc(st.classe)}</strong></div></div>
-        <div>${photoOf(st) ? `<img src="${photoOf(st)}" alt="" style="width:64px;height:80px;object-fit:cover;border:1px solid #cbd5e1;border-radius:4px;display:block;" />` : `<div style="width:64px;height:80px;border:1px dashed #cbd5e1;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-weight:800;">${esc(((st.prenom || '')[0] || '') + ((st.nomFamille || st.nom || '')[0] || ''))}</div>`}</div>
+      <div style="margin-bottom: 0.3rem; font-size: 0.92rem; line-height: 1.6;">
+        <div>Élève : <strong style="font-size: 1.05rem;">${esc(st.nom)}</strong></div>
+        <div>Matricule : <code style="font-weight: 700;">${esc(st.matricule)}</code></div>
+        <div>Classe : <strong>${esc(st.classe)}</strong></div>
       </div>
-
-      <p style="font-size: 0.85rem; margin-bottom: 0.4rem;">Mois entièrement payés : <strong>${soldes.length ? soldes.join(', ') : 'aucun'}</strong></p>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:0.4rem;">
+        <p style="font-size: 0.85rem; margin: 0;">Mois entièrement payés : <strong>${soldes.length ? soldes.join(', ') : 'aucun'}</strong></p>
+        ${photoOf(st) ? `<img src="${photoOf(st)}" alt="" style="width:92px;height:116px;object-fit:cover;border:1px solid #1e293b;border-radius:3px;flex-shrink:0;" />` : `<div style="width:92px;height:116px;border:1px dashed #94a3b8;border-radius:3px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-weight:800;flex-shrink:0;">${esc(((st.prenom || '')[0] || '') + ((st.nomFamille || st.nom || '')[0] || ''))}</div>`}
+      </div>
 
       <table style="margin-top: 0;">
         <thead><tr><th>Désignation</th><th class="text-right">Montant dû</th><th class="text-right">Payé</th><th class="text-right">Reste</th><th class="text-center">Statut</th><th class="text-center">Dernier paiement</th></tr></thead>
@@ -5829,7 +5831,7 @@ return r('./index');})();
 
   document.getElementById('btnPrintNotes').addEventListener('click', () => window.print());
   document.getElementById('finClasseFilter').addEventListener('change', renderFinances);
-  document.getElementById('btnPrintBulletin').addEventListener('click', () => {
+  function printBulletins(all) {
     const sel = document.getElementById('bulletinStudentSelect');
     const orig = sel.value;
     const visible = visibleStudents();
@@ -5837,7 +5839,7 @@ return r('./index');})();
     const cur = visible.find(x => String(x.id) === orig) || visible[0];
     const sel2v = document.getElementById('bulletinStudentSelect2').value;
     const second = sel2v && sel2v !== orig ? visible.find(x => String(x.id) === sel2v) : null;
-    const list = second ? [cur, second] : visible.filter(x => x.classe === cur.classe);
+    const list = second && !all ? [cur, second] : visible.filter(x => x.classe === cur.classe);
     const batch = document.getElementById('bulletinBatch');
     batch.innerHTML = '';
     list.forEach(st => {
@@ -5863,7 +5865,9 @@ return r('./index');})();
     const cleanup = () => { document.body.classList.remove('print-batch'); batch.innerHTML = ''; window.removeEventListener('afterprint', cleanup); };
     window.addEventListener('afterprint', cleanup);
     window.print();
-  });
+  }
+  document.getElementById('btnPrintBulletin').addEventListener('click', () => printBulletins(false));
+  document.getElementById('btnPrintClassBulletins').addEventListener('click', () => printBulletins(true));
   document.getElementById('btnSaveNotes').addEventListener('click', () => saveState(true));
 
   document.getElementById('btnResetAll').addEventListener('click', () => {
