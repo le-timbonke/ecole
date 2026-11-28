@@ -40,6 +40,8 @@
     .nav-tabs { display: flex; gap: 1.5rem; overflow-x: auto; }
     .nav-tab { border: none; background: transparent; padding: 0.9rem 0; font-weight: 600; font-size: 0.9rem; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
     .nav-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .sigbox { height: 38px; display: flex; align-items: center; justify-content: center; }
+    .sig-img { max-height: 38px; max-width: 150px; object-fit: contain; }
     /* Menu latéral (hamburger) */
     .menu-btn { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35); border-radius: 10px; width: 42px; height: 40px; padding: 0; display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; cursor: pointer; margin-right: 10px; flex: 0 0 auto; }
     .menu-btn span { display: block; width: 22px; height: 3px; background: #fff; border-radius: 2px; }
@@ -401,6 +403,7 @@
       <div class="user-info"><strong id="userName"></strong><span id="userRole"></span></div>
       <button type="button" class="btn btn-light hidden" id="btnChatBell" aria-label="Messages non lus" style="position:relative; padding:6px 10px;">✉️<span id="chatBellCount" style="position:absolute; top:-6px; right:-6px; background:#dc2626; color:#fff; border-radius:999px; min-width:18px; height:18px; font-size:0.7rem; line-height:18px; text-align:center; font-weight:700; padding:0 4px;"></span></button>
       <button type="button" class="btn btn-light hidden" id="btnInstallApp">📲 Installer</button>
+      <button type="button" class="btn btn-light" id="btnMySig" title="Ajouter ma signature">✍ Ma signature</button><input type="file" id="mySigFile" accept="image/*" class="hidden" />
       <button type="button" class="btn btn-light" id="btnLogout">Déconnexion</button>
     </div>
   </div>
@@ -587,9 +590,9 @@
       </div>
 
       <div class="flex-between" style="margin-top: 0.5rem; font-size: 0.85rem; align-items: flex-start;">
-        <div style="text-align:center; flex:1;"><strong id="bSigTitre">Le Maître</strong><div style="height: 34px;"></div><span id="bSigNom"></span></div>
-        <div style="text-align:center; flex:1;"><strong>Le Directeur des Études</strong><div style="height: 34px;"></div><span id="bSigDE"></span></div>
-        <div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div style="height: 34px;"></div><span id="bSigDG"></span></div>
+        <div style="text-align:center; flex:1;"><strong id="bSigTitre">Le Maître</strong><div class="sigbox" id="bSigImgNom"></div><span id="bSigNom"></span></div>
+        <div style="text-align:center; flex:1;"><strong>Le Directeur des Études</strong><div class="sigbox" id="bSigImgDE"></div><span id="bSigDE"></span></div>
+        <div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div class="sigbox" id="bSigImgDG"></div><span id="bSigDG"></span></div>
       </div>
     </div>
     <div id="bulletinSecond" style="margin-top: 1rem;"></div>
@@ -664,6 +667,11 @@
         <div><label for="dirSousTitre">Sous-titre (en-tête)</label><input type="text" id="dirSousTitre" data-action="direction" data-key="soustitre" placeholder="Primaire (/10) • Collège & Lycée (/20) • Calcul Automatique des Rangs" /></div>
         <div><label for="dirComptable">Comptable</label><input type="text" id="dirComptable" data-action="direction" data-key="comptable" placeholder="Nom du comptable" /></div>
       </div>
+    </div>
+    <div class="card" id="sigCard">
+      <h2 style="font-size: 1.05rem; margin-bottom: 0.4rem;">Signatures (bulletins, relevés, reçus)</h2>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:0.8rem;">Ajoutez une image de signature (fond blanc ou transparent). Elle s'imprime automatiquement au-dessus du nom. Le comptable ajoute sa propre signature avec le bouton « ✍ Ma signature » en haut de l'écran.</p>
+      <div id="sigList"></div>
     </div>
     <div class="card">
       <h2 style="font-size: 1.05rem; margin-bottom: 1rem;">Classes &amp; frais de scolarité (GNF)</h2>
@@ -949,9 +957,9 @@
     <div class="card" id="resStatsCard" style="margin-top: 0.75rem;"><h3 class="no-print">Statistiques de la classe</h3><div style="overflow-x:auto;"><table class="stats-table"><thead id="resStatsHead"></thead><tbody id="resStatsBody"></tbody></table></div></div>
     <div class="print-only" style="margin-top: 1rem; font-size: 0.85rem;">
       <div class="flex-between" style="align-items: flex-start;">
-        <div style="text-align:center; flex:1;"><strong id="rpSigTitre">Le Maître</strong><div style="height: 34px;"></div><span id="rpSigNom"></span></div>
-        <div style="text-align:center; flex:1;"><strong>Le Directeur des Études</strong><div style="height: 34px;"></div><span id="rpSigDE"></span></div>
-        <div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div style="height: 34px;"></div><span id="rpSigDG"></span></div>
+        <div style="text-align:center; flex:1;"><strong id="rpSigTitre">Le Maître</strong><div class="sigbox" id="rpSigImgNom"></div><span id="rpSigNom"></span></div>
+        <div style="text-align:center; flex:1;"><strong>Le Directeur des Études</strong><div class="sigbox" id="rpSigImgDE"></div><span id="rpSigDE"></span></div>
+        <div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div class="sigbox" id="rpSigImgDG"></div><span id="rpSigDG"></span></div>
       </div>
     </div>
     </div>
@@ -2669,7 +2677,7 @@ return r('./index');})();
     if (!appState.presence) appState.presence = {};
     if (!appState.paie) appState.paie = {};
     if (!appState.depenses || Array.isArray(appState.depenses)) appState.depenses = {};
-    ['gouv', 'satisf', 'dipl'].forEach(k => { if (!appState[k] || Array.isArray(appState[k])) appState[k] = {}; });
+    ['gouv', 'satisf', 'dipl', 'sigs'].forEach(k => { if (!appState[k] || Array.isArray(appState[k])) appState[k] = {}; });
     if (Array.isArray(appState.classes) && !appState.prescoV1) {
       appState.prescoV1 = true;
       ['Petite Section', 'Moyenne Section', 'Grande Section'].forEach(nm => {
@@ -3393,6 +3401,9 @@ return r('./index');})();
       const dir = appState.direction || {};
       document.getElementById('bSigDE').textContent = dir.etudes || '';
       document.getElementById('bSigDG').textContent = dir.general || '';
+      document.getElementById('bSigImgNom').innerHTML = sigImg(sigKeyClass(appState.classe));
+      document.getElementById('bSigImgDE').innerHTML = sigImg('etudes');
+      document.getElementById('bSigImgDG').innerHTML = sigImg('general');
       const dots = v => v || '………………';
       document.getElementById('bIre').textContent = dots(dir.ire);
       document.getElementById('bDce').textContent = dots(dir.dce);
@@ -3459,6 +3470,7 @@ return r('./index');})();
 
   function renderConfig() {
     sortClasses();
+    renderSigCard();
     const cycle = appState.cycle;
     document.getElementById('dirEtudes').value = (appState.direction || {}).etudes || '';
     document.getElementById('dirGeneral').value = (appState.direction || {}).general || '';
@@ -3693,7 +3705,7 @@ return r('./index');})();
 
       <div class="flex-between" style="margin-top: 0.5rem; font-size: 0.85rem; align-items: flex-start;">
         <div style="text-align:center; flex:1;"><strong>Signature des Parents</strong><div style="height: 34px;"></div><span>${esc([st.pere, st.mere].filter(Boolean).join(' & '))}</span></div>
-        <div style="text-align:center; flex:1;"><strong>Le Comptable</strong><div style="height: 34px;"></div><span>${esc((appState.direction || {}).comptable || '')}</span></div>
+        <div style="text-align:center; flex:1;"><strong>Le Comptable</strong><div class="sigbox">${accountant().img ? '<img class="sig-img" src="' + accountant().img + '" alt="" />' : ''}</div><span>${esc(accountant().nom)}</span></div>
       </div>`;
   }
 
@@ -3764,7 +3776,10 @@ return r('./index');})();
       document.getElementById('rpSigNom').textContent = cl.titulaire || '';
       const dir = appState.direction || {};
       document.getElementById('rpSigDE').textContent = dir.etudes || '';
-      document.getElementById('rpSigDG').textContent = dir.general || ''; }
+      document.getElementById('rpSigDG').textContent = dir.general || '';
+      document.getElementById('rpSigImgNom').innerHTML = sigImg(sigKeyClass(appState.classe));
+      document.getElementById('rpSigImgDE').innerHTML = sigImg('etudes');
+      document.getElementById('rpSigImgDG').innerHTML = sigImg('general'); }
     const kp = document.getElementById('resKpis');
     const empty = '<tr><td style="padding: 1rem; color: var(--muted);">Aucun élève dans cette classe.</td></tr>';
     if (!sts.length) {
@@ -3825,7 +3840,7 @@ return r('./index');})();
       document.getElementById('resMeritHeader').innerHTML = docHeaderHtml(`<p style="font-size:0.85rem; margin-top:0.7rem;">Classe : <strong>${esc(appState.classe || '')}</strong></p>`);
       document.getElementById('resMeritTitre').textContent = 'Résultats par matière (notes coefficiées) — ordre de mérite — ' + periodLabel();
       { const dd = appState.direction || {}, cl2 = appState.classes.find(c => c.nom === appState.classe) || {};
-        document.getElementById('resSigB').innerHTML = `<div class="flex-between" style="align-items: flex-start;"><div style="text-align:center; flex:1;"><strong>${cycle === 'PRIMAIRE' ? 'Le Maître' : 'Le Professeur Principal'}</strong><div style="height: 34px;"></div><span>${esc(cl2.titulaire || '')}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur des Études</strong><div style="height: 34px;"></div><span>${esc(dd.etudes || '')}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div style="height: 34px;"></div><span>${esc(dd.general || '')}</span></div></div>`; }
+        document.getElementById('resSigB').innerHTML = `<div class="flex-between" style="align-items: flex-start;"><div style="text-align:center; flex:1;"><strong>${cycle === 'PRIMAIRE' ? 'Le Maître' : 'Le Professeur Principal'}</strong><div class="sigbox">${sigImg(sigKeyClass(appState.classe))}</div><span>${esc(cl2.titulaire || '')}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur des Études</strong><div class="sigbox">${sigImg('etudes')}</div><span>${esc(dd.etudes || '')}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div class="sigbox">${sigImg('general')}</div><span>${esc(dd.general || '')}</span></div></div>`; }
       document.getElementById('resMeritFoot').innerHTML = ''; }
 
     // Statistiques (F = filles, G = garçons)
@@ -5126,6 +5141,56 @@ return r('./index');})();
     saveState(false); renderGouv();
   });
 
+
+  // ===== Signatures =====
+  const sigKeyClass = c => 'c_' + encodeURIComponent(String(c || ''));
+  const sigData = k => { const x = (appState.sigs || {})[k]; return x && x.img ? x.img : ''; };
+  const sigImg = k => { const d = sigData(k); return d ? `<img class="sig-img" src="${d}" alt="" />` : ''; };
+  function accountant() {
+    const dir = appState.direction || {};
+    if (currentUser && currentUser.role === 'COMPTABLE') return { nom: prenomNom(currentUser.nom), img: sigData('u_' + currentUser.id) || sigData('comptable') };
+    return { nom: dir.comptable || '', img: sigData('comptable') };
+  }
+  function moisPar(st, k) {
+    const l = (st.paiements || []).filter(p => p.type !== 'DROIT' && p.mois === k && p.par);
+    return l.length ? l[l.length - 1].par : '';
+  }
+  function readSig(file) {
+    return new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onerror = rej;
+      fr.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => {
+        const sc = Math.min(1, 360 / im.width, 140 / im.height), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.width * sc)); c.height = Math.max(1, Math.round(im.height * sc));
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/png')); }; im.src = fr.result; };
+      fr.readAsDataURL(file);
+    });
+  }
+  function setSig(k, img) {
+    appState.sigs = appState.sigs || {};
+    if (img) appState.sigs[k] = { id: k, img }; else delete appState.sigs[k];
+    saveState(false);
+  }
+  function renderSigCard() {
+    const box = document.getElementById('sigList'); if (!box) return;
+    const rows = [['etudes', 'Directeur des Études', (appState.direction || {}).etudes], ['general', 'Directeur Général', (appState.direction || {}).general], ['comptable', 'Comptable (par défaut)', (appState.direction || {}).comptable]]
+      .concat(appState.classes.map(c => [sigKeyClass(c.nom), (c.cycle === 'PRIMAIRE' ? 'Maître' : 'Prof. principal') + ' — ' + c.nom, c.titulaire]));
+    box.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Poste</th><th>Nom</th><th>Signature</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r[1])}</td><td>${esc(r[2] || '—')}</td><td>${sigImg(r[0]) || '<span style="color:var(--muted);">—</span>'}</td><td style="white-space:nowrap;"><input type="file" accept="image/*" data-sigk="${esc(r[0])}" style="max-width:190px;" />${sigData(r[0]) ? ` <button type="button" class="btn btn-outline" data-sigdel="${esc(r[0])}" style="padding:2px 8px;color:var(--danger);">✕</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  document.getElementById('sigCard').addEventListener('change', async (e) => {
+    const k = e.target.dataset && e.target.dataset.sigk; if (!k || !e.target.files[0]) return;
+    try { setSig(k, await readSig(e.target.files[0])); showAlert('Signature enregistrée.'); } catch (err) { alert('Image illisible.'); }
+    renderSigCard();
+  });
+  document.getElementById('sigCard').addEventListener('click', (e) => {
+    const k = e.target.dataset && e.target.dataset.sigdel; if (k) { setSig(k, null); renderSigCard(); }
+  });
+  document.getElementById('btnMySig').addEventListener('click', () => document.getElementById('mySigFile').click());
+  document.getElementById('mySigFile').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f || !currentUser) return;
+    try { setSig('u_' + currentUser.id, await readSig(f)); showAlert('Votre signature est enregistrée : elle sera imprimée automatiquement.'); } catch (err) { alert('Image illisible.'); }
+  });
+
   // ===== Revenu annuel et autres dépenses =====
   const DEP_CATS = ['Loyer', 'Eau et électricité', 'Fournitures et matériel', 'Entretien et réparations', 'Transport', 'Communication (téléphone, internet)', 'Impôts et taxes', 'Autres'];
   function bilanData() {
@@ -5174,7 +5239,7 @@ return r('./index');})();
         ${mrow('Mensualités encaissées', b.mensM)}${mrow('Salaires nets', b.salM)}${mrow('Autres dépenses', b.depM)}${mrow('Solde du mois', solde, true)}
       </tbody></table></div>
       <p style="font-size:0.75rem; color:var(--muted); margin-top:6px;">Les salaires sont comptés du début de l'année jusqu'au mois en cours. Édité le ${new Date().toLocaleDateString('fr-FR')}.</p>
-      <div style="display:flex; margin-top:0.8rem; font-size:0.85rem;"><div style="text-align:center; flex:1;"><strong>Le Comptable</strong><div style="height:34px;"></div><span>${esc((appState.direction || {}).comptable || '')}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div style="height:34px;"></div><span>${esc((appState.direction || {}).general || '')}</span></div></div>`;
+      <div style="display:flex; margin-top:0.8rem; font-size:0.85rem;"><div style="text-align:center; flex:1;"><strong>Le Comptable</strong><div class="sigbox">${accountant().img ? '<img class="sig-img" src="' + accountant().img + '" alt="" />' : ''}</div><span>${esc(accountant().nom)}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div style="height:34px;"></div><span>${esc((appState.direction || {}).general || '')}</span></div></div>`;
   }
   document.getElementById('formDep').addEventListener('submit', (e) => {
     e.preventDefault(); if (!paieCanEdit()) return;
@@ -5452,7 +5517,7 @@ return r('./index');})();
       <p>Élève : <strong>${esc(st.nom)}</strong> &nbsp; Matricule : <strong>${esc(st.matricule)}</strong> &nbsp; Classe : <strong>${esc(st.classe)}</strong></p>
       <table><thead><tr><th>Objet</th><th class="r">Montant</th></tr></thead><tbody>${pays.map(p => `<tr><td>${esc(lib(p))}</td><td class="r">${formatGNF(p.montant)}</td></tr>`).join('')}</tbody>
       <tfoot><tr><th>TOTAL PAYÉ</th><th class="r">${formatGNF(total)}</th></tr><tr><td>Reste à payer sur l'année</td><td class="r">${formatGNF(resteTotal(st))}</td></tr></tfoot></table>
-      <div class="sig"><div>Le Parent<br><br><br>……………………</div><div>Le Comptable<br><br><br>${esc(d.comptable || '……………………')}</div></div>
+      <div class="sig"><div>Le Parent<br><br><br>……………………</div><div>Le Comptable<br>${accountant().img ? '<img src="' + accountant().img + '" style="max-height:44px;max-width:150px;" alt="" />' : '<br><br>'}<br>${esc(accountant().nom || '……………………')}</div></div>
       <script>window.onload=function(){window.print();}<\/script></body></html>`);
     w.document.close();
   }
@@ -5469,7 +5534,7 @@ return r('./index');})();
     const MC = 'font-size:0.68rem; padding:4px 3px; white-space:nowrap;';
     const full = st => [st.prenom, st.nomFamille].filter(Boolean).join(' ') || st.nom;
     const body = list.map((st, i) => { const du = feeDue(st), pa = feePaid(st), re = resteTotal(st); tD += du; tP += pa; tR += re;
-      const mc = MOIS.map((m, k) => { const v = moisPaye(st, k), due = feesOf(st.classe).mensualite; tM[k] += v; return `<td class="text-right" style="${MC}${due > 0 && v < due ? 'color:#b91c1c;' : ''}">${v ? formatGNF(v) : '—'}</td>`; }).join('');
+      const mc = MOIS.map((m, k) => { const v = moisPaye(st, k), due = feesOf(st.classe).mensualite; tM[k] += v; return `<td class="text-right" style="${MC}${due > 0 && v < due ? 'color:#b91c1c;' : ''}">${v ? formatGNF(v) + (moisPar(st, k) ? '<div style="font-size:0.55rem;font-weight:400;color:#475569;white-space:normal;line-height:1.1;">' + esc(moisPar(st, k)) + '</div>' : '') : '—'}</td>`; }).join('');
       return `<tr><td class="text-center">${i + 1}</td><td>${esc(st.matricule)}</td><td><strong>${esc(full(st))}</strong></td><td>${esc(st.classe)}</td><td class="text-right">${formatGNF(du)}</td>${mc}<td class="text-right">${formatGNF(pa)}</td><td class="text-right">${formatGNF(re)}</td><td class="text-center">${du ? Math.round(pa / du * 100) : 0} %</td><td class="text-center">${re === 0 ? 'Soldé' : 'Reste à payer'}</td><td class="text-center no-print">${waLink(st) ? `<a href="${waLink(st)}" target="_blank" rel="noopener" class="btn btn-outline" style="padding:3px 8px; font-size:0.72rem; text-decoration:none;">WhatsApp</a>` : '—'}</td></tr>`; }).join('');
     const dir = appState.direction || {}, sp = '<div style="height: 34px;"></div>';
     document.getElementById('recouvArea').innerHTML = docHeaderHtml(`<p style="font-size:0.85rem; margin-top:0.7rem;">Classe : <strong>${esc(sel.value || 'Toutes')}</strong></p>`) +
@@ -5477,7 +5542,7 @@ return r('./index');})();
       <div style="overflow-x:auto;"><table><thead><tr><th>Nº</th><th>Matricule</th><th>Prénoms et Nom</th><th>Classe</th><th class="text-right">Total dû (GNF)</th>${['Oct', 'Nov', 'Déc', 'Janv', 'Fév', 'Mars', 'Avr', 'Mai', 'Juin'].map(m => `<th class="text-right" style="${MC}">${m}</th>`).join('')}<th class="text-right">Total payé (GNF)</th><th class="text-right">Reste à payer (GNF)</th><th>Taux</th><th>Statut</th><th class="no-print">Relance</th></tr></thead><tbody>${body || '<tr><td colspan="19" style="color:var(--muted);">Aucun élève.</td></tr>'}</tbody>
       <tfoot><tr style="font-weight:800; background:#f2f7f5;"><td colspan="4">TOTAL (${list.length} élève${list.length > 1 ? 's' : ''})</td><td class="text-right">${formatGNF(tD)}</td>${tM.map(v => `<td class="text-right" style="${MC}">${formatGNF(v)}</td>`).join('')}<td class="text-right">${formatGNF(tP)}</td><td class="text-right">${formatGNF(tR)}</td><td class="text-center">${tD ? Math.round(tP / tD * 100) : 0} %</td><td></td></tr></tfoot></table></div>
       <p style="font-size:0.78rem; margin-top:0.4rem;">Édité le ${new Date().toLocaleDateString('fr-FR')}</p>
-      <div style="display:flex; margin-top:0.6rem; font-size:0.85rem; align-items:flex-start;"><div style="text-align:center; flex:1;"><strong>Le Comptable</strong>${sp}<span>${esc(dir.comptable || '')}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong>${sp}<span>${esc(dir.general || '')}</span></div></div>`;
+      <div style="display:flex; margin-top:0.6rem; font-size:0.85rem; align-items:flex-start;"><div style="text-align:center; flex:1;"><strong>Le Comptable</strong><div class="sigbox">${accountant().img ? '<img class="sig-img" src="' + accountant().img + '" alt="" />' : ''}</div><span>${esc(accountant().nom)}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div class="sigbox">${sigImg('general')}</div><span>${esc(dir.general || '')}</span></div></div>`;
   }
   document.getElementById('recouvCard').addEventListener('change', renderRecouv);
   document.getElementById('btnPrintRecouv').addEventListener('click', () => printPaie('print-recouv'));
@@ -6303,7 +6368,7 @@ let pendingPhoto = null;
     if (montant <= 0) return alert('Saisissez un montant supérieur à zéro.');
     const recu = 'R-' + Date.now().toString(36).toUpperCase();
     let n = 0;
-    const mk = (mois, m) => ({ id: 'p_' + Date.now() + '_' + (n++) + Math.random().toString(36).slice(2, 6), date, type, mois, montant: m, mode, recu });
+    const mk = (mois, m) => ({ id: 'p_' + Date.now() + '_' + (n++) + Math.random().toString(36).slice(2, 6), date, type, mois, montant: m, mode, recu, par: currentUser ? prenomNom(currentUser.nom) : '' });
     st.paiements = st.paiements || [];
     if (type === 'DROIT') {
       const r = droitReste(st);
@@ -6370,7 +6435,7 @@ let pendingPhoto = null;
   // ===== Synchronisation Firebase (hors ligne / en ligne) =====
   const SYNC_CFG_KEY = 'erp_sync_cfg', SYNC_META_KEY = 'erp_sync_meta';
   const SYNC_KEYS = ['classes', 'subjects', 'fees', 'direction', 'presenceCfg', 'employes', 'edt', 'rolePerms', 'profsPublic', 'anneeDebut'];
-  const SYNC_DICTS = { presence: 'pres', paie: 'paie', depenses: 'dep', gouv: 'gov', satisf: 'sat', dipl: 'dip' };
+  const SYNC_DICTS = { presence: 'pres', paie: 'paie', depenses: 'dep', gouv: 'gov', satisf: 'sat', dipl: 'dip', sigs: 'sig' };
   const SDK = 'https://www.gstatic.com/firebasejs/9.23.0/';
   const sync = { cfg: null, db: null, remote: new Map(), meta: {}, lct: {}, unsub: null, timer: null, running: false, again: false, mode: null, applying: false, pendingRender: false, state: 'off' };
   try { sync.cfg = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || 'null'); sync.meta = JSON.parse(localStorage.getItem(SYNC_META_KEY) || '{}'); } catch (e) {}
