@@ -651,6 +651,11 @@
       </div>
       <p id="photosReport" style="font-size: 0.82rem; margin-top: 8px;"></p>
     </div>
+    <div class="card" id="photoMgr">
+      <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Gestion des photos importées</h2>
+      <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;">Toutes les photos enregistrées. Supprimez celles importées par erreur (par exemple un mauvais matricule).</p>
+      <div id="photoMgrList"></div>
+    </div>
     <div class="card">
       <h2 style="font-size: 1.05rem; margin-bottom: 0.75rem;">Direction de l'école (imprimée sur les bulletins et résultats)</h2>
       <div class="form-grid">
@@ -3476,6 +3481,7 @@ return r('./index');})();
   function renderConfig() {
     sortClasses();
     renderSigCard();
+    renderPhotoMgr();
     const cycle = appState.cycle;
     document.getElementById('dirEtudes').value = (appState.direction || {}).etudes || '';
     document.getElementById('dirGeneral').value = (appState.direction || {}).general || '';
@@ -5150,6 +5156,40 @@ return r('./index');})();
     saveState(false); renderGouv();
   });
 
+
+
+  // ===== Gestion des photos =====
+  function photoOwner(key) {
+    const st = appState.students.find(x => String(x.matricule || '').trim().toLowerCase() === key);
+    if (st) return { n: prenomNom(st.nom) + ' (' + st.classe + ')' };
+    const e = (appState.employes || []).find(x => empKey(x) === key);
+    if (e) return { n: 'Personnel : ' + prenomNom(e.nom) };
+    return null;
+  }
+  function renderPhotoMgr() {
+    const box = document.getElementById('photoMgrList'); if (!box) return;
+    const keys = Object.keys(appState.photos || {}).sort();
+    if (!keys.length) { box.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">Aucune photo enregistrée.</p>'; return; }
+    const orphans = keys.filter(k => !photoOwner(k)).length;
+    box.innerHTML = `<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;"><span><strong>${keys.length}</strong> photo(s)${orphans ? ` dont <strong style="color:var(--danger);">${orphans}</strong> sans élève` : ''}</span>
+      ${orphans ? '<button type="button" class="btn btn-outline" data-phdel="__orphans" style="color:var(--danger);">Supprimer celles sans élève</button>' : ''}
+      <button type="button" class="btn btn-outline" data-phdel="__all" style="color:var(--danger);">Tout supprimer</button></div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; max-height:420px; overflow:auto;">${keys.map(k => { const o = photoOwner(k); return `<div style="border:1px solid var(--border); border-radius:8px; padding:6px; text-align:center; font-size:0.74rem;">
+        <img src="${appState.photos[k]}" alt="" style="width:64px;height:80px;object-fit:cover;border-radius:4px;" />
+        <div style="word-break:break-all;"><code>${esc(k)}</code></div><div style="color:${o ? 'inherit' : 'var(--danger)'};">${o ? esc(o.n) : 'Aucun élève'}</div>
+        <button type="button" class="btn btn-outline" data-phdel="${esc(k)}" style="padding:2px 8px; margin-top:4px; color:var(--danger);">Supprimer</button></div>`; }).join('')}</div>`;
+  }
+  function delPhotoKey(k) {
+    delete appState.photos[k];
+    appState.students.forEach(st => { if (String(st.matricule || '').trim().toLowerCase() === k) delete st.photo; });
+  }
+  document.getElementById('photoMgr').addEventListener('click', (e) => {
+    const k = e.target.dataset && e.target.dataset.phdel; if (!k) return;
+    if (k === '__all') { if (!confirm('Supprimer TOUTES les photos ?')) return; Object.keys(appState.photos).forEach(delPhotoKey); }
+    else if (k === '__orphans') { if (!confirm('Supprimer les photos qui ne correspondent à aucun élève ?')) return; Object.keys(appState.photos).filter(x => !photoOwner(x)).forEach(delPhotoKey); }
+    else { if (!confirm('Supprimer cette photo ?')) return; delPhotoKey(k); }
+    saveState(false); renderPhotoMgr(); showAlert('Photo(s) supprimée(s).');
+  });
 
   // ===== Signatures =====
   const sigKeyClass = c => 'c_' + encodeURIComponent(String(c || ''));
