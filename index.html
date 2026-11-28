@@ -40,11 +40,10 @@
     .nav-tabs { display: flex; gap: 1.5rem; overflow-x: auto; }
     .nav-tab { border: none; background: transparent; padding: 0.9rem 0; font-weight: 600; font-size: 0.9rem; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
     .nav-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
-.sigbox.big { position: relative; height: 34px; }
-    .sigbox.big .sig-img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-height: 92px; max-width: 230px; z-index: 0; pointer-events: none; }
-    .sigbox.big + span { position: relative; z-index: 1; }
-    .sigbox { height: 38px; display: flex; align-items: center; justify-content: center; }
-    .sig-img { max-height: 38px; max-width: 150px; object-fit: contain; }
+    .sigbox { position: relative; height: 34px; display: block; }
+    .sigbox .sig-img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-height: 62px; max-width: 170px; object-fit: contain; z-index: 0; pointer-events: none; }
+    .sigbox + span { position: relative; z-index: 1; }
+    .sigbox.big .sig-img { max-height: 92px; max-width: 230px; }
     /* Menu latéral (hamburger) */
     .menu-btn { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35); border-radius: 10px; width: 42px; height: 40px; padding: 0; display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; cursor: pointer; margin-right: 10px; flex: 0 0 auto; }
     .menu-btn span { display: block; width: 22px; height: 3px; background: #fff; border-radius: 2px; }
@@ -70,7 +69,7 @@
     .dipl .d-sign { display: flex; justify-content: space-between; font-size: .85rem; font-weight: 700; padding: 0 30px; }
     .dipl .d-sign div { min-width: 190px; }
     .dipl .d-sign span { display: block; font-weight: 600; margin-top: 2px; }
-    .dipl .d-sign .sigbox { height: 40px; }
+    .dipl .d-sign .sigbox { height: 34px; }
     .dipl-off { opacity: .35; }
     .dipl-bar { display: flex; gap: 8px; align-items: center; justify-content: center; margin-bottom: 6px; font-size: .82rem; flex-wrap: wrap; }
     .gv-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 8px 0 14px; }
@@ -3692,7 +3691,7 @@ return r('./index');})();
         <div>Élève : <strong style="font-size: 1.05rem;">${esc(st.nom)}</strong></div>
         <div>Matricule : <code style="font-weight: 700;">${esc(st.matricule)}</code></div>
         ${st.sexe ? `<div>Sexe : <strong>${st.sexe === 'F' ? 'Féminin' : 'Masculin'}</strong></div>` : ''}
-        ${(st.pere || st.mere) ? `<div>Parents : <strong>${esc([st.pere, st.mere].filter(Boolean).join(' & '))}</strong></div>` : ''}
+        ${(st.pere || st.mere) ? `<div>Parents : ${esc([st.pere, st.mere].filter(Boolean).join(' & '))}</div>` : ''}
         <div>Classe : <strong>${esc(st.classe)}</strong></div>
       </div>
       <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:0.4rem;">
@@ -3713,7 +3712,7 @@ return r('./index');})();
 
       <div class="flex-between" style="margin-top: 0.5rem; font-size: 0.85rem; align-items: flex-start;">
         <div style="text-align:center; flex:1;"><strong>Signature des Parents</strong><div style="height: 34px;"></div><span>${esc([st.pere, st.mere].filter(Boolean).join(' & '))}</span></div>
-        <div style="text-align:center; flex:1;"><strong>Le Comptable</strong><div class="sigbox big">${accountant().img ? '<img class="sig-img" src="' + accountant().img + '" alt="" />' : ''}</div><span>${esc(accountant().nom)}</span></div>
+        <div style="text-align:center; flex:1;"><strong>Le Comptable</strong><div class="sigbox">${accountant().img ? '<img class="sig-img" src="' + accountant().img + '" alt="" />' : ''}</div><span>${esc(accountant().nom)}</span></div>
       </div>`;
   }
 
@@ -4992,7 +4991,7 @@ return r('./index');})();
       <div class="d-mid">${lg}<div style="font-size:.95rem; color:#0b5d4b;">${esc(schoolName())}</div><div style="font-weight:400;">${esc(d.ville || 'Conakry')}</div></div>
       <div style="flex:1; text-align:right;"><div>REPUBLIQUE DE GUINEE</div><div style="font-weight:600; font-size:.68rem;">Travail - Justice - Solidarité</div></div></div>`;
   };
-  const certSign = (a, na, ka, b, nb, kb) => `<div class="d-sign"><div><strong>${a}</strong><div class="sigbox big">${sigImg(ka, na)}</div><span>${esc(na || '')}</span></div><div><strong>${b}</strong><div class="sigbox big">${sigImg(kb, nb)}</div><span>${esc(nb || '')}</span></div></div>`;
+  const certSign = (a, na, ka, b, nb, kb) => `<div class="d-sign"><div><strong>${a}</strong><div class="sigbox">${sigImg(ka, na)}</div><span>${esc(na || '')}</span></div><div><strong>${b}</strong><div class="sigbox big">${sigImg(kb, nb)}</div><span>${esc(nb || '')}</span></div></div>`;
   const yearTxt = () => `${START_YEAR} - ${START_YEAR + 1}`;
   const diplOff = new Set();
 
@@ -5259,7 +5258,7 @@ return r('./index');})();
         ${mrow('Mensualités encaissées', b.mensM)}${mrow('Salaires nets', b.salM)}${mrow('Autres dépenses', b.depM)}${mrow('Solde du mois', solde, true)}
       </tbody></table></div>
       <p style="font-size:0.75rem; color:var(--muted); margin-top:6px;">Les salaires sont comptés du début de l'année jusqu'au mois en cours. Édité le ${new Date().toLocaleDateString('fr-FR')}.</p>
-      <div style="display:flex; margin-top:0.8rem; font-size:0.85rem;"><div style="text-align:center; flex:1;"><strong>Le Comptable</strong><div class="sigbox big">${accountant().img ? '<img class="sig-img" src="' + accountant().img + '" alt="" />' : ''}</div><span>${esc(accountant().nom)}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div style="height:34px;"></div><span>${esc((appState.direction || {}).general || '')}</span></div></div>`;
+      <div style="display:flex; margin-top:0.8rem; font-size:0.85rem;"><div style="text-align:center; flex:1;"><strong>Le Comptable</strong><div class="sigbox">${accountant().img ? '<img class="sig-img" src="' + accountant().img + '" alt="" />' : ''}</div><span>${esc(accountant().nom)}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div style="height:34px;"></div><span>${esc((appState.direction || {}).general || '')}</span></div></div>`;
   }
   document.getElementById('formDep').addEventListener('submit', (e) => {
     e.preventDefault(); if (!paieCanEdit()) return;
@@ -5562,7 +5561,7 @@ return r('./index');})();
       <div style="overflow-x:auto;"><table><thead><tr><th>Nº</th><th>Matricule</th><th>Prénoms et Nom</th><th>Classe</th><th class="text-right">Total dû (GNF)</th>${['Oct', 'Nov', 'Déc', 'Janv', 'Fév', 'Mars', 'Avr', 'Mai', 'Juin'].map(m => `<th class="text-right" style="${MC}">${m}</th>`).join('')}<th class="text-right">Total payé (GNF)</th><th class="text-right">Reste à payer (GNF)</th><th>Taux</th><th>Statut</th><th class="no-print">Relance</th></tr></thead><tbody>${body || '<tr><td colspan="19" style="color:var(--muted);">Aucun élève.</td></tr>'}</tbody>
       <tfoot><tr style="font-weight:800; background:#f2f7f5;"><td colspan="4">TOTAL (${list.length} élève${list.length > 1 ? 's' : ''})</td><td class="text-right">${formatGNF(tD)}</td>${tM.map(v => `<td class="text-right" style="${MC}">${formatGNF(v)}</td>`).join('')}<td class="text-right">${formatGNF(tP)}</td><td class="text-right">${formatGNF(tR)}</td><td class="text-center">${tD ? Math.round(tP / tD * 100) : 0} %</td><td></td></tr></tfoot></table></div>
       <p style="font-size:0.78rem; margin-top:0.4rem;">Édité le ${new Date().toLocaleDateString('fr-FR')}</p>
-      <div style="display:flex; margin-top:0.6rem; font-size:0.85rem; align-items:flex-start;"><div style="text-align:center; flex:1;"><strong>Le Comptable</strong><div class="sigbox big">${accountant().img ? '<img class="sig-img" src="' + accountant().img + '" alt="" />' : ''}</div><span>${esc(accountant().nom)}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div class="sigbox big">${sigImg('general', dir.general)}</div><span>${esc(dir.general || '')}</span></div></div>`;
+      <div style="display:flex; margin-top:0.6rem; font-size:0.85rem; align-items:flex-start;"><div style="text-align:center; flex:1;"><strong>Le Comptable</strong><div class="sigbox">${accountant().img ? '<img class="sig-img" src="' + accountant().img + '" alt="" />' : ''}</div><span>${esc(accountant().nom)}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div class="sigbox big">${sigImg('general', dir.general)}</div><span>${esc(dir.general || '')}</span></div></div>`;
   }
   document.getElementById('recouvCard').addEventListener('change', renderRecouv);
   document.getElementById('btnPrintRecouv').addEventListener('click', () => printPaie('print-recouv'));
