@@ -5426,16 +5426,22 @@ return r('./index');})();
   document.getElementById('btnNotesImpModel').addEventListener('click', () => {
     const { heads } = notesImpCols(), sub = (appState.subjects[appState.classe] || []).find(x => x.id === document.getElementById('matiereSelect').value);
     const sts = appState.students.filter(x => x.classe === appState.classe);
-    const body = sts.map(x => [x.matricule, x.nom, sub ? sub.nom : ''].concat(heads.map(() => '')).join(';')).join('\n');
-    downloadBlob(['Matricule', 'Élève', 'Matière'].concat(heads).join(';') + '\n' + body + '\n', 'modele-notes-' + appState.classe.replace(/\s+/g, '_') + '-' + appState.periode + '.csv', 'text/csv;charset=utf-8');
+    const safe = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_');
+    downloadModelXlsx(['Matricule', 'Élève', 'Matière'].concat(heads), sts.map(x => [x.matricule, x.nom, sub ? sub.nom : ''].concat(heads.map(() => ''))), 'modele_notes_' + safe(appState.classe) + '_' + appState.periode + '.xlsx', 'Notes');
   });
   function downloadBlob(content, name, type) {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + content], { type }));
     a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
   }
+  // Modèle téléchargé en vrai fichier Excel (.xlsx) : s'ouvre directement sur téléphone et ordinateur
+  function downloadModelXlsx(head, lines, fileName, sheet) {
+    const rows = [head.map(h => ({ v: h, k: 'th' }))].concat(lines.map(l => l.map(v => ({ v, k: 'td' }))));
+    downloadBytes(buildXlsx([{ type: 'table', rows }], sheet), fileName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  }
   document.getElementById('btnImpModel').addEventListener('click', () => {
     const cl = (appState.classes[0] || {}).nom || '7ème A';
-    downloadBlob(`Matricule;Prénom;Nom;Sexe;Classe;Date de naissance;Lieu de naissance;Père;Mère;Adresse;Contact\nAM26000001;Aminata;Diallo;F;${cl};15/03/2013;Conakry;Mamadou Diallo;Fatoumata Bah;Hamdallaye;+224 620 00 00 00\n`, 'modele_import_eleves.csv', 'text/csv;charset=utf-8');
+    downloadModelXlsx(['Matricule', 'Prénom', 'Nom', 'Sexe', 'Classe', 'Date de naissance', 'Lieu de naissance', 'Père', 'Mère', 'Adresse', 'Contact'],
+      [['AM26000001', 'Aminata', 'Diallo', 'F', cl, '15/03/2013', 'Conakry', 'Mamadou Diallo', 'Fatoumata Bah', 'Hamdallaye', '+224 620 00 00 00']], 'modele_import_eleves.xlsx', 'Eleves');
   });
 
   // ===== Export des documents : PDF, Word, Excel =====
