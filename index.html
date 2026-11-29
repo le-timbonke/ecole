@@ -908,10 +908,12 @@
         <button type="button" class="btn btn-outline" data-crt="LECON">📘 Leçons</button>
         <button type="button" class="btn btn-outline" data-crt="DEVOIR">📝 Devoirs</button>
         <button type="button" class="btn btn-outline" data-crt="REVISION">🔁 Révisions</button>
+        <input type="search" id="crsSearch" placeholder="🔎 Rechercher (titre, chapitre, matière…)" style="flex:1; min-width:200px;" />
         <select id="crsFClasse" style="max-width:190px;"></select>
         <select id="crsFMat" style="max-width:190px;"></select>
       </div>
       <p id="crsErr" style="font-size:0.8rem; color:var(--danger); margin-top:6px;"></p>
+      <p id="crsCount" style="font-size:0.78rem; color:var(--muted); margin-top:4px;"></p>
     </div>
     <div id="crsList"></div>
   </section>
@@ -3053,9 +3055,13 @@ return r('./index');})();
 
 
   // ===== Cours, devoirs et révisions =====
-  const crs = { cloud: new Map(), unsub: null, err: '', type: 'ALL', classe: '', mat: '', open: new Set(), comm: new Map(), commUnsub: new Map(), draft: {}, pend: [], who: new Set() };
+  const crs = { cloud: new Map(), unsub: null, err: '', type: 'ALL', classe: '', mat: '', open: new Set(), comm: new Map(), commUnsub: new Map(), draft: {}, pend: [], who: new Set(), q: '' };
+  const crsNorm = t => String(t || '').replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const CRS_T = { LECON: ['📘', 'Leçon'], DEVOIR: ['📝', 'Devoir'], REVISION: ['🔁', 'Révision'] };
-  const CRS_BUDGET = 880000;
+  const crsBudget = () => isCloud() ? 5400000 : 1800000;
+  const CRS_CH = 700000;
+  const crsMo = () => isCloud() ? '4 Mo' : '1,3 Mo';
+  crs.fcache = {};
   const crsStaffAll = () => can('cours_edit') || can('bulletin_all') || can('config');
   const crsCanPost = () => can('cours_edit') || can('config');
   function crsMyClasses() { return [...new Set(ownStudents().map(s => s.classe))]; }
@@ -3109,7 +3115,7 @@ return r('./index');})();
       try {
         const isImg = /^image\//.test(f.type);
         const d = isImg ? await crsImg(f) : await crsRead(f);
-        if (crsPendSize() + d.length > CRS_BUDGET) { alert('« ' + f.name + ' » dépasse la limite totale d\'environ 640 Ko de fichiers par publication. Réduisez le fichier ou publiez-le en plusieurs parties.'); continue; }
+        if (crsPendSize() + d.length > crsBudget()) { alert('« ' + f.name + ' » dépasse la limite totale d\'environ ' + crsMo() + ' de fichiers par publication. Réduisez le fichier ou publiez-le en plusieurs parties.'); continue; }
         crs.pend.push({ n: isImg ? f.name.replace(/\.[^.]+$/, '') + '.jpg' : f.name, t: isImg ? 'image/jpeg' : (f.type || 'application/octet-stream'), d });
       } catch (e) { alert('Fichier illisible : ' + f.name); }
     }
@@ -3130,7 +3136,14 @@ return r('./index');})();
     doc.querySelectorAll('*').forEach(n => Array.from(n.attributes).forEach(a => { if (/^on/i.test(a.name)) n.removeAttribute(a.name); }));
     return doc.body.innerHTML;
   }
-  function crsViewFile(f) {
+  async function crsFetchData(f, x, idx) {
+    if (f.d) return f.d;
+    const key = x.id + '_' + idx; if (crs.fcache[key]) return crs.fcache[key];
+    const ref = sync.db.collection('cours').doc(x.id).collection('fichiers'); let out = '';
+    for (let i = 0; i < (f.k || 0); i++) { const dd = await ref.doc(idx + '_' + i).get(); if (!dd.exists) throw new Error('partie manquante'); out += dd.data().d; }
+    crs.fcache[key] = out; return out;
+  }
+  function crsViewFile(f, x, idx) {
     const ov = document.createElement('div'); ov.id = 'crsViewer';
     ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.96);z-index:3000;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;';
     ov.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#fff;gap:10px;"><strong style="font-size:0.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">👁 ${esc(f.n)} — lecture seule</strong><button type="button" id="crsVClose" class="btn btn-light">✕ Fermer</button></div><div id="crsVBody" style="flex:1;overflow:auto;padding:8px;text-align:center;"><p style="color:#fff;">Chargement…</p></div>`;
@@ -3145,6 +3158,7 @@ return r('./index');})();
     const ext = crsExt(f.n);
     (async () => {
       try {
+        f = { ...f, d: await crsFetchData(f, x, idx) };
         if (/^image\//.test(f.t)) {
           const im = new Image(); await new Promise((ok, ko) => { im.onload = ok; im.onerror = ko; im.src = f.d; });
           const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0);
@@ -3227,6 +3241,11 @@ return r('./index');})();
         ${(c.from === crsUid() || canDelAll) ? `<button type="button" data-crcdel="${esc(c.id)}" data-crcid="${esc(x.id)}" style="float:right; border:0; background:none; color:var(--danger); cursor:pointer;">✕</button>` : ''}<div style="white-space:pre-wrap;">${esc(c.text)}</div></div>`).join('')}
       <div style="display:flex; gap:6px; margin-top:8px;"><input type="text" maxlength="500" data-crcin="${esc(x.id)}" value="${esc(crs.draft[x.id] || '')}" placeholder="Écrire un commentaire…" style="flex:1;" /><button type="button" class="btn btn-primary" data-crcsend="${esc(x.id)}">Envoyer</button></div></div>`;
   }
+  function crsMatch(x) {
+    const words = crsNorm(crs.q).split(/\s+/).filter(Boolean); if (!words.length) return true;
+    const hay = crsNorm([x.titre, x.chapitre, x.matiere, x.classe, x.contenu, x.auteurNom, (CRS_T[x.type] || [])[1], (x.pj || []).map(f => f.n).join(' ')].join(' '));
+    return words.every(w => hay.includes(w));
+  }
   function renderCours() {
     const post = document.getElementById('crsPost');
     if (crsCanPost()) {
@@ -3240,6 +3259,7 @@ return r('./index');})();
           <div><label for="crType">Type</label><select id="crType">${Object.entries(CRS_T).map(([k, v]) => `<option value="${k}" ${k === kT ? 'selected' : ''}>${v[0]} ${v[1]}</option>`).join('')}</select></div>
           <div><label for="crClasse">Classe</label><select id="crClasse">${cls.map(c => `<option ${c === cl ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
           <div><label for="crMat">Matière</label><input type="text" id="crMat" list="crMatList" value="${esc(kM)}" placeholder="ex. Mathématiques" /><datalist id="crMatList">${subs.map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
+          <div><label for="crChap">Chapitre</label><input type="text" id="crChap" value="${esc(keep('crChap'))}" placeholder="ex. Chapitre 3" /></div>
           <div id="crLimiteBox"><label for="crLimite">À rendre pour le (devoir)</label><input type="date" id="crLimite" value="${esc(kD)}" /></div>
         </div>
         <div style="margin-top:8px;"><label for="crTitre">Titre</label><input type="text" id="crTitre" value="${esc(kTi)}" placeholder="ex. Les fractions — chapitre 3" style="width:100%;" /></div>
@@ -3247,7 +3267,7 @@ return r('./index');})();
         <div style="margin-top:8px;"><label for="crLien">Lien (facultatif : vidéo, document en ligne…)</label><input type="url" id="crLien" value="${esc(kL)}" placeholder="https://…" style="width:100%;" /></div>
         <div style="margin-top:8px;"><label>Fichiers joints (dessins, photos du tableau, PDF, Word .docx, texte)</label>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><button type="button" class="btn btn-outline" id="crAddFile">📎 Ajouter des fichiers</button><input type="file" id="crFiles" multiple accept="image/*,.pdf,.docx,.txt" class="hidden" />
-          <span style="font-size:0.75rem; color:var(--muted);">Les images sont réduites automatiquement. Limite totale : environ 640 Ko par publication.</span></div>
+          <span style="font-size:0.75rem; color:var(--muted);">Les images sont réduites automatiquement. Limite totale : environ ${crsMo()} par publication.</span></div>
           ${crs.pend.length ? `<div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">${crs.pend.map((f, i) => `<span style="border:1px solid var(--border); border-radius:99px; padding:2px 10px; font-size:0.78rem;">${/^image\//.test(f.t) ? `<img src="${f.d}" alt="" style="height:22px; vertical-align:middle; border-radius:4px;" /> ` : '📄 '}${esc(f.n)} (${Math.round(f.d.length * 0.75 / 1024)} Ko) <button type="button" data-crpdel="${i}" style="border:0; background:none; color:var(--danger); cursor:pointer;">✕</button></span>`).join('')}</div>` : ''}</div>
         <div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="crPublish">Publier pour les élèves de la classe</button></div>`;
     } else post.innerHTML = '';
@@ -3273,7 +3293,8 @@ return r('./index');})();
     const mats = [...new Set(all.filter(x => !crs.classe || x.classe === crs.classe).map(x => x.matiere).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
     fM.innerHTML = '<option value="">Toutes les matières</option>' + mats.map(m => `<option ${m === crs.mat ? 'selected' : ''}>${esc(m)}</option>`).join('');
     document.getElementById('crsErr').textContent = crs.err ? 'Chargement impossible : ' + crs.err + ' (vérifiez les règles Firestore de la collection « cours »).' : '';
-    const done = crsDone(), list = all.filter(x => (crs.type === 'ALL' || x.type === crs.type) && (!crs.classe || x.classe === crs.classe) && (!crs.mat || x.matiere === crs.mat));
+    const done = crsDone(), list = all.filter(x => (crs.type === 'ALL' || x.type === crs.type) && (!crs.classe || x.classe === crs.classe) && (!crs.mat || x.matiere === crs.mat) && crsMatch(x));
+    const cnt = document.getElementById('crsCount'); cnt.textContent = (crs.q || crs.classe || crs.mat || crs.type !== 'ALL') ? list.length + ' résultat(s) sur ' + all.length : '';
     const today = todayISO(), me = crsUid();
     document.getElementById('crsList').innerHTML = list.length ? list.map(x => {
       const t = CRS_T[x.type] || ['📄', 'Cours'], ownerOk = can('config') || (currentUser && x.auteurId === me), open = crs.open.has(x.id);
@@ -3284,7 +3305,7 @@ return r('./index');})();
       const body = open ? (x.contenu ? `<div style="white-space:pre-wrap; margin-top:8px; font-size:0.92rem;">${esc(x.contenu)}</div>` : '') + crsAttHtml(x.pj) + (safeLink ? `<div style="margin-top:8px;"><a class="btn btn-outline" href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer">🔗 Ouvrir le lien</a></div>` : '') + crsCommentsHtml(x)
         : (x.contenu ? `<div style="margin-top:6px; font-size:0.88rem; color:#475569;">${esc(x.contenu.slice(0, 160))}${x.contenu.length > 160 ? '…' : ''}</div>` : '') + (nbPj ? `<div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">📎 ${nbPj} fichier(s) joint(s)</div>` : '');
       return `<div class="card" style="margin-bottom:10px;" data-crid="${esc(x.id)}"><div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center;">
-        <div><strong style="font-size:1.02rem;">${t[0]} ${esc(x.titre)}</strong><div style="font-size:0.78rem; color:var(--muted);">${t[1]} • ${esc(x.classe)}${x.matiere ? ' • ' + esc(x.matiere) : ''} • ${esc(x.auteurNom || '')} • ${fmtDate(new Date(x.ts || Date.now()).toISOString().slice(0, 10))}</div></div>${badge}</div>
+        <div><strong style="font-size:1.02rem;">${t[0]} ${esc(x.titre)}</strong><div style="font-size:0.78rem; color:var(--muted);">${t[1]} • ${esc(x.classe)}${x.matiere ? ' • ' + esc(x.matiere) : ''}${x.chapitre ? ' • ' + esc(x.chapitre) : ''} • ${esc(x.auteurNom || '')} • ${fmtDate(new Date(x.ts || Date.now()).toISOString().slice(0, 10))}</div></div>${badge}</div>
         ${body}
         ${crs.who.has(x.id) ? crsWhoHtml(x) : ''}
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center;">
@@ -3322,7 +3343,7 @@ return r('./index');})();
     }
     if (d.crview !== undefined) {
       const card = e.target.closest('[data-crid]'), x = crsAll().find(y => y.id === card.dataset.crid), f = x && x.pj[parseInt(d.crview)]; if (!f) return;
-      crsViewFile(f); try { await crsTrack(x, { read: true }); } catch (err) {} return renderCours();
+      crsViewFile(f, x, parseInt(d.crview)); try { await crsTrack(x, { read: true }); } catch (err) {} return renderCours();
     }
     if (d.crcsend) {
       const x = crsAll().find(y => y.id === d.crcsend), inp = document.querySelector(`[data-crcin="${d.crcsend}"]`); if (!x || !inp) return;
@@ -3343,7 +3364,12 @@ return r('./index');})();
       return;
     }
     if (d.crdel && confirm('Supprimer ce contenu ?')) {
-      try { if (isCloud()) await sync.db.collection('cours').doc(d.crdel).delete(); else { appState.cours = appState.cours.filter(x => x.id !== d.crdel); saveState(false); renderCours(); } }
+      try {
+        if (isCloud()) {
+          const ref = sync.db.collection('cours').doc(d.crdel), x0 = crsAll().find(y => y.id === d.crdel);
+          for (let fi = 0; fi < ((x0 && x0.pj) || []).length; fi++) for (let i = 0; i < (x0.pj[fi].k || 0); i++) { try { await ref.collection('fichiers').doc(fi + '_' + i).delete(); } catch (e) {} }
+          await ref.delete();
+        } else { appState.cours = appState.cours.filter(x => x.id !== d.crdel); saveState(false); renderCours(); } }
       catch (err) { showAlert('Suppression impossible : ' + ((err && err.message) || '')); }
       return;
     }
@@ -3351,17 +3377,36 @@ return r('./index');})();
       const v = id => document.getElementById(id).value.trim();
       const titre = v('crTitre'), classe = v('crClasse'); if (!titre || !classe) return alert('Le titre et la classe sont obligatoires.');
       const type = v('crType');
-      const doc = { type, classe, matiere: v('crMat'), titre: titre.slice(0, 160), contenu: v('crContenu').slice(0, 6000), lien: v('crLien').slice(0, 500), limite: type === 'DEVOIR' ? v('crLimite') : '', pj: crs.pend.slice(), likes: [], vues: [], nbComm: 0, auteurId: currentUser.id, auteurNom: currentUser.nom, ts: Date.now() };
+      const doc = { type, classe, matiere: v('crMat'), chapitre: v('crChap').slice(0, 80), titre: titre.slice(0, 160), contenu: v('crContenu').slice(0, 6000), lien: v('crLien').slice(0, 500), limite: type === 'DEVOIR' ? v('crLimite') : '', pj: crs.pend.slice(), likes: [], vues: [], nbComm: 0, auteurId: currentUser.id, auteurNom: currentUser.nom, ts: Date.now() };
       try {
-        if (isCloud()) { if (!sync.db) return showAlert('Connexion au serveur en cours : réessayez.'); await sync.db.collection('cours').add(doc); }
+        if (isCloud()) {
+          if (!sync.db) return showAlert('Connexion au serveur en cours : réessayez.');
+          const ref = sync.db.collection('cours').doc();
+          if (doc.pj.length) {
+            showAlert('Envoi des fichiers en cours…');
+            let batch = sync.db.batch(), size = 0;
+            for (let fi = 0; fi < doc.pj.length; fi++) {
+              const dd = doc.pj[fi].d;
+              for (let i = 0; i * CRS_CH < dd.length; i++) {
+                const part = dd.slice(i * CRS_CH, (i + 1) * CRS_CH);
+                batch.set(ref.collection('fichiers').doc(fi + '_' + i), { d: part }); size += part.length;
+                if (size > 3000000) { await batch.commit(); batch = sync.db.batch(); size = 0; }
+              }
+            }
+            if (size) await batch.commit();
+            doc.pj = doc.pj.map(f => ({ n: f.n, t: f.t, sz: f.d.length, k: Math.ceil(f.d.length / CRS_CH) }));
+          }
+          await ref.set(doc);
+        }
         else { doc.id = 'c_' + Date.now() + '_' + Math.floor(Math.random() * 1000); doc.comments = []; delete doc.nbComm; appState.cours.push(doc); saveState(false); }
-        ['crTitre', 'crContenu', 'crLien', 'crLimite'].forEach(id => { document.getElementById(id).value = ''; });
+        ['crTitre', 'crContenu', 'crLien', 'crLimite', 'crChap'].forEach(id => { document.getElementById(id).value = ''; });
         crs.pend = [];
         showAlert('Publié pour la classe ' + classe + '.'); renderCours();
       } catch (err) { showAlert('Publication impossible : ' + ((err && err.message) || '')); }
     }
   });
-  document.getElementById('sec_COURS').addEventListener('input', (e) => { const id = e.target.dataset && e.target.dataset.crcin; if (id) crs.draft[id] = e.target.value; });
+  document.getElementById('sec_COURS').addEventListener('input', (e) => {
+    if (e.target.id === 'crsSearch') { crs.q = e.target.value; return renderCours(); } const id = e.target.dataset && e.target.dataset.crcin; if (id) crs.draft[id] = e.target.value; });
   document.getElementById('sec_COURS').addEventListener('keydown', (e) => { const id = e.target.dataset && e.target.dataset.crcin; if (id && e.key === 'Enter') { e.preventDefault(); const b = document.querySelector(`[data-crcsend="${id}"]`); if (b) b.click(); } });
   document.getElementById('sec_COURS').addEventListener('change', (e) => {
     if (e.target.id === 'crsFClasse') { crs.classe = e.target.value; crs.mat = ''; renderCours(); }
