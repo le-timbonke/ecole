@@ -4806,9 +4806,21 @@ return r('./index');})();
   const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
   const blank = v => v === undefined || v === null || v === '';
   // Heures prévues au mois = heures de l'emploi du temps de l'enseignant × nombre de jours correspondants dans le mois
+  const pnKey = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').trim().split(/\s+/).filter(Boolean).sort().join(' ');
+  // Cours de l'emploi du temps attribués à cet employé (par compte, e-mail ou nom, sans tenir compte de l'ordre ni des accents)
+  function paieEdtOf(emp) {
+    const key = pnKey(emp.nom), mail = String(emp.email || '').trim().toLowerCase();
+    const ok = {};
+    const match = id => {
+      if (id in ok) return ok[id];
+      const u = (appState.users || []).find(x => x.id === id), pn = pnKey(profName(id) || (u && u.nom));
+      return ok[id] = !!id && ((emp.userId && id === emp.userId) || (mail && u && String(u.email || '').trim().toLowerCase() === mail) || (key && pn && (pn === key || (key.split(' ').length > 1 && pn.split(' ').length > 1 && (pn.includes(key) || key.includes(pn))))));
+    };
+    return (appState.edt || []).filter(x => match(x.profId));
+  }
   function paieHeuresEdt(emp, mi) {
-    const m = (9 + mi) % 12, y = moisYear(mi), nom = String(emp.nom || '').trim().toLowerCase();
-    const mine = (appState.edt || []).filter(x => (emp.userId && x.profId === emp.userId) || (nom && String(profName(x.profId)).trim().toLowerCase() === nom));
+    const m = (9 + mi) % 12, y = moisYear(mi);
+    const mine = paieEdtOf(emp);
     if (!mine.length) return 0;
     let tot = 0;
     for (let d = 1, n = new Date(y, m + 1, 0).getDate(); d <= n; d++) {
@@ -4819,9 +4831,9 @@ return r('./index');})();
   }
   function paieCalc(emp, rec, mi) {
     const taux = emp.type === 'HORAIRE' ? num(emp.montant) : num(emp.tauxHoraire);
-    const auto = emp.type === 'HORAIRE' ? paieHeuresEdt(emp, mi === undefined ? paieMois : mi) : 0;
+    const auto = paieHeuresEdt(emp, mi === undefined ? paieMois : mi);
     const hTrav = blank(rec.heures) ? auto : num(rec.heures);
-    const hPrev = blank(rec.heuresPrevues) ? (emp.type === 'HORAIRE' ? auto : hTrav) : num(rec.heuresPrevues);
+    const hPrev = blank(rec.heuresPrevues) ? (auto || hTrav) : num(rec.heuresPrevues);
     const hs = num(rec.hsHeures), hsPct = blank(emp.hsPct) ? 25 : num(emp.hsPct);
     const base = emp.type === 'HORAIRE' ? Math.round(taux * hTrav) : num(emp.montant);
     const montantHS = Math.round(hs * taux * (1 + hsPct / 100));
@@ -4859,7 +4871,7 @@ return r('./index');})();
     document.getElementById('paieBody').innerHTML = appState.employes.map(e => {
       const r = paieRec(paieMois, e.id), c = paieCalc(e, r); tBrut += c.brut; tNet += c.net;
       return `<tr><td><strong>${esc(e.nom)}</strong><br><small style="color:var(--muted)">${esc(e.matricule)}</small></td><td>${esc(e.fonction)}</td>
-        <td class="text-center">${inp(e.id, 'heuresPrevues', r.heuresPrevues, 62, 0.5, c.auto || '')}</td>
+        <td class="text-center">${inp(e.id, 'heuresPrevues', blank(r.heuresPrevues) ? (c.auto || '') : r.heuresPrevues, 62, 0.5, '')}</td>
         <td class="text-center">${inp(e.id, 'heures', r.heures, 62, 0.5, c.auto || '')}</td>
         <td class="text-center">${inp(e.id, 'hsHeures', r.hsHeures, 55, 0.5)}</td>
         <td class="text-right">${inp(e.id, 'primes', r.primes, 90)}</td>
@@ -5404,7 +5416,7 @@ return r('./index');})();
         return `<div class="hon-card ${i === 0 ? 'first' : ''}"><div style="font-size:1.4rem;">${['🥇', '🥈', '🥉', '4ème', '5ème'][i]}</div>${ph ? `<img class="hon-photo" src="${ph}" alt="" />` : `<div class="hon-photo hon-ph">${esc(ini)}</div>`}<strong style="font-size:0.85rem;">${esc(full(d.st))}</strong><div style="font-size:0.75rem; color:var(--muted);">${esc(d.st.classe)}</div><div style="margin-top:4px;"><span class="badge badge-ok">${fmt(d.m)} / ${d.bar}</span></div><div style="font-size:0.74rem; font-weight:700;">${getMention(d.m, d.cyc)}</div><div class="hon-com" contenteditable="true" data-k="${esc(k)}" data-auto="${esc(auto)}">${esc(coms[k] || auto)}</div></div>`;
       }).join('')}</div>`;
     }).join('');
-    document.getElementById('honArea').innerHTML = docHeaderHtml(`<p style="font-size:0.85rem; margin-top:0.7rem;">Période : <strong>${esc(periodLabel())}</strong></p>`) + (html || '<p style="color:var(--muted)">Aucune note saisie pour le moment.</p>');
+    document.getElementById('honArea').innerHTML = docHeaderHtml(`<p style="font-size:0.85rem; margin-top:0.7rem;">Période : <strong>${esc(periodLabel())}</strong></p>`) + `<div style="text-align:center; margin:0.8rem 0 0.4rem;"><h2 style="font-size:1.5rem; letter-spacing:.06em; text-transform:uppercase; color:var(--primary-dark);">🏆 Tableau d'honneur</h2><div style="font-size:0.85rem; color:var(--muted);">Année scolaire ${START_YEAR} - ${START_YEAR + 1} — ${esc(periodLabel())}</div></div>` + (html || '<p style="color:var(--muted)">Aucune note saisie pour le moment.</p>') + (html ? signFoot() : '');
   }
   document.getElementById('honArea').addEventListener('focusout', (e) => {
     const el = e.target.closest ? e.target.closest('.hon-com') : null; if (!el) return;
@@ -5421,11 +5433,12 @@ return r('./index');})();
   const SAT_MOTIFS = ['son travail remarquable, son sérieux et son dévouement envers les élèves', 'ses excellents résultats pédagogiques et son engagement constant', 'son assiduité, sa ponctualité et son exemplarité tout au long de l\'année', 'son esprit d\'équipe et sa contribution au rayonnement de l\'école', 'son innovation pédagogique et la qualité de son enseignement'];
   const certHeader = (inner) => {
     const d = appState.direction || {}, lg = d.logo ? `<img class="d-logo" src="${d.logo}" alt="" />` : '';
-    return `<div class="d-head"><div style="flex:1;"><div>${esc(d.mepu || 'MEPU-A')}</div><div>IRE : ${esc(d.ire || '………………')}</div><div>DCE : ${esc(d.dce || '………………')}</div></div>
+    return `<div class="d-head"><div style="flex:1;"><div>${esc(d.mepu || 'MEPU-A')}</div><div>IRE : ${esc(d.ire || '………………')}</div><div>DCE : ${esc(d.dce || '………………')}</div><div>DSEE : ${esc(d.dsee || '………………')}</div></div>
       <div class="d-mid">${lg}<div style="font-size:.95rem; color:#0b5d4b;">${esc(schoolName())}</div><div style="font-weight:400;">${esc(d.ville || 'Conakry')}</div></div>
       <div style="flex:1; text-align:right;"><div>REPUBLIQUE DE GUINEE</div><div style="font-weight:600; font-size:.68rem;">Travail - Justice - Solidarité</div></div></div>`;
   };
   const certSign = (a, na, ka, b, nb, kb) => `<div class="d-sign"><div><strong>${a}</strong><div class="sigbox">${sigImg(ka, na)}</div><span>${esc(na || '')}</span></div><div><strong>${b}</strong><div class="sigbox big">${sigImg(kb, nb)}</div><span>${esc(nb || '')}</span></div></div>`;
+  const signFoot = () => { const d = appState.direction || {}; return `<div style="display:flex; justify-content:space-around; gap:16px; margin-top:1.4rem; font-size:0.85rem; break-inside:avoid;"><div style="text-align:center; flex:1;"><strong>Le Directeur des Études</strong><div class="sigbox">${sigImg('etudes', d.etudes)}</div><span>${esc(d.etudes || '')}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div class="sigbox big">${sigImg('general', d.general)}</div><span>${esc(d.general || '')}</span></div></div>`; };
   const yearTxt = () => `${START_YEAR} - ${START_YEAR + 1}`;
   const diplOff = new Set();
 
@@ -5566,7 +5579,8 @@ return r('./index');})();
     let rows = '', i = 0; const sizes = [1, 3];
     while (i < list.length) { const n = sizes.length ? sizes.shift() : 4; rows += (i ? '<div class="gv-lines">│</div>' : '') + `<div class="gv-grid">${list.slice(i, i + n).map(g => card(g, i === 0)).join('')}</div>`; i += n; }
     document.getElementById('gouvArea').innerHTML = docHeaderHtml(`<p style="font-size:0.85rem; margin-top:0.7rem;">Année : <strong>${yearTxt()}</strong></p>`) +
-      `<div class="bulletin-title" style="text-transform:uppercase; padding:4px; margin:0.6rem 0;">Gouvernement des élèves</div>` + (rows || '<p style="color:var(--muted);">Structure vide.</p>');
+      `<div class="bulletin-title" style="text-transform:uppercase; padding:4px; margin:0.6rem 0;">Gouvernement des élèves</div>` + (rows || '<p style="color:var(--muted);">Structure vide.</p>') +
+      (rows ? `<p style="margin-top:1.2rem; font-size:0.85rem; line-height:1.55; text-align:justify; break-inside:avoid;">Nous, Direction du <strong>${esc(schoolName())}</strong>, validons la composition du Gouvernement des élèves de l'année scolaire <strong>${yearTxt()}</strong> présentée ci-dessus. Nous le reconnaissons officiellement comme l'organe représentatif des élèves de l'établissement et encourageons chacun de ses membres à exercer sa mission avec esprit de responsabilité, de discipline, de solidarité et de respect du règlement intérieur.</p><p style="font-size:0.8rem; margin-top:0.5rem;">Fait à ${esc((appState.direction || {}).ville || 'Conakry')}, le ${new Date().toLocaleDateString('fr-FR')}</p>` + signFoot() : '');
   }
   function gouvRenumber(list) { list.forEach((g, i) => { g.ordre = i + 1; }); }
   document.getElementById('gouvForm').addEventListener('click', (e) => {
@@ -5854,7 +5868,7 @@ return r('./index');})();
         ${mrow('Mensualités encaissées', b.mensM)}${mrow('Salaires nets', b.salM)}${mrow('Autres dépenses', b.depM)}${mrow('Solde du mois', solde, true)}
       </tbody></table></div>
       <p style="font-size:0.75rem; color:var(--muted); margin-top:6px;">Les salaires sont comptés du début de l'année jusqu'au mois en cours. Édité le ${new Date().toLocaleDateString('fr-FR')}.</p>
-      <div style="display:flex; margin-top:0.8rem; font-size:0.85rem;"><div style="text-align:center; flex:1;"><strong>Le Comptable</strong><div class="sigbox">${accountant().img ? '<img class="sig-img" src="' + accountant().img + '" alt="" />' : ''}</div><span>${esc(accountant().nom)}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div style="height:34px;"></div><span>${esc((appState.direction || {}).general || '')}</span></div></div>`;
+      <div style="display:flex; margin-top:0.8rem; font-size:0.85rem;"><div style="text-align:center; flex:1;"><strong>Le Comptable</strong><div class="sigbox">${accountant().img ? '<img class="sig-img" src="' + accountant().img + '" alt="" />' : ''}</div><span>${esc(accountant().nom)}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div class="sigbox big">${sigImg('general', (appState.direction || {}).general)}</div><span>${esc((appState.direction || {}).general || '')}</span></div></div>`;
   }
   document.getElementById('formDep').addEventListener('submit', (e) => {
     e.preventDefault(); if (!paieCanEdit()) return;
