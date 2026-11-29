@@ -2620,7 +2620,7 @@ return r('./index');})();
   };
 
   const clone = o => JSON.parse(JSON.stringify(o));
-  const fmt = n => (parseFloat(n) || 0).toFixed(2);
+  const fmt = n => (parseFloat(n) || 0).toFixed(3);
   const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // Empreinte de mot de passe (simple, côté navigateur uniquement : voir la note sur la sécurité)
@@ -3766,8 +3766,8 @@ return r('./index');})();
     body.innerHTML = classStudents().map(st => `<tr>
       <td><code>${st.matricule}</code></td>
       <td><strong>${esc(st.nom)}</strong></td>
-      ${periods.map(p => `<td class="text-center">${rawNote(st, p.id, sub.id) ? getSubjectNote(st, sub.id, cycle, p.id).moy.toFixed(2) : '—'}</td>`).join('')}
-      <td class="text-center highlight-green"><strong>${getSubjectNote(st, sub.id, cycle, 'AN').moy.toFixed(2)}</strong></td>
+      ${periods.map(p => `<td class="text-center">${rawNote(st, p.id, sub.id) ? getSubjectNote(st, sub.id, cycle, p.id).moy.toFixed(3) : '—'}</td>`).join('')}
+      <td class="text-center highlight-green"><strong>${getSubjectNote(st, sub.id, cycle, 'AN').moy.toFixed(3)}</strong></td>
     </tr>`).join('') || '<tr><td style="padding: 1rem; color: var(--muted);">Aucun élève dans cette classe.</td></tr>';
   }
 
@@ -3806,20 +3806,20 @@ return r('./index');})();
         return `<tr>
           <td><code>${st.matricule}</code></td>
           <td><strong>${st.nom}</strong></td>
-          <td class="text-center"><input class="note-input" type="number" ${editable ? '' : 'disabled'} step="0.25" data-sid="${st.id}" data-sub="${sub.id}" data-field="n10" value="${res.moy}" /></td>
+          <td class="text-center"><input class="note-input" type="number" ${editable ? '' : 'disabled'} step="0.001" data-sid="${st.id}" data-sub="${sub.id}" data-field="n10" value="${res.moy}" /></td>
           <td class="text-center">× ${sub.coef}</td>
-          <td class="text-right highlight-amber">${pts.toFixed(2)}</td>
+          <td class="text-right highlight-amber">${pts.toFixed(3)}</td>
         </tr>`;
       } else {
         return `<tr>
           <td><code>${st.matricule}</code></td>
           <td><strong>${st.nom}</strong></td>
-          ${[0, 1, 2].map(k => `<td class="text-center"><input class="note-input" type="number" ${editable ? '' : 'disabled'} step="0.25" data-sid="${st.id}" data-sub="${sub.id}" data-field="m${k + 1}" value="${res.mv && res.mv[k] !== null ? res.mv[k] : ''}" /></td>`).join('')}
-          <td class="text-center"><strong>${res.cours.toFixed(2)}</strong></td>
-          <td class="text-center"><input class="note-input" type="number" ${editable ? '' : 'disabled'} step="0.25" data-sid="${st.id}" data-sub="${sub.id}" data-field="compo" value="${res.compo}" /></td>
-          <td class="text-center highlight-green">${res.moy.toFixed(2)}</td>
+          ${[0, 1, 2].map(k => `<td class="text-center"><input class="note-input" type="number" ${editable ? '' : 'disabled'} step="0.001" data-sid="${st.id}" data-sub="${sub.id}" data-field="m${k + 1}" value="${res.mv && res.mv[k] !== null ? res.mv[k] : ''}" /></td>`).join('')}
+          <td class="text-center"><strong>${res.cours.toFixed(3)}</strong></td>
+          <td class="text-center"><input class="note-input" type="number" ${editable ? '' : 'disabled'} step="0.001" data-sid="${st.id}" data-sub="${sub.id}" data-field="compo" value="${res.compo}" /></td>
+          <td class="text-center highlight-green">${res.moy.toFixed(3)}</td>
           <td class="text-center">× ${sub.coef}</td>
-          <td class="text-right highlight-amber">${pts.toFixed(2)}</td>
+          <td class="text-right highlight-amber">${pts.toFixed(3)}</td>
         </tr>`;
       }
     }).join('') || '<tr><td style="padding: 1rem; color: var(--muted);">Aucun élève dans cette classe.</td></tr>';
@@ -3830,19 +3830,19 @@ return r('./index');})();
     bHead.innerHTML = `<tr><th>Matières</th>${periods.map(p => `<th class="text-center">${p.label}</th>`).join('')}<th class="text-center">Moyenne annuelle</th><th class="text-center">Coef</th><th class="text-center">Moy. Pondérée</th><th>Appréciation</th></tr>`;
     bBody.innerHTML = bul.rows.map(r => `<tr>
       <td><strong>${esc(r.nom)}</strong></td>
-      ${periods.map(p => `<td class="text-center">${rawNote(student, p.id, r.id) ? getSubjectNote(student, r.id, cycle, p.id).moy.toFixed(2) : '—'}</td>`).join('')}
-      <td class="text-center"><strong>${ab ? '—' : r.moy.toFixed(2)}</strong></td>
+      ${periods.map(p => `<td class="text-center">${rawNote(student, p.id, r.id) ? getSubjectNote(student, r.id, cycle, p.id).moy.toFixed(3) : '—'}</td>`).join('')}
+      <td class="text-center"><strong>${ab ? '—' : r.moy.toFixed(3)}</strong></td>
       <td class="text-center">${r.coef}</td>
-      <td class="text-center"><strong>${ab ? '—' : r.pts.toFixed(2)}</strong></td>
+      <td class="text-center"><strong>${ab ? '—' : r.pts.toFixed(3)}</strong></td>
       <td>${ab ? '' : getMention(r.moy, cycle)}</td>
     </tr>`).join('');
-    const gens = periods.map(p => hasPeriodData(student, p.id) ? computeStudentBulletin(student, cycle, p.id).moyGen.toFixed(2) : '—');
+    const gens = periods.map(p => hasPeriodData(student, p.id) ? computeStudentBulletin(student, cycle, p.id).moyGen.toFixed(3) : '—');
     bFoot.innerHTML = `<tr style="background:#f8fafc; font-weight:800;">
       <td class="text-right">MOYENNE GÉNÉRALE :</td>
       ${gens.map(g => `<td class="text-center">${g}</td>`).join('')}
-      <td class="text-center">${ab ? '—' : bul.moyGen.toFixed(2)}</td>
+      <td class="text-center">${ab ? '—' : bul.moyGen.toFixed(3)}</td>
       <td class="text-center">${bul.totalCoef}</td>
-      <td class="text-center">${ab ? '—' : bul.totalPoints.toFixed(2)}</td>
+      <td class="text-center">${ab ? '—' : bul.totalPoints.toFixed(3)}</td>
       <td></td>
     </tr>`;
   }
@@ -3888,9 +3888,9 @@ return r('./index');})();
     const rankings = classStudents().filter(s => !(annB && isAbandon(s, cycle))).map(s => ({
       id: s.id,
       moyGen: computeStudentBulletin(s).moyGen
-    })).sort((a, b) => parseFloat(b.moyGen.toFixed(2)) - parseFloat(a.moyGen.toFixed(2)));
+    })).sort((a, b) => parseFloat(b.moyGen.toFixed(3)) - parseFloat(a.moyGen.toFixed(3)));
 
-    const r2b = v => parseFloat(v.toFixed(2));
+    const r2b = v => parseFloat(v.toFixed(3));
     const myMoy = r2b((rankings.find(r => r.id === student.id) || { moyGen: 0 }).moyGen);
     const rankNum = 1 + rankings.filter(r => r2b(r.moyGen) > myMoy).length;
     const isExAequo = rankings.findIndex(r => r2b(r.moyGen) === myMoy) !== rankings.findIndex(r => r.id === student.id);
@@ -3936,40 +3936,40 @@ return r('./index');})();
       bHead.innerHTML = `<tr><th>Matières</th><th class="text-center">Note (/10)</th><th class="text-center">Coef</th><th class="text-center">Points Pondérés</th><th>Appréciation</th></tr>`;
       bBody.innerHTML = bul.rows.map(r => `<tr>
         <td><strong>${r.nom}</strong></td>
-        <td class="text-center">${r.moy.toFixed(2)}</td>
+        <td class="text-center">${r.moy.toFixed(3)}</td>
         <td class="text-center">${r.coef}</td>
-        <td class="text-center"><strong>${r.pts.toFixed(2)}</strong></td>
+        <td class="text-center"><strong>${r.pts.toFixed(3)}</strong></td>
         <td>${getMention(r.moy, cycle)}</td>
       </tr>`).join('');
       bFoot.innerHTML = `<tr style="background:#f8fafc; font-weight:800;">
         <td colspan="2" class="text-right">TOTAUX :</td>
         <td class="text-center">${bul.totalCoef}</td>
-        <td class="text-center">${bul.totalPoints.toFixed(2)}</td>
+        <td class="text-center">${bul.totalPoints.toFixed(3)}</td>
         <td></td>
       </tr>`;
     } else {
       bHead.innerHTML = `<tr><th>Matières</th><th class="text-center">Cours (/20)</th><th class="text-center">Compo (/20)</th><th class="text-center">Moyenne (/20)</th><th class="text-center">Coef</th><th class="text-center">Moy. Pondérée</th><th>Appréciation</th></tr>`;
       bBody.innerHTML = bul.rows.map(r => `<tr>
         <td><strong>${r.nom}</strong></td>
-        <td class="text-center">${r.cours.toFixed(2)}</td>
-        <td class="text-center">${r.compo.toFixed(2)}</td>
-        <td class="text-center"><strong>${r.moy.toFixed(2)}</strong></td>
+        <td class="text-center">${r.cours.toFixed(3)}</td>
+        <td class="text-center">${r.compo.toFixed(3)}</td>
+        <td class="text-center"><strong>${r.moy.toFixed(3)}</strong></td>
         <td class="text-center">${r.coef}</td>
-        <td class="text-center"><strong>${r.pts.toFixed(2)}</strong></td>
+        <td class="text-center"><strong>${r.pts.toFixed(3)}</strong></td>
         <td>${getMention(r.moy, cycle)}</td>
       </tr>`).join('');
       bFoot.innerHTML = `<tr style="background:#f8fafc; font-weight:800;">
         <td colspan="4" class="text-right">TOTAUX :</td>
         <td class="text-center">${bul.totalCoef}</td>
-        <td class="text-center">${bul.totalPoints.toFixed(2)}</td>
+        <td class="text-center">${bul.totalPoints.toFixed(3)}</td>
         <td></td>
       </tr>`;
     }
 
-    document.getElementById('bMoyenneGen').textContent = abandonB ? '—' : `${bul.moyGen.toFixed(2)} / ${bareme}`;
+    document.getElementById('bMoyenneGen').textContent = abandonB ? '—' : `${bul.moyGen.toFixed(3)} / ${bareme}`;
     document.getElementById('bRang').textContent = rankLabel;
-    document.getElementById('bMax').textContent = rankings.length ? rankings[0].moyGen.toFixed(2) : '—';
-    document.getElementById('bMin').textContent = rankings.length ? rankings[rankings.length - 1].moyGen.toFixed(2) : '—';
+    document.getElementById('bMax').textContent = rankings.length ? rankings[0].moyGen.toFixed(3) : '—';
+    document.getElementById('bMin').textContent = rankings.length ? rankings[rankings.length - 1].moyGen.toFixed(3) : '—';
     document.getElementById('bMention').textContent = abandonB ? '' : getMention(bul.moyGen, cycle);
   }
 
@@ -4264,7 +4264,7 @@ return r('./index');})();
     const cycle = appState.cycle;
     const bareme = cycle === 'PRIMAIRE' ? 10 : 20;
     const seuil = bareme / 2;
-    const fmt = n => n.toFixed(2);
+    const fmt = n => n.toFixed(3);
     const periods = PERIODS[cycle] || [];
     const sts = classStudents();
     const curIdx = periods.findIndex(p => p.id === appState.periode); // -1 si moyenne annuelle
@@ -4304,7 +4304,7 @@ return r('./index');})();
       an: computeStudentBulletin(st, cycle, 'AN').moyGen,
       cur: computeStudentBulletin(st, cycle).moyGen
     }));
-    const r2 = v => parseFloat(v.toFixed(2));
+    const r2 = v => parseFloat(v.toFixed(3));
     rows.forEach(r => { r.ab = appState.periode === 'AN' && isAbandon(r.st, cycle); });
     rows.forEach(r => {
       r.rang = r.ab ? null : 1 + rows.filter(o => !o.ab && r2(o.cur) > r2(r.cur)).length;
@@ -4409,8 +4409,8 @@ return r('./index');})();
       const att = st.reduce((a, x) => a + feeDue(x), 0);
       const per = st.reduce((a, x) => a + feePaid(x), 0);
       return `<tr><td><strong>${esc(c.nom)}</strong></td><td>${cyc}</td><td class="text-center">${st.length}</td>` +
-        `<td class="text-center">${avgPer === null ? '—' : avgPer.toFixed(2) + ' / ' + bareme}</td>` +
-        `<td class="text-center">${avgAn.toFixed(2)} / ${bareme}</td>` +
+        `<td class="text-center">${avgPer === null ? '—' : avgPer.toFixed(3) + ' / ' + bareme}</td>` +
+        `<td class="text-center">${avgAn.toFixed(3)} / ${bareme}</td>` +
         `<td class="text-center">${Math.round(ok / st.length * 100)} %</td>` +
         `${showFin ? `<td class="text-right">${att ? Math.round(per / att * 100) : 0} %</td>` : ''}</tr>`;
     }).join('');
@@ -4422,7 +4422,7 @@ return r('./index');})();
     const cycle = appState.cycle;
     const bareme = cycle === 'PRIMAIRE' ? 10 : 20;
     const seuil = bareme / 2;
-    const fmt = n => n.toFixed(2);
+    const fmt = n => n.toFixed(3);
     const showFin = can('dashboard_fin');
     const students = classStudents();
     renderClassCompare(showFin);
@@ -5400,7 +5400,7 @@ return r('./index');})();
       if (!sub) return skipped.push(`ligne ${line} : matière « ${subName} » absente de la classe ${st.classe}`);
       if (!canEditSubject(sub.id)) return skipped.push(`ligne ${line} : matière « ${sub.nom} » non autorisée pour vous`);
       const vals = {};
-      keys.forEach(k => { if (col[k] === undefined) return; const v = numFr(r[col[k]]); if (v !== null) vals[k] = Math.max(0, Math.min(max, v)); });
+      keys.forEach(k => { if (col[k] === undefined) return; const v = numFr(r[col[k]]); if (v !== null) vals[k] = Math.round(Math.max(0, Math.min(max, v)) * 1000) / 1000; });
       if (!Object.keys(vals).length) return;
       const periodes = { ...(st.periodes || {}) }, cur = { ...(periodes[pid] || {}) };
       cur[sub.id] = { ...(cur[sub.id] || {}), ...vals }; periodes[pid] = cur; st.periodes = periodes;
@@ -6222,7 +6222,7 @@ return r('./index');})();
     const cyc = classCycle(st.classe) || 'COLLEGE', bar = cyc === 'PRIMAIRE' ? 10 : 20;
     const per = (PERIODS[cyc] || []).filter(p => hasPeriodData(st, p.id));
     if (!per.length) return null;
-    const p = per[per.length - 1], r2 = v => parseFloat(v.toFixed(2));
+    const p = per[per.length - 1], r2 = v => parseFloat(v.toFixed(3));
     const mates = appState.students.filter(s => s.classe === st.classe);
     const my = r2(computeStudentBulletin(st, cyc, p.id).moyGen);
     const rang = 1 + mates.filter(s => r2(computeStudentBulletin(s, cyc, p.id).moyGen) > my).length;
@@ -6738,7 +6738,7 @@ return r('./index');})();
       if (!canEditSubject(subId)) { renderNotes(); return; }
       const max = appState.cycle === 'PRIMAIRE' ? 10 : 20;
       const isM = /^m[123]$/.test(field);
-      const num = (isM && e.target.value === '') ? '' : Math.max(0, Math.min(max, parseFloat(e.target.value) || 0));
+      const num = (isM && e.target.value === '') ? '' : Math.round(Math.max(0, Math.min(max, parseFloat(String(e.target.value).replace(',', '.')) || 0)) * 1000) / 1000;
       const pid = appState.periode;
       appState.students = appState.students.map(st => {
         if (st.id !== sid) return st;
@@ -7024,7 +7024,7 @@ let pendingPhoto = null;
       const cycOf = st => classCycle(st.classe) || 'COLLEGE';
       const moys = {};
       if (full) arch.students.forEach(st => { moys[st.id] = PERIODS[cycOf(st)].some(p => hasPeriodData(st, p.id)) ? computeStudentBulletin(st, cycOf(st), 'AN').moyGen : null; });
-      const r2 = x => parseFloat(x.toFixed(2));
+      const r2 = x => parseFloat(x.toFixed(3));
       return arch.students
         .filter(st => (!cSel.value || st.classe === cSel.value) && (!q || (st.nom || '').toLowerCase().includes(q) || (st.matricule || '').toLowerCase().includes(q)))
         .map(st => {
@@ -7038,7 +7038,7 @@ let pendingPhoto = null;
     head.innerHTML = `<tr><th>Matricule</th><th>Élève</th><th>Classe</th><th>Naissance</th>${full ? '<th class="text-center">Moy. annuelle</th><th class="text-center">Rang</th><th>Mention</th><th class="text-right">Payé</th><th class="text-right">Reste</th>' : ''}<th class="text-right">Détail</th></tr>`;
     body.innerHTML = rows.map(r => `<tr>
       <td><code>${esc(r.st.matricule)}</code></td><td><strong>${esc(r.st.nom)}</strong></td><td>${esc(r.st.classe || '—')}</td><td>${fmtDate(r.st.naissance)}</td>
-      ${full ? `<td class="text-center">${r.moy === null ? '—' : r.moy.toFixed(2) + ' / ' + r.bareme}</td><td class="text-center">${r.rang === null ? '—' : r.rang + (r.rang === 1 ? 'er' : 'ème') + ' / ' + r.eff}</td><td>${r.mention}</td><td class="text-right">${formatGNF(r.paye)}</td><td class="text-right">${formatGNF(r.reste)}</td>` : ''}
+      ${full ? `<td class="text-center">${r.moy === null ? '—' : r.moy.toFixed(3) + ' / ' + r.bareme}</td><td class="text-center">${r.rang === null ? '—' : r.rang + (r.rang === 1 ? 'er' : 'ème') + ' / ' + r.eff}</td><td>${r.mention}</td><td class="text-right">${formatGNF(r.paye)}</td><td class="text-right">${formatGNF(r.reste)}</td>` : ''}
       <td class="text-right"><button type="button" class="btn btn-outline" data-action="arch-detail" data-sid="${r.st.id}" style="padding:4px 8px; font-size:0.75rem;">Voir</button></td>
     </tr>`).join('') || `<tr><td colspan="10" style="padding:1rem; color:var(--muted);">Aucun élève ne correspond.</td></tr>`;
   }
@@ -7054,13 +7054,13 @@ let pendingPhoto = null;
       let notes = '<p style="color:var(--muted); margin-top:10px;">Pas de notes ni de paiements dans cette archive.</p>';
       if (!arch.partial) {
         const bul = computeStudentBulletin(st, cyc, 'AN');
-        const gens = periods.map(p => hasPeriodData(st, p.id) ? computeStudentBulletin(st, cyc, p.id).moyGen.toFixed(2) : '—');
+        const gens = periods.map(p => hasPeriodData(st, p.id) ? computeStudentBulletin(st, cyc, p.id).moyGen.toFixed(3) : '—');
         const pays = (st.paiements || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
         const lib = p => p.type === 'DROIT' ? droitLabel(st) : 'Mensualité ' + MOIS[p.mois] + ' ' + moisYear(p.mois);
         notes = `<h3 style="margin-top:14px;">Notes de l'année</h3>
           <table><thead><tr><th>Matière</th><th class="text-center">Coef</th>${periods.map(p => `<th class="text-center">${p.label}</th>`).join('')}<th class="text-center">Moy. annuelle</th></tr></thead>
-          <tbody>${bul.rows.map(r => `<tr><td><strong>${esc(r.nom)}</strong></td><td class="text-center">${r.coef}</td>${periods.map(p => `<td class="text-center">${rawNote(st, p.id, r.id) ? getSubjectNote(st, r.id, cyc, p.id).moy.toFixed(2) : '—'}</td>`).join('')}<td class="text-center"><strong>${r.moy.toFixed(2)}</strong></td></tr>`).join('')}</tbody>
-          <tfoot><tr style="background:#f8fafc; font-weight:800;"><td colspan="2" class="text-right">MOYENNE GÉNÉRALE</td>${gens.map(g => `<td class="text-center">${g}</td>`).join('')}<td class="text-center">${bul.moyGen.toFixed(2)}</td></tr></tfoot></table>
+          <tbody>${bul.rows.map(r => `<tr><td><strong>${esc(r.nom)}</strong></td><td class="text-center">${r.coef}</td>${periods.map(p => `<td class="text-center">${rawNote(st, p.id, r.id) ? getSubjectNote(st, r.id, cyc, p.id).moy.toFixed(3) : '—'}</td>`).join('')}<td class="text-center"><strong>${r.moy.toFixed(3)}</strong></td></tr>`).join('')}</tbody>
+          <tfoot><tr style="background:#f8fafc; font-weight:800;"><td colspan="2" class="text-right">MOYENNE GÉNÉRALE</td>${gens.map(g => `<td class="text-center">${g}</td>`).join('')}<td class="text-center">${bul.moyGen.toFixed(3)}</td></tr></tfoot></table>
           <p style="margin-top:6px; font-size:0.85rem;">Absences : <strong>${st.absences || 0} h</strong> • Mention : <strong>${getMention(bul.moyGen, cyc)}</strong></p>
           <h3 style="margin-top:14px;">Scolarité</h3>
           <p style="font-size:0.85rem;">${droitLabel(st)} • Payé : <strong>${formatGNF(feePaid(st))}</strong> sur ${formatGNF(feeDue(st))} • Reste : <strong>${formatGNF(resteTotal(st))}</strong></p>
