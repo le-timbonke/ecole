@@ -138,6 +138,9 @@
     .login-screen { display: none; min-height: 100vh; align-items: center; justify-content: center; padding: 1.5rem; background: linear-gradient(135deg, var(--primary-dark), var(--primary)); }
     body.locked .login-screen { display: flex; }
     .login-card { background: #fff; border-radius: 14px; padding: 2rem; width: 100%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+    .logo.has-img { background: transparent; padding: 0; overflow: visible; }
+    .logo.has-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .dash-logo { height: 64px; max-width: 90px; object-fit: contain; background: #fff; border-radius: 12px; padding: 4px; margin-right: 14px; }
     .login-card .logo { width: 52px; height: 52px; font-size: 1.4rem; }
     .login-error { background: var(--danger-bg); color: var(--danger); padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; margin-bottom: 12px; }
     .demo-accounts { margin-top: 1.25rem; font-size: 0.8rem; color: var(--muted); }
@@ -4356,7 +4359,7 @@ return r('./index');})();
     renderTiles(); renderTopLevels();
     document.getElementById('dashSub').textContent = `${appState.classe} • ${periodLabel()} • Barème sur ${bareme}`;
     { const h = new Date().getHours(), hi = h < 12 ? 'Bonjour' : h < 18 ? 'Bon après-midi' : 'Bonsoir';
-      document.getElementById('dashHero').innerHTML = `<div><h2>${hi}, ${esc((currentUser && currentUser.nom) || '')}</h2><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p><span class="dash-chip">Classe ${esc(appState.classe)}</span><span class="dash-chip">${esc(periodLabel())}</span><span class="dash-chip">Barème /${bareme}</span></div><div style="font-weight:800; letter-spacing:.05em; opacity:.95;">${esc(schoolName())}</div>`; }
+      { const _lg = (appState.direction || {}).logo; document.getElementById('dashHero').innerHTML = `<div style="display:flex;align-items:center;">${_lg ? `<img class="dash-logo" src="${_lg}" alt="" />` : ''}<div><h2>${hi}, ${esc((currentUser && currentUser.nom) || '')}</h2><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p><span class="dash-chip">Classe ${esc(appState.classe)}</span><span class="dash-chip">${esc(periodLabel())}</span><span class="dash-chip">Barème /${bareme}</span></div></div><div style="font-weight:800; letter-spacing:.05em; opacity:.95;">${esc(schoolName())}</div>`; } }
     document.getElementById('dashFinBlock').classList.toggle('hidden', !showFin);
 
     { const all = (can('config') || can('users') || can('fin_view') || can('bulletin_all')) ? appState.students : visibleStudents();
@@ -5951,6 +5954,10 @@ return r('./index');})();
   // Logos des en-têtes : entre le bloc de gauche et le titre, et entre le titre et le bloc de droite
   function syncLogos() {
     const lg = (appState.direction || {}).logo;
+    document.querySelectorAll('.logo').forEach(el => {
+      if (lg) { if (!el.classList.contains('has-img') || !el.firstElementChild || el.firstElementChild.getAttribute('src') !== lg) { el.classList.add('has-img'); el.innerHTML = '<img src="' + lg + '" alt="" />'; } }
+      else if (el.classList.contains('has-img')) { el.classList.remove('has-img'); el.textContent = 'GS'; }
+    });
     document.querySelectorAll('.bulletin-header').forEach(h => {
       const cur = Array.from(h.children).filter(c => c.classList.contains('b-logo'));
       const ok = lg ? (cur.length === 2 && cur.every(c => { const im = c.querySelector('img'); return im && im.getAttribute('src') === lg; }) && h.children[1] === cur[0] && h.children[3] === cur[1]) : cur.length === 0;
