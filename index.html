@@ -2958,7 +2958,9 @@ return r('./index');})();
   // ===== Messagerie interne =====
   const chat = { cloud: new Map(), parts: [], unsubs: [], err: '', view: 'in', lastTab: '', viewSeen: 0 };
   const chatAll = () => (isCloud() ? Array.from(chat.cloud.values()) : (appState.messages || [])).slice().sort((a, b) => b.ts - a.ts);
-  const chatIsIn = m => !!currentUser && m.from !== currentUser.id && (m.to === 'all' || m.to === currentUser.role || m.to === currentUser.id);
+  // Classes d'un élève / parent (d'après les élèves qui lui sont rattachés) : pour recevoir les messages « cls:Classe » d'un enseignant
+  const chatMyClasses = () => (!currentUser || (currentUser.role !== 'ELEVE' && currentUser.role !== 'PARENT')) ? [] : [...new Set((currentUser.eleves || []).map(id => (appState.students.find(st => String(st.id) === String(id)) || {}).classe).filter(Boolean))];
+  const chatIsIn = m => !!currentUser && m.from !== currentUser.id && (m.to === 'all' || m.to === currentUser.role || m.to === currentUser.id || (typeof m.to === 'string' && m.to.indexOf('cls:') === 0 && chatMyClasses().includes(m.to.slice(4))));
   const chatSeenKey = () => 'chat_seen_' + currentUser.id;
   function chatSeen() { try { return parseInt(localStorage.getItem(chatSeenKey())) || 0; } catch (e) { return 0; } }
   function chatUnread() { if (!currentUser || !can('chat')) return 0; const s = chatSeen(); return chatAll().filter(m => chatIsIn(m) && m.ts > s).length; }
@@ -2966,6 +2968,9 @@ return r('./index');})();
     const g = [['ADMIN', 'Administration'], ['DIRECTION', 'Direction'], ['COMPTABLE', 'Comptabilité'], ['PROF', 'Enseignants']];
     if (can('chat_all')) g.push(['PARENT', 'Tous les parents'], ['ELEVE', 'Tous les élèves'], ['all', 'Tous les utilisateurs']);
     let out = g.map(([v, l]) => ({ v, l }));
+    // Un enseignant peut écrire aux élèves (et parents) de ses classes ; la direction à toutes les classes
+    const myCl = can('chat_all') ? appState.classes.map(c => c.nom) : (currentUser.role === 'PROF' ? [...new Set((currentUser.affect || []).map(a => a.classe))] : []);
+    myCl.forEach(c => out.push({ v: 'cls:' + c, l: 'Élèves et parents — ' + c }));
     const people = (!isCloud() || currentUser.role === 'ADMIN') ? appState.users.filter(u => u.statut === 'actif' && u.id !== currentUser.id).map(u => ({ v: u.id, l: u.nom + ' (' + ROLES[u.role].label + ')' })) : [];
     if (extra && !people.some(x => x.v === extra.v)) people.unshift(extra);
     return out.concat(people);
@@ -3008,7 +3013,9 @@ return r('./index');})();
     document.title = (n ? '(' + n + ') ' : '') + document.title.replace(/^\(\d+\) /, '');
   }
   document.getElementById('btnChatBell').addEventListener('click', () => setTab('CHAT'));
+  function chatClsCheck() { if (isCloud() && sync.db && currentUser && can('chat') && chat.clsKey !== undefined && chatMyClasses().join('|') !== chat.clsKey) chatAttach(); }
   function chatChanged() {
+    chatClsCheck();
     if (!currentUser) return;
     if (currentTab === 'CHAT') renderChat(); else refreshTabLabels();
   }
@@ -3016,7 +3023,8 @@ return r('./index');})();
   function chatAttach() {
     chatDetach();
     const col = sync.db.collection('messages'), u = currentUser;
-    const qs = [col.where('to', '==', 'all'), col.where('to', '==', u.role), col.where('to', '==', u.id), col.where('from', '==', u.id)];
+    const mc = chatMyClasses(); chat.clsKey = mc.join('|');
+    const qs = [col.where('to', '==', 'all'), col.where('to', '==', u.role), col.where('to', '==', u.id), col.where('from', '==', u.id)].concat(mc.map(c => col.where('to', '==', 'cls:' + c)));
     chat.parts = qs.map(() => new Map());
     chat.unsubs = qs.map((q, i) => q.onSnapshot(snap => {
       const mp = new Map(); snap.forEach(d => mp.set(d.id, { id: d.id, ...d.data() }));
@@ -3606,6 +3614,7 @@ return r('./index');})();
   }
 
   function refreshTabLabels() {
+    try { chatClsCheck(); } catch (e) {}
     TAB_ORDER.forEach(t => { document.getElementById('tab_' + t).textContent = TABS[t].label(); });
     chatBadge();
   }
@@ -4621,7 +4630,8 @@ return r('./index');})();
     document.getElementById('presH').value = isNaN(parseFloat(cfg.heuresParAbsence)) ? 1 : cfg.heuresParAbsence;
     document.getElementById('presLabels').innerHTML = presLabels().map((l, i) =>
       `<div><label>Nom du contrôle ${i + 1}</label><input type="text" data-plbl="${i}" value="${esc(l)}" style="width:130px;" /></div>`).join('');
-    const names = appState.classes.map(c => c.nom);
+    const tcl = can('config') ? null : teacherClasses();
+    const names = appState.classes.map(c => c.nom).filter(n => !tcl || tcl.includes(n));
     if (!names.includes(presClasse)) presClasse = names.includes(appState.classe) ? appState.classe : (names[0] || '');
     document.getElementById('presClasse').innerHTML = names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
     document.getElementById('presClasse').value = presClasse;
@@ -4632,6 +4642,7 @@ return r('./index');})();
     const total = {};
     Object.values(appState.presence).forEach(d => { const cl = d[presClasse] || {}; Object.values(cl).forEach(slot => { Object.keys(slot).forEach(sid => { if (slot[sid] === 'A') total[sid] = (total[sid] || 0) + 1; }); }); });
     const fd = (() => { const [y, m, d] = presDate.split('-'); return d ? `${d}/${m}/${y}` : presDate; })();
+    if (!names.length) { document.getElementById('presBody').innerHTML = '<tr><td style="color:var(--muted);padding:1rem;">Aucune classe ne vous est affectée.</td></tr>'; document.getElementById('presHead').innerHTML = ''; document.getElementById('presFoot').innerHTML = ''; return; }
     document.getElementById('presTitle').textContent = `Contrôle de présence — ${presClasse} — ${fd}`;
     document.getElementById('presHead').innerHTML = `<tr><th>Élève</th>${labels.map((l, i) => `<th class="text-center">${esc(l)}<br><button type="button" class="btn btn-outline no-print" data-pall="${i}" style="padding:2px 6px; font-size:0.68rem; margin-top:3px;">Tous présents</button></th>`).join('')}<th class="text-center">Absences cumulées</th></tr>`;
     const style = { '': 'background:#f1f5f9;color:#94a3b8;', P: 'background:#dcfce7;color:#166534;', A: 'background:#fee2e2;color:#991b1b;', R: 'background:#fef3c7;color:#92400e;' };
@@ -4663,6 +4674,7 @@ return r('./index');})();
   }
   document.getElementById('sec_PRESENCE').addEventListener('click', (e) => {
     const t = e.target;
+    { const tc = can('config') ? null : teacherClasses(); if (tc && !tc.includes(presClasse)) return; }
     if (t.dataset.pcell !== undefined) {
       const slot = parseInt(t.dataset.pcell), sid = t.dataset.sid;
       const cur = ((((appState.presence[presDate] || {})[presClasse] || {})[slot]) || {})[sid] || '';
@@ -4677,7 +4689,7 @@ return r('./index');})();
   document.getElementById('sec_PRESENCE').addEventListener('change', (e) => {
     const t = e.target;
     if (t.id === 'presDate') { presDate = t.value || presDate; renderPresence(); }
-    else if (t.id === 'presClasse') { presClasse = t.value; renderPresence(); }
+    else if (t.id === 'presClasse') { const tc = can('config') ? null : teacherClasses(); if (!tc || tc.includes(t.value)) presClasse = t.value; renderPresence(); }
     else if (t.id === 'presH') {
       const h = parseFloat(t.value);
       appState.presenceCfg.heuresParAbsence = isNaN(h) || h < 0 ? 1 : h;
@@ -4704,13 +4716,18 @@ return r('./index');})();
     if (isCloud() && !can('users')) return (appState.profsPublic || []).map(p => ({ id: p.id, nom: p.nom }));
     return appState.users.filter(u => u.role === 'PROF' && u.statut === 'actif');
   }
-  function profName(id) { const u = profList().find(x => x.id === id); return u ? u.nom : ''; }
+  function profName(id) { const u = profList().find(x => x.id === id); return u ? u.nom : ((currentUser && currentUser.id === id) ? currentUser.nom : ''); }
+  const edtOnlyMine = () => !!currentUser && currentUser.role === 'PROF' && !can('config');
   function edtCanEdit() { return can('edt_edit') || can('config'); }
   function renderEdt() {
     const canEdit = edtCanEdit();
     document.getElementById('edtFormCard').classList.toggle('hidden', !canEdit);
     const classes = appState.classes.map(c => c.nom);
-    const profs = profList();
+    const onlyMine = edtOnlyMine();
+    const profs = onlyMine ? [{ id: currentUser.id, nom: currentUser.nom }] : profList();
+    if (onlyMine) { edtMode = 'prof'; edtTarget = currentUser.id; }
+    document.getElementById('edtMode').parentElement.classList.toggle('hidden', onlyMine);
+    document.getElementById('edtTarget').parentElement.classList.toggle('hidden', onlyMine);
     if (edtMode === 'classe' && !classes.includes(edtTarget)) edtTarget = classes.includes(appState.classe) ? appState.classe : (classes[0] || '');
     if (edtMode === 'prof' && !profs.some(u => u.id === edtTarget)) edtTarget = (currentUser && profs.some(u => u.id === currentUser.id)) ? currentUser.id : (profs[0] ? profs[0].id : '');
     document.getElementById('edtMode').value = edtMode;
@@ -6361,8 +6378,13 @@ return r('./index');})();
     const acc = collectAccess(role, 'uAffectList', 'uElevesList');
     if (acc.error) return alert(acc.error);
     if (isCloud()) {
-      cloudCreateAuth(username, pass).then(uid => {
-        appState.users.push({ id: uid, username, nom, role, statut: 'actif', affect: acc.affect, eleves: acc.eleves, expireLe: document.getElementById('uExpire').value || '' });
+      cloudCreateAuth(username, pass).then(async uid => {
+        const rec = { username, nom, role, statut: 'actif', affect: acc.affect, eleves: acc.eleves, expireLe: document.getElementById('uExpire').value || '', createdAt: new Date().toISOString() };
+        // Le profil est écrit tout de suite dans Firebase (et non plus seulement à la prochaine synchronisation) pour qu'il ne soit jamais perdu
+        if (!sync.db) throw new Error('Connexion au serveur absente : réessayez dans un instant.');
+        try { await sync.db.collection('profils').doc(uid).set(rec); }
+        catch (e5) { throw new Error("le compte de connexion existe mais le profil n'a pas pu être enregistré (" + ((e5 && e5.message) || 'erreur') + "). Vérifiez les règles Firestore, puis recommencez avec la même adresse et le même mot de passe."); }
+        if (!appState.users.some(u => u.id === uid)) appState.users.push({ id: uid, ...rec });
         saveState(false);
         document.getElementById('formAddUser').reset();
         renderUsers();
