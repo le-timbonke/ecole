@@ -6367,7 +6367,7 @@ return r('./index');})();
         document.getElementById('formAddUser').reset();
         renderUsers();
         showAlert('Compte créé : ' + username);
-      }).catch(err => alert(/email-already-in-use/.test((err && err.code) || '') ? 'Cette adresse e-mail est déjà utilisée.' : 'Création impossible : ' + ((err && err.message) || '')));
+      }).catch(err => alert(/auth-orphan|email-already-in-use/.test((err && err.code) || '') ? 'Cette adresse e-mail existe déjà dans Firebase (ancien compte supprimé). Saisissez l\'ancien mot de passe de ce compte pour le réactiver, ou supprimez cet utilisateur dans Firebase → Authentication → Utilisateurs, puis recommencez.' : 'Création impossible : ' + ((err && err.message) || '')));
       return;
     }
     appState.users.push({ id: 'u_' + Date.now(), username, nom, role, pwd: hashPwd(pass), statut: 'actif', affect: acc.affect, eleves: acc.eleves, expireLe: document.getElementById('uExpire').value || '' });
@@ -7361,7 +7361,14 @@ let pendingPhoto = null;
   async function cloudCreateAuth(email, pass) {
     await ensureFirebase();
     let sec; try { sec = firebase.app('sec'); } catch (e) { sec = firebase.initializeApp(CLOUD_CONFIG, 'sec'); }
-    const cred = await sec.auth().createUserWithEmailAndPassword(email, pass);
+    let cred;
+    try { cred = await sec.auth().createUserWithEmailAndPassword(email, pass); }
+    catch (err) {
+      if (!/email-already-in-use/.test((err && err.code) || '')) throw err;
+      // Identifiant resté dans Firebase après la suppression d'un ancien compte : on le réutilise si le mot de passe saisi est celui d'origine
+      try { cred = await sec.auth().signInWithEmailAndPassword(email, pass); }
+      catch (e2) { const er = new Error('auth-orphan'); er.code = 'app/auth-orphan'; throw er; }
+    }
     await sec.auth().signOut();
     return cred.user.uid;
   }
