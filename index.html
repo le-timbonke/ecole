@@ -6367,7 +6367,7 @@ return r('./index');})();
         document.getElementById('formAddUser').reset();
         renderUsers();
         showAlert('Compte créé : ' + username);
-      }).catch(err => alert(/auth-orphan|email-already-in-use/.test((err && err.code) || '') ? 'Cette adresse e-mail existe déjà dans Firebase (ancien compte supprimé). Saisissez l\'ancien mot de passe de ce compte pour le réactiver, ou supprimez cet utilisateur dans Firebase → Authentication → Utilisateurs, puis recommencez.' : 'Création impossible : ' + ((err && err.message) || '')));
+      }).catch(err => { const c = (err && err.code) || ''; if (c === 'app/cancel') return; alert('Création impossible : ' + ((err && err.message) || '')); });
       return;
     }
     appState.users.push({ id: 'u_' + Date.now(), username, nom, role, pwd: hashPwd(pass), statut: 'actif', affect: acc.affect, eleves: acc.eleves, expireLe: document.getElementById('uExpire').value || '' });
@@ -7358,6 +7358,20 @@ let pendingPhoto = null;
     try { await firebase.firestore().collection('profils').doc(cred.user.uid).set(prof); }
     finally { await firebase.auth().signOut(); }
   }
+  function askExistingPwd(email, msg) {
+    return new Promise(res => {
+      const ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
+      ov.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:420px;width:100%;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.4);"><h3 style="margin-bottom:8px;">Compte déjà existant</h3><p style="font-size:.85rem;color:#555;margin-bottom:10px;">L\'adresse <strong>' + esc(email) + '</strong> existe déjà. Saisissez son mot de passe pour la réactiver.</p><input type="password" id="axPwd" placeholder="Mot de passe de ce compte" style="width:100%;margin-bottom:6px;" autocomplete="off" /><p id="axMsg" style="color:#c0392b;font-size:.8rem;min-height:1em;margin-bottom:8px;">' + esc(msg || '') + '</p><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-primary" id="axOk">Valider</button><button type="button" class="btn btn-outline" id="axReset">Mot de passe oublié</button><button type="button" class="btn btn-outline" id="axNo">Annuler</button></div><p style="font-size:.74rem;color:#777;margin-top:10px;">« Mot de passe oublié » envoie un lien de réinitialisation à l\'adresse e-mail du compte.</p></div>';
+      document.body.appendChild(ov);
+      const done = v => { ov.remove(); res(v); };
+      const inp = ov.querySelector('#axPwd'); inp.focus();
+      ov.querySelector('#axOk').onclick = () => { if (inp.value) done({ pwd: inp.value }); else ov.querySelector('#axMsg').textContent = 'Saisissez le mot de passe.'; };
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') ov.querySelector('#axOk').click(); });
+      ov.querySelector('#axReset').onclick = () => done({ reset: true });
+      ov.querySelector('#axNo').onclick = () => done(null);
+    });
+  }
   async function cloudCreateAuth(email, pass) {
     await ensureFirebase();
     let sec; try { sec = firebase.app('sec'); } catch (e) { sec = firebase.initializeApp(CLOUD_CONFIG, 'sec'); }
@@ -7365,9 +7379,23 @@ let pendingPhoto = null;
     try { cred = await sec.auth().createUserWithEmailAndPassword(email, pass); }
     catch (err) {
       if (!/email-already-in-use/.test((err && err.code) || '')) throw err;
-      // Identifiant resté dans Firebase après la suppression d'un ancien compte : on le réutilise si le mot de passe saisi est celui d'origine
+      // L'identifiant existe déjà dans Firebase : on demande son mot de passe, ou on propose de le réinitialiser
       try { cred = await sec.auth().signInWithEmailAndPassword(email, pass); }
-      catch (e2) { const er = new Error('auth-orphan'); er.code = 'app/auth-orphan'; throw er; }
+      catch (e0) {
+        let msg = '';
+        for (;;) {
+          const ans = await askExistingPwd(email, msg);
+          if (!ans) { const er = new Error('cancel'); er.code = 'app/cancel'; throw er; }
+          if (ans.reset) {
+            try { await sec.auth().sendPasswordResetEmail(email); }
+            catch (e3) { const er = new Error('Envoi impossible : ' + ((e3 && e3.message) || '')); er.code = 'app/reset-fail'; throw er; }
+            alert('Un e-mail de réinitialisation a été envoyé à ' + email + '.\nLa personne doit cliquer sur le lien reçu (pensez à vérifier les courriers indésirables) et choisir un nouveau mot de passe. Ensuite, recréez le compte ici en saisissant ce nouveau mot de passe.');
+            const er = new Error('reset'); er.code = 'app/cancel'; throw er;
+          }
+          try { cred = await sec.auth().signInWithEmailAndPassword(email, ans.pwd); break; }
+          catch (e1) { msg = 'Mot de passe incorrect. Réessayez ou demandez une réinitialisation.'; }
+        }
+      }
     }
     await sec.auth().signOut();
     return cred.user.uid;
