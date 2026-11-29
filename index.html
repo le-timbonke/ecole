@@ -3658,12 +3658,12 @@ return r('./index');})();
     if (list.some(s => s.id === prev)) sel.value = prev;
   }
 
-  // Abandon : au secondaire, 2ème semestre entièrement vide (cours et compo) alors que la classe l'a déjà composé
+  // Non classé : dernière période (3ème trimestre au primaire, 2ème semestre au secondaire) entièrement vide alors que la classe l'a déjà composée
   function periodEmpty(st, pid) {
-    return !(appState.subjects[st.classe] || []).some(sb => { const n = rawNote(st, pid, sb.id); return n && ['cours', 'compo', 'm1', 'm2', 'm3'].some(k => (parseFloat(n[k]) || 0) > 0); });
+    return !(appState.subjects[st.classe] || []).some(sb => { const n = rawNote(st, pid, sb.id); return n && ['cours', 'compo', 'm1', 'm2', 'm3', 'n10'].some(k => (parseFloat(n[k]) || 0) > 0); });
   }
   function isAbandon(st, cycle) {
-    if (cycle === 'PRIMAIRE' || !PERIODS[cycle] || PERIODS[cycle].length < 2) return false;
+    if (!PERIODS[cycle] || PERIODS[cycle].length < 2) return false;
     const last = PERIODS[cycle][PERIODS[cycle].length - 1].id;
     if (!periodEmpty(st, last)) return false;
     return appState.students.some(o => o.classe === st.classe && o.id !== st.id && !periodEmpty(o, last));
@@ -3800,13 +3800,13 @@ return r('./index');})();
       <td class="text-center"><strong>${ab ? '—' : r.moy.toFixed(2)}</strong></td>
       <td class="text-center">${r.coef}</td>
       <td class="text-center"><strong>${ab ? '—' : r.pts.toFixed(2)}</strong></td>
-      <td>${ab ? 'Abandon' : getMention(r.moy, cycle)}</td>
+      <td>${ab ? '' : getMention(r.moy, cycle)}</td>
     </tr>`).join('');
     const gens = periods.map(p => hasPeriodData(student, p.id) ? computeStudentBulletin(student, cycle, p.id).moyGen.toFixed(2) : '—');
     bFoot.innerHTML = `<tr style="background:#f8fafc; font-weight:800;">
       <td class="text-right">MOYENNE GÉNÉRALE :</td>
       ${gens.map(g => `<td class="text-center">${g}</td>`).join('')}
-      <td class="text-center">${ab ? 'Abandon' : bul.moyGen.toFixed(2)}</td>
+      <td class="text-center">${ab ? '—' : bul.moyGen.toFixed(2)}</td>
       <td class="text-center">${bul.totalCoef}</td>
       <td class="text-center">${ab ? '—' : bul.totalPoints.toFixed(2)}</td>
       <td></td>
@@ -3860,7 +3860,7 @@ return r('./index');})();
     const myMoy = r2b((rankings.find(r => r.id === student.id) || { moyGen: 0 }).moyGen);
     const rankNum = 1 + rankings.filter(r => r2b(r.moyGen) > myMoy).length;
     const isExAequo = rankings.findIndex(r => r2b(r.moyGen) === myMoy) !== rankings.findIndex(r => r.id === student.id);
-    const rankLabel = abandonB ? 'Abandon' : `${rankNum}${rankNum === 1 ? 'er' : 'ème'}${isExAequo ? ' ex' : ''} / ${classStudents().filter(s => !(annB && isAbandon(s, cycle))).length}`;
+    const rankLabel = abandonB ? '—' : `${rankNum}${rankNum === 1 ? 'er' : 'ème'}${isExAequo ? ' ex' : ''} / ${classStudents().filter(s => !(annB && isAbandon(s, cycle))).length}`;
 
     const bul = computeStudentBulletin(student);
 
@@ -3932,11 +3932,11 @@ return r('./index');})();
       </tr>`;
     }
 
-    document.getElementById('bMoyenneGen').textContent = abandonB ? 'Abandon' : `${bul.moyGen.toFixed(2)} / ${bareme}`;
+    document.getElementById('bMoyenneGen').textContent = abandonB ? '—' : `${bul.moyGen.toFixed(2)} / ${bareme}`;
     document.getElementById('bRang').textContent = rankLabel;
     document.getElementById('bMax').textContent = rankings.length ? rankings[0].moyGen.toFixed(2) : '—';
     document.getElementById('bMin').textContent = rankings.length ? rankings[rankings.length - 1].moyGen.toFixed(2) : '—';
-    document.getElementById('bMention').textContent = abandonB ? 'Abandon' : getMention(bul.moyGen, cycle);
+    document.getElementById('bMention').textContent = abandonB ? '' : getMention(bul.moyGen, cycle);
   }
 
   function renderConfig() {
@@ -4290,7 +4290,7 @@ return r('./index');})();
       { l: 'Effectif', v: n, s: 'élèves dans la classe' },
       { l: 'Moyenne de la classe', v: fmt(avg), s: `${periodLabel()} • sur ${bareme}` },
       { l: 'Moyenne annuelle', v: fmt(avgAn), s: 'moyenne des périodes saisies', c: 'amber' },
-      { l: 'Taux de réussite', v: Math.round(ok / nk * 100) + ' %', s: `${ok} élève(s) à ${seuil} ou plus${n - rk.length ? ' • ' + (n - rk.length) + ' abandon(s) exclu(s)' : ''}`, c: ok / nk < 0.5 ? 'red' : '' },
+      { l: 'Taux de réussite', v: Math.round(ok / nk * 100) + ' %', s: `${ok} élève(s) à ${seuil} ou plus${n - rk.length ? ' • ' + (n - rk.length) + ' non classé(s) exclu(s)' : ''}`, c: ok / nk < 0.5 ? 'red' : '' },
       { l: 'Meilleure moyenne', v: fmt(best.cur), s: esc(best.st.nom) },
       { l: 'Moyenne la plus faible', v: fmt(worst.cur), s: esc(worst.st.nom), c: worst.cur < seuil ? 'red' : 'amber' }
     ];
@@ -4305,7 +4305,7 @@ return r('./index');})();
       <td><strong>${esc(full(r.st))}</strong></td>
       <td class="text-center highlight-green"><strong>${r.ab ? '—' : fmt(r.cur)}</strong></td>
       <td class="text-center"><strong>${r.ab ? '—' : r.rang + (r.rang === 1 ? 'er' : 'ème') + (r.ex ? ' ex' : '')}</strong></td>
-      <td>${r.ab ? 'Abandon' : getMention(r.cur, cycle)}</td>
+      <td>${r.ab ? '' : getMention(r.cur, cycle)}</td>
     </tr>`).join('');
 
     // Résultats par matière (moyennes pondérées) par ordre de mérite
@@ -4313,7 +4313,7 @@ return r('./index');})();
       document.getElementById('resMeritHead').innerHTML = `<tr><th class="text-center">Nº</th><th>Matricule</th><th>Prénoms et Nom</th><th class="text-center">Sexe</th>${subs0.map(x => `<th class="text-center" style="font-size:0.7rem; padding:4px 3px;">${esc(x.nom)}<br><small>coef ${x.coef}</small></th>`).join('')}<th class="text-center">Total</th><th class="text-center">Moyenne générale</th><th class="text-center">Rang</th><th>Observation</th></tr>`;
       document.getElementById('resMeritBody').innerHTML = rows.map((r, i) => {
         const b = computeStudentBulletin(r.st, cycle);
-        return `<tr><td class="text-center">${i + 1}</td><td>${esc(r.st.matricule)}</td><td><strong>${esc(full(r.st))}</strong></td><td class="text-center">${r.st.sexe === 'F' ? 'F' : 'M'}</td>${b.rows.map(x => `<td class="text-center" style="font-size:0.78rem; padding:4px 3px;">${fmt(x.pts)}</td>`).join('')}<td class="text-center"><strong>${fmt(b.totalPoints)}</strong></td><td class="text-center highlight-green"><strong>${r.ab ? '—' : fmt(r.cur)}</strong></td><td class="text-center"><strong>${r.ab ? '—' : r.rang + (r.rang === 1 ? 'er' : 'ème') + (r.ex ? ' ex' : '')}</strong></td><td>${r.ab ? 'Abandon' : getMention(r.cur, cycle)}</td></tr>`;
+        return `<tr><td class="text-center">${i + 1}</td><td>${esc(r.st.matricule)}</td><td><strong>${esc(full(r.st))}</strong></td><td class="text-center">${r.st.sexe === 'F' ? 'F' : 'M'}</td>${b.rows.map(x => `<td class="text-center" style="font-size:0.78rem; padding:4px 3px;">${fmt(x.pts)}</td>`).join('')}<td class="text-center"><strong>${fmt(b.totalPoints)}</strong></td><td class="text-center highlight-green"><strong>${r.ab ? '—' : fmt(r.cur)}</strong></td><td class="text-center"><strong>${r.ab ? '—' : r.rang + (r.rang === 1 ? 'er' : 'ème') + (r.ex ? ' ex' : '')}</strong></td><td>${r.ab ? '' : getMention(r.cur, cycle)}</td></tr>`;
       }).join('');
       document.getElementById('resMeritHeader').innerHTML = docHeaderHtml(`<p style="font-size:0.85rem; margin-top:0.7rem;">Classe : <strong>${esc(appState.classe || '')}</strong></p>`);
       document.getElementById('resMeritTitre').textContent = 'Résultats par matière (notes coefficiées) — ordre de mérite — ' + periodLabel();
