@@ -3658,8 +3658,8 @@ return r('./index');})();
     if (list.some(s => s.id === prev)) sel.value = prev;
   }
 
-  // Secondaire : 3 notes mensuelles par semestre (S1 : oct.-déc., S2 : janv.-mars)
-  const SEM_MOIS = { S1: [0, 1, 2], S2: [3, 4, 5] };
+  // Secondaire : 3 notes mensuelles par semestre (S1 : octobre-décembre ; janvier sauté ; S2 : février-avril)
+  const SEM_MOIS = { S1: [0, 1, 2], S2: [4, 5, 6] };
   const monthVal = v => (v === undefined || v === null || v === '' || isNaN(parseFloat(v))) ? null : parseFloat(v);
   const cmFor = (sub, pid) => { const c = (sub && sub.cm && sub.cm[pid]) || []; return [0, 1, 2].map(i => (c[i] === undefined || c[i] === '' || isNaN(parseFloat(c[i]))) ? 1 : parseFloat(c[i])); };
   function calcNote(n, cycle, cm) {
