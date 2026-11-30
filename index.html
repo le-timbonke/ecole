@@ -309,9 +309,17 @@
       #certTravail .cert-edit { display: none !important; }
       body.print-etat #paieSlip, body.print-etat #paieEmpCard, body.print-etat #certTravail { display: none !important; }
       body.print-batch #bulletinPrintArea, body.print-batch #bulletinSecond { display: none !important; }
+      @page { size: A4 portrait; margin: 6mm; }
       body.print-batch #bulletinBatch { display: block !important; }
-      #bulletinBatch .batch-item { margin: 0 0 3mm 0; break-inside: avoid; page-break-inside: avoid; overflow: hidden; }
-      #bulletinBatch .batch-item:nth-child(2n) { break-after: page; page-break-after: always; }
+      body.print-batch #bulletinBatch { display: block !important; width: 100%; }
+      body.print-batch #bulletinBatch .batch-item { margin: 0; height: 138mm; max-height: 138mm; overflow: hidden; break-inside: avoid; page-break-inside: avoid; box-sizing: border-box; }
+      body.print-batch #bulletinBatch .batch-item:nth-child(2n) { break-after: page; page-break-after: always; }
+      body.print-batch #bulletinBatch .bulletin-box { height: 100%; max-width: none; width: 100%; margin: 0; padding: 5mm; overflow: hidden; }
+      body.print-batch #bulletinBatch table { font-size: 9pt; }
+      body.print-batch #bulletinBatch .bulletin-summary { gap: 4px; margin-top: 4mm; }
+      body.print-batch #bulletinBatch .summary-item { padding: 4px; }
+      body.print-batch #bulletinBatch .bulletin-header { margin-bottom: 3mm; padding-bottom: 3mm; }
+      body.print-batch #bulletinBatch .sigbox { height: 22px; }
       #sec_RESULTS .res-noprint { display: none !important; }
       header, nav, .no-print { display: none !important; }
       body { background: #fff; }
@@ -3083,7 +3091,16 @@ return r('./index');})();
   const chatAll = () => (isCloud() ? Array.from(chat.cloud.values()) : (appState.messages || [])).slice().sort((a, b) => b.ts - a.ts);
   // Classes d'un élève / parent (d'après les élèves qui lui sont rattachés) : pour recevoir les messages « cls:Classe » d'un enseignant
   const chatMyClasses = () => (!currentUser || (currentUser.role !== 'ELEVE' && currentUser.role !== 'PARENT')) ? [] : [...new Set((currentUser.eleves || []).map(id => (appState.students.find(st => String(st.id) === String(id)) || {}).classe).filter(Boolean))];
-  const chatIsIn = m => !!currentUser && m.from !== currentUser.id && (m.to === 'all' || m.to === currentUser.role || m.to === currentUser.id || (typeof m.to === 'string' && m.to.indexOf('cls:') === 0 && chatMyClasses().includes(m.to.slice(4))));
+  const chatIsIn = m => !!currentUser && m.from !== currentUser.id && (m.to === 'all' || m.to === currentUser.role || m.to === currentUser.id || (typeof m.to === 'string' && chatClsMatch(m.to)));
+  // Messages par classe : cle: = élèves seulement, clp: = parents seulement, cls: = (anciens messages) élèves et parents
+  const chatClsMatch = to => {
+    if (!currentUser) return false;
+    const k = to.slice(0, 4), c = to.slice(4), r = currentUser.role;
+    if (k === 'cls:') return chatMyClasses().includes(c);
+    if (k === 'cle:') return r === 'ELEVE' && chatMyClasses().includes(c);
+    if (k === 'clp:') return r === 'PARENT' && chatMyClasses().includes(c);
+    return false;
+  };
   const chatSeenKey = () => 'chat_seen_' + currentUser.id;
   function chatSeen() { try { return parseInt(localStorage.getItem(chatSeenKey())) || 0; } catch (e) { return 0; } }
   function chatUnread() { if (!currentUser || !can('chat')) return 0; const s = chatSeen(); return chatAll().filter(m => chatIsIn(m) && m.ts > s).length; }
@@ -3093,7 +3110,7 @@ return r('./index');})();
     let out = g.map(([v, l]) => ({ v, l }));
     // Un enseignant peut écrire aux élèves (et parents) de ses classes ; la direction à toutes les classes
     const myCl = can('chat_all') ? appState.classes.map(c => c.nom) : (currentUser.role === 'PROF' ? [...new Set((currentUser.affect || []).map(a => a.classe))] : []);
-    myCl.forEach(c => out.push({ v: 'cls:' + c, l: 'Élèves et parents — ' + c }));
+    myCl.forEach(c => { out.push({ v: 'cle:' + c, l: 'Élèves uniquement — ' + c }); out.push({ v: 'clp:' + c, l: 'Parents uniquement — ' + c }); });
     const people = (!isCloud() || currentUser.role === 'ADMIN') ? appState.users.filter(u => u.statut === 'actif' && u.id !== currentUser.id).map(u => ({ v: u.id, l: u.nom + ' (' + ROLES[u.role].label + ')' })) : [];
     if (extra && !people.some(x => x.v === extra.v)) people.unshift(extra);
     return out.concat(people);
@@ -3147,7 +3164,7 @@ return r('./index');})();
     chatDetach();
     const col = sync.db.collection('messages'), u = currentUser;
     const mc = chatMyClasses(); chat.clsKey = mc.join('|');
-    const qs = [col.where('to', '==', 'all'), col.where('to', '==', u.role), col.where('to', '==', u.id), col.where('from', '==', u.id)].concat(mc.map(c => col.where('to', '==', 'cls:' + c)));
+    const qs = [col.where('to', '==', 'all'), col.where('to', '==', u.role), col.where('to', '==', u.id), col.where('from', '==', u.id)].concat(mc.map(c => col.where('to', '==', 'cls:' + c))).concat(mc.map(c => col.where('to', '==', (u.role === 'PARENT' ? 'clp:' : 'cle:') + c)));
     chat.parts = qs.map(() => new Map());
     chat.unsubs = qs.map((q, i) => q.onSnapshot(snap => {
       const mp = new Map(); snap.forEach(d => mp.set(d.id, { id: d.id, ...d.data() }));
@@ -6844,7 +6861,7 @@ return r('./index');})();
     sel.value = orig;
     renderBulletin();
     // Mise à l'échelle : 2 bulletins par page A4
-    const W = 718, H = 500;
+    const W = 718, H = 520;
     Object.assign(batch.style, { display: 'block', position: 'absolute', visibility: 'hidden', left: '-9999px', width: W + 'px' });
     let maxH = 0;
     batch.querySelectorAll('.batch-item').forEach(n => { n.style.width = W + 'px'; maxH = Math.max(maxH, n.offsetHeight); });
