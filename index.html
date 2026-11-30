@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>try{var u=JSON.parse(localStorage.getItem('erp_ui')||'{}');if(u.v===2&&u.scale)document.documentElement.style.setProperty('--ui',u.scale);if(u.theme==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#0b5d4b" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -55,9 +54,7 @@
     #mainNav .nav-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: var(--primary-dark, #064e3b); color: #fff; position: sticky; top: 0; z-index: 1; }
     #mainNav .nav-head button { background: transparent; border: 0; color: #fff; font-size: 1.3rem; cursor: pointer; }
     #mainNav .nav-tabs { flex-direction: column; gap: 2px; padding: 10px; overflow: visible; max-width: none; margin: 0; }
-    #mainNav { width: 380px; max-width: 94vw; }
-    #mainNav .nav-tab { width: 100%; text-align: left; border-radius: 10px; padding: .4rem 1rem; line-height: 1.2; white-space: normal; font-size: 1.1rem; font-weight: 700; letter-spacing: .01em; color: #0f172a; font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
-    #mainNav .nav-tab.active { color: #fff; }
+    #mainNav .nav-tab { width: 100%; text-align: left; border-radius: 10px; padding: .72rem .9rem; white-space: normal; font-size: .92rem; }
     #navOverlay { position: fixed; inset: 0; background: rgba(0,0,0,.42); z-index: 1000; display: none; }
     #navOverlay.open { display: block; }
     /* Diplômes, satisfecits, gouvernement */
@@ -179,17 +176,8 @@
     .role-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: var(--primary-light); color: var(--primary-dark); }
     @media (max-width: 600px) { .user-info { display: none; } .bar-row { grid-template-columns: 1fr 1fr 48px; } }
     /* ===== Police agrandie ===== */
-    html { font-size: calc(17.5px * var(--ui, 1.4)); }
+    html { font-size: 17.5px; }
     @media print { html { font-size: 16px; } }
-    /* Mode sombre : inversion des couleurs de l'écran (images et impression non touchées) */
-    html[data-theme="dark"] { filter: invert(1) hue-rotate(180deg); background: #fff; }
-    html[data-theme="dark"] header { filter: invert(1) hue-rotate(180deg); }
-    .user-box { flex-wrap: wrap; }
-    html[data-theme="dark"] img, html[data-theme="dark"] video, html[data-theme="dark"] canvas, html[data-theme="dark"] .sig-img, html[data-theme="dark"] .no-invert { filter: invert(1) hue-rotate(180deg); }
-    @media print { html[data-theme="dark"], html[data-theme="dark"] header, html[data-theme="dark"] img, html[data-theme="dark"] video, html[data-theme="dark"] canvas, html[data-theme="dark"] .sig-img { filter: none !important; } }
-    .theme-float { display: none; position: fixed; top: 10px; right: 10px; z-index: 99998; gap: 6px; }
-    body.locked .theme-float { display: flex; }
-    .ui-btn { min-width: 38px; padding: 6px 10px; }
     /* ===== Amélioration mobile ===== */
     @media (max-width: 720px) {
       main { padding: .75rem; }
@@ -355,7 +343,6 @@
   </style>
 </head>
 <body class="locked">
-<div class="theme-float no-print"><button type="button" class="btn btn-light ui-btn" id="btnZoomOut2">A−</button><button type="button" class="btn btn-light ui-btn" id="btnZoomIn2">A+</button><button type="button" class="btn btn-light ui-btn" id="btnTheme2">🌙</button></div>
 
 <div class="login-screen" id="loginScreen">
   <div class="login-card">
@@ -434,7 +421,6 @@
       <button type="button" class="btn btn-light hidden" id="btnChatBell" aria-label="Messages non lus" style="position:relative; padding:6px 10px;">✉️<span id="chatBellCount" style="position:absolute; top:-6px; right:-6px; background:#dc2626; color:#fff; border-radius:999px; min-width:18px; height:18px; font-size:0.7rem; line-height:18px; text-align:center; font-weight:700; padding:0 4px;"></span></button>
       <button type="button" class="btn btn-light hidden" id="btnInstallApp">📲 Installer</button>
       <button type="button" class="btn btn-light" id="btnMySig" title="Ajouter ma signature">✍ Ma signature</button><input type="file" id="mySigFile" accept="image/*" class="hidden" />
-      <button type="button" class="btn btn-light ui-btn" id="btnZoomOut" title="Réduire la taille du texte">A−</button><button type="button" class="btn btn-light ui-btn" id="btnZoomIn" title="Agrandir la taille du texte">A+</button><button type="button" class="btn btn-light ui-btn" id="btnTheme" title="Mode sombre / clair">🌙</button>
       <button type="button" class="btn btn-light" id="btnLogout">Déconnexion</button>
     </div>
   </div>
@@ -510,7 +496,7 @@
     <div class="tile-groups no-print" id="dashTiles"></div>
     <div class="kpi-grid" id="dashLevels"></div>
     <div class="kpi-grid" id="dashKpis"></div>
-    <div class="card"><h3>Comparatif des classes</h3><div id="dashClassChart" style="overflow-x: auto;"></div></div>
+    <div class="card"><h3>Comparatif des classes</h3><div style="overflow-x: auto;"><table><thead id="dashClassHead"></thead><tbody id="dashClassBody"></tbody></table></div></div>
     <div class="grid-2">
       <div class="card"><h3>Moyenne par matière</h3><div id="dashSubjects"></div></div>
       <div class="card"><h3>Répartition des mentions</h3><div id="dashMentions"></div></div>
@@ -698,8 +684,6 @@
         <div><label for="dirDce">DCE (Direction Communale)</label><input type="text" id="dirDce" data-action="direction" data-key="dce" /></div>
         <div><label for="dirDsee">DSEE</label><input type="text" id="dirDsee" data-action="direction" data-key="dsee" /></div>
         <div><label for="dirNom">Nom de l'établissement</label><input type="text" id="dirNom" data-action="direction" data-key="nom" placeholder="Groupe Scolaire Excellence" /></div>
-        <div><label for="dirTelAdmin">Téléphone de l'administrateur (affiché si un accès expire)</label><input type="text" id="dirTelAdmin" data-action="direction" data-key="telAdmin" placeholder="+224 6.. .. .. .." /></div>
-        <div><label for="dirTelDir">Téléphone du directeur (affiché si un accès expire)</label><input type="text" id="dirTelDir" data-action="direction" data-key="telDir" placeholder="+224 6.. .. .. .." /></div>
         <div><label for="dirValide">Validité des cartes (jusqu'au)</label><input type="date" id="dirValide" data-action="direction" data-key="validite" /></div>
         <div style="grid-column: 1 / -1;"><label for="dirReglement">Règlement au verso de la carte (une règle par ligne)</label><textarea id="dirReglement" rows="4" data-action="direction" data-key="reglement" style="width:100%;" placeholder="Laissez vide pour le règlement par défaut"></textarea></div>
         <div><label for="dirMepu">Sigle (ex. MEPU-A)</label><input type="text" id="dirMepu" data-action="direction" data-key="mepu" placeholder="MEPU-A" /></div>
@@ -3625,8 +3609,7 @@ return r('./index');})();
   }
   function showExpiredMsg(u) {
     const err = document.getElementById('loginError');
-    const d = appState.direction || {}, dots = '………………';
-    err.textContent = `Votre accès a expiré le ${fmtDate(u.expireLe)}. Contactez l'administrateur au numéro : ${d.telAdmin || dots} ou le directeur au numéro : ${d.telDir || dots}.`;
+    err.textContent = `Votre accès a expiré le ${fmtDate(u.expireLe)}. Contactez l'administrateur pour le renouveler.`;
     err.classList.remove('hidden');
   }
   setInterval(() => {
@@ -4026,8 +4009,6 @@ return r('./index');})();
     document.getElementById('dirDce').value = (appState.direction || {}).dce || '';
     document.getElementById('dirDsee').value = (appState.direction || {}).dsee || '';
     document.getElementById('dirNom').value = (appState.direction || {}).nom || '';
-    document.getElementById('dirTelAdmin').value = (appState.direction || {}).telAdmin || '';
-    document.getElementById('dirTelDir').value = (appState.direction || {}).telDir || '';
     document.getElementById('dirValide').value = (appState.direction || {}).validite || '';
     document.getElementById('dirValide').disabled = !can('users');
     document.querySelector('label[for="dirValide"]').textContent = can('users') ? 'Validité des cartes (jusqu\'au) — fixée par l\'administrateur' : 'Validité des cartes (réservée à l\'administrateur)';
@@ -4433,55 +4414,33 @@ return r('./index');})();
       `<tr style="background:#f8fafc; font-weight:800;"><td>Moyenne générale de la classe</td><td></td>${genCells.map(c => `<td class="text-center">${c}</td>`).join('')}<td class="text-center">${fmt(avgAn)}</td></tr>`;
   }
 
-  // ===== Diagrammes en colonnes (SVG, sans bibliothèque) =====
-  // groups : [{ label, sub, bars: [{ v, max, color, text, name }] }]  — v/max = hauteur relative, text = valeur écrite au-dessus
-  function svgColumns(groups, o) {
-    o = o || {};
-    const nb = Math.max(1, ...groups.map(g => g.bars.length)), gw = Math.max(o.minGroup || 56, nb * 22 + 18), H = o.height || 240, T = 22, B = 98, L = 34, R = 46;
-    const W = L + R + groups.length * gw, ch = H - T - B, bw = Math.min(34, (gw - 14) / nb);
-    let g = '';
-    [0, 25, 50, 75, 100].forEach(pc => { const y = T + ch * (1 - pc / 100); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#cbd5e1" stroke-width="1" ${pc && pc < 100 ? 'stroke-dasharray="3 4"' : ''}/><text x="${L - 5}" y="${y + 4}" font-size="10" text-anchor="end" fill="#64748b">${pc}%</text>`; });
-    if (o.threshold) { const y = T + ch * (1 - o.threshold / 100); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="6 4"/>`; }
-    groups.forEach((gr, i) => {
-      const cx = L + i * gw + gw / 2, x0 = cx - gr.bars.length * bw / 2;
-      gr.bars.forEach((br, k) => {
-        const h = Math.max(0, Math.min(1, br.max ? br.v / br.max : 0)) * ch, x = x0 + k * bw, y = T + ch - h;
-        g += `<g><title>${esc(gr.label)} — ${esc(br.name || '')} : ${esc(br.text)}</title><rect x="${x + 1}" y="${y}" width="${bw - 2}" height="${h}" rx="3" fill="${br.color}"/><text x="${x + bw / 2}" y="${y - 4}" font-size="${nb > 1 ? 9 : 11}" font-weight="700" text-anchor="middle" fill="#1e293b">${esc(br.text)}</text></g>`;
-      });
-      const lab = String(gr.label), short = lab.length > 18 ? lab.slice(0, 17) + '…' : lab;
-      g += `<text transform="translate(${cx - 4},${T + ch + 28}) rotate(35)" font-size="11" font-weight="600" fill="#1e293b"><title>${esc(lab)}</title>${esc(short)}</text>`;
-      if (gr.sub) g += `<text x="${cx}" y="${T + ch + 14}" font-size="9" text-anchor="middle" fill="#64748b">${esc(gr.sub)}</text>`;
-    });
-    const legend = (o.legend || []).map(l => `<span style="display:inline-flex;align-items:center;gap:5px;margin-right:14px;font-size:0.8rem;"><i style="width:12px;height:12px;border-radius:3px;background:${l.color};display:inline-block;"></i>${esc(l.label)}</span>`).join('');
-    return `${legend ? `<div style="margin-bottom:6px;">${legend}</div>` : ''}<div style="overflow-x:auto;"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="min-width:${Math.min(W, 320)}px;max-width:none;" role="img" aria-label="${esc(o.label || 'Diagramme')}">${g}</svg></div>`;
-  }
-  const chartCol = pc => pc >= 60 ? '#059669' : (pc >= 50 ? '#f59e0b' : '#e11d48');
-
   function renderClassCompare(showFin) {
     const allowed = teacherClasses();
     const list = appState.classes.filter(c => !isScopedTeacher() || !allowed || allowed.includes(c.nom));
     const pid = appState.periode;
-    const groups = [];
-    list.forEach(c => {
+    const rows = list.map(c => {
       const st = appState.students.filter(x => x.classe === c.nom);
-      if (!st.length) return;
       const bareme = c.cycle === 'PRIMAIRE' ? 10 : 20;
+      const cyc = c.niveau === 'PRESCOLAIRE' ? 'Préscolaire' : c.cycle === 'PRIMAIRE' ? 'Primaire' : 'Collège / Lycée';
+      const cols = showFin ? 7 : 6;
+      if (!st.length) return `<tr><td><strong>${esc(c.nom)}</strong></td><td>${cyc}</td><td class="text-center">0</td>${'<td class="text-center">—</td>'.repeat(cols - 3)}</tr>`;
       const applicable = c.cycle === appState.cycle && pid !== 'AN';
-      const moys = st.map(x => computeStudentBulletin(x, c.cycle, applicable ? pid : 'AN').moyGen);
-      const avg = moys.reduce((a, b) => a + b, 0) / st.length;
-      const ok = moys.filter(m => m >= bareme / 2).length;
-      const bars = [
-        { v: avg, max: bareme, color: '#0b5d4b', text: avg.toFixed(2), name: 'Moyenne /' + bareme },
-        { v: ok, max: st.length, color: '#2563eb', text: Math.round(ok / st.length * 100) + '%', name: 'Taux de réussite' }
-      ];
-      if (showFin) { const att = st.reduce((a, x) => a + feeDue(x), 0), per = st.reduce((a, x) => a + feePaid(x), 0), r = att ? per / att : 0; bars.push({ v: r, max: 1, color: '#f59e0b', text: Math.round(r * 100) + '%', name: 'Recouvrement' }); }
-      groups.push({ label: c.nom, sub: st.length + ' él.', bars });
-    });
-    const box = document.getElementById('dashClassChart');
-    if (!groups.length) { box.innerHTML = '<p style="color:var(--muted)">Aucune classe avec des élèves.</p>'; return; }
-    box.innerHTML = svgColumns(groups, { threshold: 50, minGroup: 78, height: 330, label: 'Comparatif des classes',
-      legend: [{ color: '#0b5d4b', label: 'Moyenne (hauteur = % du barème)' }, { color: '#2563eb', label: 'Taux de réussite' }].concat(showFin ? [{ color: '#f59e0b', label: 'Recouvrement' }] : []) })
-      + `<p style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Période : ${pid !== 'AN' ? esc(periodLabel()) : 'moyenne annuelle'} • trait rouge = moyenne (50 %)</p>`;
+      const moysAn = st.map(x => computeStudentBulletin(x, c.cycle, 'AN').moyGen);
+      const moysPer = applicable ? st.map(x => computeStudentBulletin(x, c.cycle, pid).moyGen) : null;
+      const avgPer = moysPer ? moysPer.reduce((a, b) => a + b, 0) / st.length : null;
+      const avgAn = moysAn.reduce((a, b) => a + b, 0) / st.length;
+      const ref = moysPer || moysAn;
+      const ok = ref.filter(m => m >= bareme / 2).length;
+      const att = st.reduce((a, x) => a + feeDue(x), 0);
+      const per = st.reduce((a, x) => a + feePaid(x), 0);
+      return `<tr><td><strong>${esc(c.nom)}</strong></td><td>${cyc}</td><td class="text-center">${st.length}</td>` +
+        `<td class="text-center">${avgPer === null ? '—' : avgPer.toFixed(3) + ' / ' + bareme}</td>` +
+        `<td class="text-center">${avgAn.toFixed(3)} / ${bareme}</td>` +
+        `<td class="text-center">${Math.round(ok / st.length * 100)} %</td>` +
+        `${showFin ? `<td class="text-right">${att ? Math.round(per / att * 100) : 0} %</td>` : ''}</tr>`;
+    }).join('');
+    document.getElementById('dashClassHead').innerHTML = `<tr><th>Classe</th><th>Cycle</th><th class="text-center">Effectif</th><th class="text-center">Moy. ${pid === 'AN' ? 'période' : esc(periodLabel())}</th><th class="text-center">Moy. annuelle</th><th class="text-center">Réussite</th>${showFin ? '<th class="text-right">Recouvrement</th>' : ''}</tr>`;
+    document.getElementById('dashClassBody').innerHTML = rows;
   }
 
   function renderDash() {
@@ -4532,10 +4491,11 @@ return r('./index');})();
 
     // Moyenne par matière
     const subs = appState.subjects[appState.classe] || [];
-    document.getElementById('dashSubjects').innerHTML = subs.length ? svgColumns(subs.map(sub => {
+    document.getElementById('dashSubjects').innerHTML = subs.map(sub => {
       const m = students.reduce((a, st) => a + getSubjectNote(st, sub.id, cycle).moy, 0) / n;
-      return { label: sub.nom, sub: 'coef ' + sub.coef, bars: [{ v: m, max: bareme, color: chartCol(m / bareme * 100), text: fmt(m), name: 'Moyenne /' + bareme }] };
-    }), { threshold: 50, minGroup: 70, height: 270, label: 'Moyenne par matière' }) + `<p style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Barème sur ${bareme} • trait rouge = moyenne (${seuil})</p>` : '<p style="color:var(--muted)">Aucune matière configurée.</p>';
+      const cls = m >= bareme * 0.6 ? '' : (m >= seuil ? 'amber' : 'red');
+      return `<div class="bar-row"><span>${esc(sub.nom)} <small style="color:var(--muted)">(coef ${sub.coef})</small></span><div class="bar-track"><div class="bar-fill ${cls}" style="width:${Math.min(100, m / bareme * 100)}%"></div></div><strong>${fmt(m)}</strong></div>`;
+    }).join('') || '<p style="color:var(--muted)">Aucune matière configurée.</p>';
 
     // Mentions
     const mentions = ['Très Bien', 'Bien', 'Assez Bien', 'Passable', 'Insuffisant'];
@@ -7158,23 +7118,6 @@ let pendingPhoto = null;
     else if (a === 'arch-print') window.print();
   });
 
-
-  // ===== Apparence : taille du texte et mode sombre (propres à cet appareil) =====
-  (function () {
-    const K = 'erp_ui';
-    let ui = { theme: 'light', scale: 1.4, v: 2 };
-    try { const o = JSON.parse(localStorage.getItem(K) || '{}'); if (o.v === 2) ui = Object.assign(ui, o); else if (o.theme) ui.theme = o.theme; } catch (e) {}
-    const apply = () => {
-      document.documentElement.style.setProperty('--ui', ui.scale);
-      if (ui.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme');
-      ['btnTheme', 'btnTheme2'].forEach(id => { const b = document.getElementById(id); if (b) b.textContent = ui.theme === 'dark' ? '☀️' : '🌙'; });
-      try { localStorage.setItem(K, JSON.stringify(ui)); } catch (e) {}
-    };
-    const zoom = d => { ui.scale = Math.max(0.9, Math.min(1.9, Math.round((ui.scale + d) * 100) / 100)); apply(); };
-    [['btnZoomIn', 0.1], ['btnZoomIn2', 0.1], ['btnZoomOut', -0.1], ['btnZoomOut2', -0.1]].forEach(([id, d]) => document.getElementById(id).addEventListener('click', () => zoom(d)));
-    ['btnTheme', 'btnTheme2'].forEach(id => document.getElementById(id).addEventListener('click', () => { ui.theme = ui.theme === 'dark' ? 'light' : 'dark'; apply(); }));
-    apply();
-  })();
   // Délégation Configuration & Finances
   document.getElementById('sec_CONFIG').addEventListener('click', (e) => {
     const action = e.target.dataset.action;
