@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>try{var u=JSON.parse(localStorage.getItem('erp_ui')||'{}');if(u.scale)document.documentElement.style.setProperty('--ui',u.scale);if(u.theme==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+  <script>try{var u=JSON.parse(localStorage.getItem('erp_ui')||'{}');if(u.v===2&&u.scale)document.documentElement.style.setProperty('--ui',u.scale);if(u.theme==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#0b5d4b" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -55,7 +55,9 @@
     #mainNav .nav-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: var(--primary-dark, #064e3b); color: #fff; position: sticky; top: 0; z-index: 1; }
     #mainNav .nav-head button { background: transparent; border: 0; color: #fff; font-size: 1.3rem; cursor: pointer; }
     #mainNav .nav-tabs { flex-direction: column; gap: 2px; padding: 10px; overflow: visible; max-width: none; margin: 0; }
-    #mainNav .nav-tab { width: 100%; text-align: left; border-radius: 10px; padding: .72rem .9rem; white-space: normal; font-size: .92rem; }
+    #mainNav { width: 380px; max-width: 94vw; }
+    #mainNav .nav-tab { width: 100%; text-align: left; border-radius: 10px; padding: .4rem 1rem; line-height: 1.2; white-space: normal; font-size: 1.1rem; font-weight: 700; letter-spacing: .01em; color: #0f172a; font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+    #mainNav .nav-tab.active { color: #fff; }
     #navOverlay { position: fixed; inset: 0; background: rgba(0,0,0,.42); z-index: 1000; display: none; }
     #navOverlay.open { display: block; }
     /* Diplômes, satisfecits, gouvernement */
@@ -177,7 +179,7 @@
     .role-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: var(--primary-light); color: var(--primary-dark); }
     @media (max-width: 600px) { .user-info { display: none; } .bar-row { grid-template-columns: 1fr 1fr 48px; } }
     /* ===== Police agrandie ===== */
-    html { font-size: calc(17.5px * var(--ui, 1.12)); }
+    html { font-size: calc(17.5px * var(--ui, 1.4)); }
     @media print { html { font-size: 16px; } }
     /* Mode sombre : inversion des couleurs de l'écran (images et impression non touchées) */
     html[data-theme="dark"] { filter: invert(1) hue-rotate(180deg); background: #fff; }
@@ -7139,15 +7141,15 @@ let pendingPhoto = null;
   // ===== Apparence : taille du texte et mode sombre (propres à cet appareil) =====
   (function () {
     const K = 'erp_ui';
-    let ui = { theme: 'light', scale: 1.12 };
-    try { ui = Object.assign(ui, JSON.parse(localStorage.getItem(K) || '{}')); } catch (e) {}
+    let ui = { theme: 'light', scale: 1.4, v: 2 };
+    try { const o = JSON.parse(localStorage.getItem(K) || '{}'); if (o.v === 2) ui = Object.assign(ui, o); else if (o.theme) ui.theme = o.theme; } catch (e) {}
     const apply = () => {
       document.documentElement.style.setProperty('--ui', ui.scale);
       if (ui.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme');
       ['btnTheme', 'btnTheme2'].forEach(id => { const b = document.getElementById(id); if (b) b.textContent = ui.theme === 'dark' ? '☀️' : '🌙'; });
       try { localStorage.setItem(K, JSON.stringify(ui)); } catch (e) {}
     };
-    const zoom = d => { ui.scale = Math.max(0.9, Math.min(1.6, Math.round((ui.scale + d) * 100) / 100)); apply(); };
+    const zoom = d => { ui.scale = Math.max(0.9, Math.min(1.9, Math.round((ui.scale + d) * 100) / 100)); apply(); };
     [['btnZoomIn', 0.1], ['btnZoomIn2', 0.1], ['btnZoomOut', -0.1], ['btnZoomOut2', -0.1]].forEach(([id, d]) => document.getElementById(id).addEventListener('click', () => zoom(d)));
     ['btnTheme', 'btnTheme2'].forEach(id => document.getElementById(id).addEventListener('click', () => { ui.theme = ui.theme === 'dark' ? 'light' : 'dark'; apply(); }));
     apply();
