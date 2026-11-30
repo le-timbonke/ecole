@@ -2667,6 +2667,8 @@ return r('./index');})();
     bulletin_all:  'Voir les bulletins de toute la classe',
     bulletin_own:  'Voir le bulletin rattaché à son compte',
     config:        'Gérer matières, coefficients et élèves',
+    inscription:   'Inscrire, réinscrire et modifier les élèves',
+    archivage:     "Archiver l'année, ouvrir une nouvelle année et consulter les archives",
     fin_view:      'Voir scolarité et paie de tous',
     fin_edit:      'Encaisser les paiements',
     fin_own:       'Voir la scolarité de ses enfants',
@@ -2755,6 +2757,10 @@ return r('./index');})();
       appState.permsChat = true;
       Object.keys(ROLES).forEach(r => { if (!appState.rolePerms[r].includes('chat')) appState.rolePerms[r].push('chat'); });
       if (!appState.rolePerms.DIRECTION.includes('chat_all')) appState.rolePerms.DIRECTION.push('chat_all');
+    }
+    if (!appState.permsInscArch) {
+      appState.permsInscArch = true;
+      Object.keys(appState.rolePerms).forEach(r => { if ((appState.rolePerms[r] || []).includes('config')) ['inscription', 'archivage'].forEach(p => { if (!appState.rolePerms[r].includes(p)) appState.rolePerms[r].push(p); }); });
     }
     if (!appState.permsCours) {
       appState.permsCours = true;
@@ -3474,7 +3480,7 @@ return r('./index');})();
     PRESENCE: { label: () => 'Contrôle de présence', allowed: () => can('presence') || can('config') || can('notes_edit') },
     CARTES:   { label: () => 'Cartes scolaires', allowed: () => can('config') || can('fin_edit') || can('users') },
     EDT:      { label: () => 'Emplois du temps', allowed: () => !!currentUser },
-    CONFIG:   { label: () => 'Matières & élèves', allowed: () => can('config') },
+    CONFIG:   { label: () => can('config') ? 'Matières & élèves' : 'Inscription & archivage', allowed: () => can('config') || can('inscription') || can('archivage') },
     FINANCES: { label: () => (can('fin_view') || can('fin_edit')) ? 'Scolarité & paie' : 'Scolarité', allowed: () => can('fin_view') || can('fin_edit') || can('fin_own') },
     BILAN:    { label: () => 'Revenu annuel', allowed: () => can('fin_view') || can('fin_edit') || can('config') },
     RECH:     { label: () => 'Recherche élève', allowed: () => can('bulletin_all') || can('fin_view') || can('config') },
@@ -3482,10 +3488,12 @@ return r('./index');})();
     MSG:      { label: () => 'Messages aux parents', allowed: () => can('fin_view') || can('fin_edit') || can('config') },
     CHAT:     { label: () => 'Messagerie' + (chatUnread() ? ` (${chatUnread()})` : ''), allowed: () => can('chat') },
     RELEVE:   { label: () => 'Relevé de paiements', allowed: () => can('fin_view') || can('fin_edit') || can('fin_own') },
-    ARCHIVES: { label: () => 'Archives', allowed: () => can('config') || can('fin_view') },
+    ARCHIVES: { label: () => 'Archives', allowed: () => can('config') || can('fin_view') || can('archivage') },
     USERS:    { label: () => 'Comptes & accès' + (can('users') && appState.users.some(u => u.statut === 'attente') ? ` (${appState.users.filter(u => u.statut === 'attente').length})` : ''), allowed: () => can('users') }
   };
 
+  const canInsc = () => can('config') || can('inscription');
+  const canArch = () => can('config') || can('archivage');
   function can(perm) {
     return !!currentUser && (appState.rolePerms[currentUser.role] || []).includes(perm);
   }
@@ -3973,8 +3981,25 @@ return r('./index');})();
     document.getElementById('bMention').textContent = abandonB ? '' : getMention(bul.moyGen, cycle);
   }
 
+  function applyConfigPerms() {
+    const sec = document.getElementById('sec_CONFIG'), full = can('config'), insc = canInsc(), arch = canArch();
+    [...sec.children].forEach(el => {
+      let keep = full || ['inscCard', 'importCard', 'sheetCard'].includes(el.id) || (el.classList.contains('grid-2') && insc);
+      if (el.id === 'importCard' && !insc) keep = false;
+      if (el.id === 'inscCard' && !insc && !arch) keep = false;
+      el.style.display = keep ? '' : 'none';
+    });
+    const sub = document.getElementById('formAddSubject'), subCard = sub && sub.closest('.card');
+    if (subCard) subCard.style.display = full ? '' : 'none';
+    const row = document.getElementById('btnArchive').parentElement.parentElement;
+    if (row) row.style.display = arch ? '' : 'none';
+    ['modeNew', 'modeRe'].forEach(id => { const b = document.getElementById(id); if (b) b.parentElement.style.display = insc ? '' : 'none'; });
+    if (!insc) { document.getElementById('formNewStudent').style.display = 'none'; document.getElementById('formReStudent').style.display = 'none'; }
+    else { document.getElementById('formNewStudent').style.display = ''; document.getElementById('formReStudent').style.display = ''; }
+  }
   function renderConfig() {
     sortClasses();
+    applyConfigPerms();
     renderSigCard();
     renderPhotoMgr();
     const cycle = appState.cycle;
@@ -6818,7 +6843,7 @@ document.getElementById('modeNew').addEventListener('click', () => setInscMode('
 
   document.getElementById('formNewStudent').addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!can('config')) return;
+    if (!canInsc()) return;
     if (!appState.classes.length) return alert('Créez d\'abord une classe.');
     const v = id => document.getElementById(id).value.trim();
     const matricule = v('nsMatricule'), prenom = v('nsPrenom'), nomFamille = v('nsNom');
@@ -6844,7 +6869,7 @@ document.getElementById('modeNew').addEventListener('click', () => setInscMode('
 
   document.getElementById('formReStudent').addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!can('config')) return;
+    if (!canInsc()) return;
     const m = document.getElementById('reMatricule').value.trim();
     const a = findAncien(m);
     if (!a) return alert('Aucun élève avec ce matricule dans la liste de l\'année précédente.');
@@ -6865,7 +6890,7 @@ document.getElementById('modeNew').addEventListener('click', () => setInscMode('
   });
 
   document.getElementById('btnArchive').addEventListener('click', () => {
-    if (!can('config')) return;
+    if (!canArch()) return;
     if (!appState.students.length) return alert('La liste actuelle est vide.');
     const annee = (prompt("Nom de l'année scolaire à archiver :", START_YEAR + '-' + (START_YEAR + 1)) || '').trim();
     if (!annee) return;
@@ -6883,7 +6908,7 @@ let pendingPhoto = null;
 
   // ===== Ouverture d'une nouvelle année scolaire =====
   document.getElementById('btnNewYear').addEventListener('click', () => {
-    if (!can('config')) return;
+    if (!canArch()) return;
     const cur = START_YEAR, next = cur + 1, label = cur + '-' + (cur + 1), nlabel = next + '-' + (next + 1);
     if (!confirm(`Ouvrir l'année scolaire ${nlabel} ?\n\nL'année ${label} sera d'abord ARCHIVÉE (élèves, notes, paiements, paie), consultable dans « Archives ».\nEnsuite, pour la nouvelle année :\n• la liste des élèves est VIDÉE : les élèves ne restent que dans les archives ;\n• notes, paiements, absences, présences et paie sont remis à zéro ;\n• classes, matières, frais, comptes et emplois du temps sont conservés.\n\nPour réinscrire un élève : « Réinscription », saisir son matricule.\n\nFaites d'abord une sauvegarde (Exporter une sauvegarde). Continuer ?`)) return;
     const exist = appState.archives.findIndex(a => a.annee === label);
@@ -6974,7 +6999,7 @@ let pendingPhoto = null;
   document.getElementById('sheetCard').addEventListener('submit', (e) => {
     if (e.target.id !== 'formEditStudent') return;
     e.preventDefault();
-    if (!can('config')) return;
+    if (!canInsc()) return;
     const stu = appState.students.find(x => x.id === parseInt(e.target.dataset.sid));
     if (!stu) return;
     const v = id => document.getElementById(id).value.trim();
@@ -7095,8 +7120,8 @@ let pendingPhoto = null;
 
   // Délégation Configuration & Finances
   document.getElementById('sec_CONFIG').addEventListener('click', (e) => {
-    if (!can('config')) return;
     const action = e.target.dataset.action;
+    if (!can('config') && !(can('inscription') && ['fiche', 'edit-stu', 'del-stu', 'close-sheet'].includes(action))) return;
     if (action === 'del-class') {
       const cl = appState.classes[parseInt(e.target.dataset.ci)];
       if (!cl) return;
