@@ -376,6 +376,35 @@
     #edtTable th:first-child, #edtTable td:first-child { width: 17%; }
     #edtSig { display: flex; justify-content: space-between; gap: 16px; margin-top: 1.4rem; font-size: .85rem; break-inside: avoid; }
     #edtSig > div { text-align: center; flex: 1; }
+  
+    /* KPI : larges et peu hauts */
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: 1fr !important; gap: .5rem; }
+      .kpi { display: grid; grid-template-columns: 1fr auto; column-gap: .8rem; align-items: center; padding: .45rem 3.4rem .45rem 1.1rem; border-radius: 12px; }
+      .kpi:has(.kpi-ic) { padding-right: 3.6rem; }
+      .kpi-label { grid-column: 1; grid-row: 1; line-height: 1.15; }
+      .kpi-sub { grid-column: 1; grid-row: 2; line-height: 1.15; }
+      .kpi-value { grid-column: 2; grid-row: 1 / span 2; font-size: 1.5rem !important; line-height: 1.1; text-align: right; white-space: nowrap; }
+      .kpi:not(:has(.kpi-ic)) { padding-right: 1rem; }
+      .kpi-ic { top: 50%; transform: translateY(-50%); width: 32px; height: 32px; font-size: 1rem; }
+      .kpi:hover { transform: none; }
+    }
+  
+    .login-screen { padding: .8rem; }
+    .login-card { max-width: min(96vw, 640px); padding: 1rem 1.6rem 1.2rem; }
+    .login-card .logo { width: 44px; height: 44px; margin: 0 auto .3rem !important; }
+    .login-card h1 { font-size: 1.1rem !important; white-space: nowrap; }
+    .login-card > p:first-of-type { margin-bottom: .6rem !important; }
+    .login-card label { margin-bottom: 2px; }
+    .login-card form > div { margin-bottom: 8px !important; }
+    .login-card .login-switch { margin-top: .5rem; }
+  
+    #registerForm { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+    #registerForm > div { margin-bottom: 8px !important; min-width: 0; }
+    #registerForm #regProfBox { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin-bottom: 0 !important; }
+    #registerForm #regProfBox > div { margin-bottom: 8px !important; }
+    #registerForm #regNote, #registerForm > div:has(#regNote), #registerForm > div:has(#regEmail), #registerForm > #registerMsg, #registerForm > button { grid-column: 1 / -1; }
+    @media (max-width: 480px) { #registerForm, #registerForm #regProfBox { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body class="locked">
