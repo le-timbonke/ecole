@@ -428,6 +428,25 @@
     .login-card .logo { width: 56px !important; height: 56px !important; margin-bottom: .5rem !important; }
     .login-card form > div { margin-bottom: 12px !important; }
     .login-card .login-switch { margin-top: .9rem; }
+  
+    .dash-clock { font-size: 2.6rem; font-weight: 800; letter-spacing: .06em; font-variant-numeric: tabular-nums; line-height: 1; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); border-radius: 14px; padding: .35rem .9rem; margin-left: auto; }
+    /* Carte de connexion : un peu moins large, un peu plus haute */
+    .login-card { max-width: min(92vw, 520px) !important; padding: 1.7rem 1.6rem 2rem !important; }
+    .login-card .logo { width: 56px !important; height: 56px !important; margin-bottom: .6rem !important; }
+    .login-card form > div { margin-bottom: 12px !important; }
+    .login-card > p:first-of-type { margin-bottom: 1rem !important; }
+    .login-card .login-switch { margin-top: .9rem; }
+    #registerForm > div { margin-bottom: 12px !important; }
+    /* Bulletins : même largeur, un peu plus de hauteur */
+    #bulletinPrintArea td, #bulletinSecond td, #bulletinBatch td { padding: 6px 8px !important; line-height: 1.4 !important; }
+    #bulletinPrintArea th, #bulletinSecond th, #bulletinBatch th { padding: 8px 8px !important; }
+    #bulletinPrintArea .bulletin-box, #bulletinPrintArea.bulletin-box, #bulletinSecond .bulletin-box, #bulletinBatch .bulletin-box { padding-top: 1.8rem; padding-bottom: 1.8rem; }
+    #bulletinPrintArea .bulletin-summary, #bulletinSecond .bulletin-summary, #bulletinBatch .bulletin-summary { margin-top: 1.4rem; gap: 12px; }
+    #bulletinPrintArea .summary-item, #bulletinSecond .summary-item, #bulletinBatch .summary-item { padding: 16px 10px; }
+    #bulletinPrintArea .bulletin-header, #bulletinSecond .bulletin-header, #bulletinBatch .bulletin-header { padding-bottom: 1.2rem; margin-bottom: 1.3rem; }
+    #sec_BULLETIN .card.flex-between select { min-width: 240px !important; }
+    @media (max-width: 600px) { .dash-clock { font-size: 2rem; } }
+    @media print { .dash-clock { display: none; } }
   </style>
 </head>
 <body class="locked">
@@ -4581,7 +4600,7 @@ return r('./index');})();
     renderTiles(); renderTopLevels();
     document.getElementById('dashSub').textContent = `${appState.classe} • ${periodLabel()} • Barème sur ${bareme}`;
     { const h = new Date().getHours(), hi = h < 12 ? 'Bonjour' : h < 18 ? 'Bon après-midi' : 'Bonsoir';
-      { const _lg = (appState.direction || {}).logo; document.getElementById('dashHero').innerHTML = `<div style="display:flex;align-items:center;">${_lg ? `<img class="dash-logo" src="${_lg}" alt="" />` : ''}<div><h2>${hi}, ${esc((currentUser && currentUser.nom) || '')}</h2><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} • <strong id="dashClock">${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</strong></p><span class="dash-chip">Classe ${esc(appState.classe)}</span><span class="dash-chip">${esc(periodLabel())}</span><span class="dash-chip">Barème /${bareme}</span></div></div><div style="font-weight:800; letter-spacing:.05em; opacity:.95;">${esc(schoolName())}</div>`; } }
+      { const _lg = (appState.direction || {}).logo; document.getElementById('dashHero').innerHTML = `<div style="display:flex;align-items:center;">${_lg ? `<img class="dash-logo" src="${_lg}" alt="" />` : ''}<div><h2>${hi}, ${esc((currentUser && currentUser.nom) || '')}</h2><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p><span class="dash-chip">Classe ${esc(appState.classe)}</span><span class="dash-chip">${esc(periodLabel())}</span><span class="dash-chip">Barème /${bareme}</span></div></div><div style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;"><div style="font-weight:800; letter-spacing:.05em; opacity:.95;">${esc(schoolName())}</div><div class="dash-clock" id="dashClock">${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</div></div>`; } }
     document.getElementById('dashFinBlock').classList.toggle('hidden', !showFin);
 
     { const all = (can('config') || can('users') || can('fin_view') || can('bulletin_all')) ? appState.students : visibleStudents();
