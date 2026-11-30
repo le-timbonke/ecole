@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>try{var u=JSON.parse(localStorage.getItem('erp_ui')||'{}');if(u.v===2&&u.scale)document.documentElement.style.setProperty('--ui',u.scale);if(u.theme==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#0b5d4b" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -54,7 +55,9 @@
     #mainNav .nav-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: var(--primary-dark, #064e3b); color: #fff; position: sticky; top: 0; z-index: 1; }
     #mainNav .nav-head button { background: transparent; border: 0; color: #fff; font-size: 1.3rem; cursor: pointer; }
     #mainNav .nav-tabs { flex-direction: column; gap: 2px; padding: 10px; overflow: visible; max-width: none; margin: 0; }
-    #mainNav .nav-tab { width: 100%; text-align: left; border-radius: 10px; padding: .72rem .9rem; white-space: normal; font-size: .92rem; }
+    #mainNav { width: 380px; max-width: 94vw; }
+    #mainNav .nav-tab { width: 100%; text-align: left; border-radius: 10px; padding: .4rem 1rem; line-height: 1.2; white-space: normal; font-size: 1.1rem; font-weight: 700; letter-spacing: .01em; color: #0f172a; font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+    #mainNav .nav-tab.active { color: #fff; }
     #navOverlay { position: fixed; inset: 0; background: rgba(0,0,0,.42); z-index: 1000; display: none; }
     #navOverlay.open { display: block; }
     /* Diplômes, satisfecits, gouvernement */
@@ -176,8 +179,17 @@
     .role-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: var(--primary-light); color: var(--primary-dark); }
     @media (max-width: 600px) { .user-info { display: none; } .bar-row { grid-template-columns: 1fr 1fr 48px; } }
     /* ===== Police agrandie ===== */
-    html { font-size: 17.5px; }
+    html { font-size: calc(17.5px * var(--ui, 1.4)); }
     @media print { html { font-size: 16px; } }
+    /* Mode sombre : inversion des couleurs de l'écran (images et impression non touchées) */
+    html[data-theme="dark"] { filter: invert(1) hue-rotate(180deg); background: #fff; }
+    html[data-theme="dark"] header { filter: invert(1) hue-rotate(180deg); }
+    .user-box { flex-wrap: wrap; }
+    html[data-theme="dark"] img, html[data-theme="dark"] video, html[data-theme="dark"] canvas, html[data-theme="dark"] .sig-img, html[data-theme="dark"] .no-invert { filter: invert(1) hue-rotate(180deg); }
+    @media print { html[data-theme="dark"], html[data-theme="dark"] header, html[data-theme="dark"] img, html[data-theme="dark"] video, html[data-theme="dark"] canvas, html[data-theme="dark"] .sig-img { filter: none !important; } }
+    .theme-float { display: none; position: fixed; top: 10px; right: 10px; z-index: 99998; gap: 6px; }
+    body.locked .theme-float { display: flex; }
+    .ui-btn { min-width: 38px; padding: 6px 10px; }
     /* ===== Amélioration mobile ===== */
     @media (max-width: 720px) {
       main { padding: .75rem; }
@@ -340,9 +352,76 @@
     .kpi-ic { position: absolute; right: 12px; top: 10px; width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; background: var(--primary-light); }
     .kpi.amber .kpi-ic { background: #fdf3d6; } .kpi.red .kpi-ic { background: var(--danger-bg); }
     .kpi-value { font-size: 1.9rem; letter-spacing: -.02em; }
+  
+    /* Ongles : larges et peu hauts (icône à gauche, texte à droite) */
+    .tile-groups { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+    .tile-row, .tile-row { grid-template-columns: 1fr !important; gap: .5rem; padding: .7rem; }
+    .tile { display: flex; align-items: center; gap: .7rem; text-align: left; padding: .45rem .8rem; min-height: 0; font-size: .85rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+    .tile .ic { display: inline-block; flex: none; font-size: 1.6rem; margin: 0; width: 2rem; text-align: center; }
+    .tile:hover { transform: translateY(-1px); }
+    @media (max-width: 900px) { .tile-groups { grid-template-columns: 1fr !important; } }
+  
+    .bulletin-header.doc-header > * { min-width: 0; }
+    .bulletin-header.doc-header > :first-child, .bulletin-header.doc-header > :last-child { white-space: normal !important; flex: 1 1 0 !important; overflow-wrap: normal; }
+    @media (max-width: 900px) { .bulletin-header.doc-header { font-size: .85em; } .bulletin-header.doc-header p, .bulletin-header.doc-header div { font-size: .72rem !important; } .bulletin-header.doc-header h2 { font-size: 1rem !important; } }
+    .bulletin-header.doc-header > :first-child div, .bulletin-header.doc-header > :last-child p { white-space: normal !important; }
+    .bulletin-header.doc-header { flex-wrap: nowrap; max-width: 100%; }
+    .bulletin-header.doc-header .b-logo { width: 56px; flex: none; }
+    .bulletin-header.doc-header .b-logo img { max-width: 56px; max-height: 56px; }
+    #edtTable { width: 100%; table-layout: fixed; font-size: .78rem; }
+    #edtTable th, #edtTable td { padding: .3rem .15rem; overflow-wrap: break-word; word-break: normal; hyphens: none; }
+    #edtTable .js { display: none; }
+    @media (max-width: 900px) { #edtTable { font-size: .66rem; } #edtTable .jl { display: none; } #edtTable .js { display: inline; } #edtTable th:first-child, #edtTable td:first-child { width: 15%; } }
+    @media print { #edtTable .jl { display: inline !important; } #edtTable .js { display: none !important; } }
+    #edtTable th:first-child, #edtTable td:first-child { width: 17%; }
+    #edtSig { display: flex; justify-content: space-between; gap: 16px; margin-top: 1.4rem; font-size: .85rem; break-inside: avoid; }
+    #edtSig > div { text-align: center; flex: 1; }
+  
+    /* KPI : larges et peu hauts */
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: 1fr !important; gap: .5rem; }
+      .kpi { display: grid; grid-template-columns: 1fr auto; column-gap: .8rem; align-items: center; padding: .45rem 3.4rem .45rem 1.1rem; border-radius: 12px; }
+      .kpi:has(.kpi-ic) { padding-right: 3.6rem; }
+      .kpi-label { grid-column: 1; grid-row: 1; line-height: 1.15; }
+      .kpi-sub { grid-column: 1; grid-row: 2; line-height: 1.15; }
+      .kpi-value { grid-column: 2; grid-row: 1 / span 2; font-size: 1.5rem !important; line-height: 1.1; text-align: right; white-space: nowrap; }
+      .kpi:not(:has(.kpi-ic)) { padding-right: 1rem; }
+      .kpi-ic { top: 50%; transform: translateY(-50%); width: 32px; height: 32px; font-size: 1rem; }
+      .kpi:hover { transform: none; }
+    }
+  
+    .login-screen { padding: .8rem; }
+    .login-card { max-width: min(96vw, 640px); padding: 1rem 1.6rem 1.2rem; }
+    .login-card .logo { width: 44px; height: 44px; margin: 0 auto .3rem !important; }
+    .login-card h1 { font-size: 1.1rem !important; white-space: nowrap; }
+    .login-card > p:first-of-type { margin-bottom: .6rem !important; }
+    .login-card label { margin-bottom: 2px; }
+    .login-card form > div { margin-bottom: 8px !important; }
+    .login-card .login-switch { margin-top: .5rem; }
+  
+    #registerForm { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+    #registerForm > div { margin-bottom: 8px !important; min-width: 0; }
+    #registerForm #regProfBox { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin-bottom: 0 !important; }
+    #registerForm #regProfBox > div { margin-bottom: 8px !important; }
+    #registerForm #regNote, #registerForm > div:has(#regNote), #registerForm > div:has(#regEmail), #registerForm > #registerMsg, #registerForm > button { grid-column: 1 / -1; }
+    @media (max-width: 480px) { #registerForm, #registerForm #regProfBox { grid-template-columns: 1fr; } }
+  
+    /* Aucun contenu ne doit élargir la page : défilement interne à la carte */
+    html, body { max-width: 100%; overflow-x: hidden; }
+    main, main section { min-width: 0; max-width: 100%; }
+    main .card { max-width: 100%; overflow-x: auto; }
+    .form-grid > *, .grid-2 > *, .grid-4 > *, .flex-between > * { min-width: 0; }
+    @media (max-width: 900px) {
+      main table { width: 100%; font-size: .74rem; }
+      main th, main td { padding: .3rem .35rem !important; }
+      main th { font-size: .68rem; }
+      main td .btn, main td button { padding: 3px 7px; font-size: .7rem; min-height: 0; }
+      main input, main select { min-width: 0; max-width: 100%; }
+    }
   </style>
 </head>
 <body class="locked">
+<div class="theme-float no-print"><button type="button" class="btn btn-light ui-btn" id="btnZoomOut2">A−</button><button type="button" class="btn btn-light ui-btn" id="btnZoomIn2">A+</button><button type="button" class="btn btn-light ui-btn" id="btnTheme2">🌙</button></div>
 
 <div class="login-screen" id="loginScreen">
   <div class="login-card">
@@ -421,6 +500,7 @@
       <button type="button" class="btn btn-light hidden" id="btnChatBell" aria-label="Messages non lus" style="position:relative; padding:6px 10px;">✉️<span id="chatBellCount" style="position:absolute; top:-6px; right:-6px; background:#dc2626; color:#fff; border-radius:999px; min-width:18px; height:18px; font-size:0.7rem; line-height:18px; text-align:center; font-weight:700; padding:0 4px;"></span></button>
       <button type="button" class="btn btn-light hidden" id="btnInstallApp">📲 Installer</button>
       <button type="button" class="btn btn-light" id="btnMySig" title="Ajouter ma signature">✍ Ma signature</button><input type="file" id="mySigFile" accept="image/*" class="hidden" />
+      <button type="button" class="btn btn-light ui-btn" id="btnZoomOut" title="Réduire la taille du texte">A−</button><button type="button" class="btn btn-light ui-btn" id="btnZoomIn" title="Agrandir la taille du texte">A+</button><button type="button" class="btn btn-light ui-btn" id="btnTheme" title="Mode sombre / clair">🌙</button>
       <button type="button" class="btn btn-light" id="btnLogout">Déconnexion</button>
     </div>
   </div>
@@ -459,7 +539,7 @@
   <div id="alertBox" class="alert no-print"></div>
 
   <!-- Barre de contexte globale -->
-  <div class="card no-print" id="contextBar" style="padding: 1rem 1.5rem;">
+  <div class="card no-print" id="contextBar" style="padding: .7rem 1.2rem;">
     <div class="grid-4" style="margin-bottom: 0;">
       <div id="cycleBox">
         <label>Cycle Actif</label>
@@ -496,7 +576,7 @@
     <div class="tile-groups no-print" id="dashTiles"></div>
     <div class="kpi-grid" id="dashLevels"></div>
     <div class="kpi-grid" id="dashKpis"></div>
-    <div class="card"><h3>Comparatif des classes</h3><div style="overflow-x: auto;"><table><thead id="dashClassHead"></thead><tbody id="dashClassBody"></tbody></table></div></div>
+    <div class="card"><h3>Comparatif des classes</h3><div id="dashClassChart" style="overflow-x: auto;"></div></div>
     <div class="grid-2">
       <div class="card"><h3>Moyenne par matière</h3><div id="dashSubjects"></div></div>
       <div class="card"><h3>Répartition des mentions</h3><div id="dashMentions"></div></div>
@@ -684,6 +764,8 @@
         <div><label for="dirDce">DCE (Direction Communale)</label><input type="text" id="dirDce" data-action="direction" data-key="dce" /></div>
         <div><label for="dirDsee">DSEE</label><input type="text" id="dirDsee" data-action="direction" data-key="dsee" /></div>
         <div><label for="dirNom">Nom de l'établissement</label><input type="text" id="dirNom" data-action="direction" data-key="nom" placeholder="Groupe Scolaire Excellence" /></div>
+        <div><label for="dirTelAdmin">Téléphone de l'administrateur (affiché si un accès expire)</label><input type="text" id="dirTelAdmin" data-action="direction" data-key="telAdmin" placeholder="+224 6.. .. .. .." /></div>
+        <div><label for="dirTelDir">Téléphone du directeur (affiché si un accès expire)</label><input type="text" id="dirTelDir" data-action="direction" data-key="telDir" placeholder="+224 6.. .. .. .." /></div>
         <div><label for="dirValide">Validité des cartes (jusqu'au)</label><input type="date" id="dirValide" data-action="direction" data-key="validite" /></div>
         <div style="grid-column: 1 / -1;"><label for="dirReglement">Règlement au verso de la carte (une règle par ligne)</label><textarea id="dirReglement" rows="4" data-action="direction" data-key="reglement" style="width:100%;" placeholder="Laissez vide pour le règlement par défaut"></textarea></div>
         <div><label for="dirMepu">Sigle (ex. MEPU-A)</label><input type="text" id="dirMepu" data-action="direction" data-key="mepu" placeholder="MEPU-A" /></div>
@@ -1017,7 +1099,7 @@
     </div>
     <div class="kpi-grid res-noprint" id="resKpis"></div>
     <div id="resBlockA">
-    <div class="bulletin-header" style="align-items: flex-start; gap: 8px; margin-bottom: 0.75rem;">
+    <div class="bulletin-header doc-header" style="align-items: flex-start; gap: 8px; margin-bottom: 0.75rem;">
       <div style="flex: 1; font-size: 0.8rem; font-weight: 700; line-height: 1.35;">
         <div><span class="mepu-txt">MEPU-A</span></div><div>IRE : <span id="rhIre"></span></div><div>DCE : <span id="rhDce"></span></div><div>DSEE : <span id="rhDsee"></span></div>
       </div>
@@ -1213,7 +1295,8 @@
       <div id="edtHead"></div>
       <h2 style="font-size: 1.05rem; text-align:center; margin-bottom: 0.5rem;" id="edtTitle"></h2>
       <div style="overflow-x:auto;"><table id="edtTable"></table></div>
-      <div class="no-print" id="edtList" style="margin-top: 1rem;"></div>
+      <div id="edtSig"></div>
+      <div class="no-print" id="edtList" style="margin-top: 1rem; overflow-x: auto;"></div>
     </div>
   </section>
 
@@ -3000,7 +3083,16 @@ return r('./index');})();
   const chatAll = () => (isCloud() ? Array.from(chat.cloud.values()) : (appState.messages || [])).slice().sort((a, b) => b.ts - a.ts);
   // Classes d'un élève / parent (d'après les élèves qui lui sont rattachés) : pour recevoir les messages « cls:Classe » d'un enseignant
   const chatMyClasses = () => (!currentUser || (currentUser.role !== 'ELEVE' && currentUser.role !== 'PARENT')) ? [] : [...new Set((currentUser.eleves || []).map(id => (appState.students.find(st => String(st.id) === String(id)) || {}).classe).filter(Boolean))];
-  const chatIsIn = m => !!currentUser && m.from !== currentUser.id && (m.to === 'all' || m.to === currentUser.role || m.to === currentUser.id || (typeof m.to === 'string' && m.to.indexOf('cls:') === 0 && chatMyClasses().includes(m.to.slice(4))));
+  const chatIsIn = m => !!currentUser && m.from !== currentUser.id && (m.to === 'all' || m.to === currentUser.role || m.to === currentUser.id || (typeof m.to === 'string' && chatClsMatch(m.to)));
+  // Messages par classe : cle: = élèves seulement, clp: = parents seulement, cls: = (anciens messages) élèves et parents
+  const chatClsMatch = to => {
+    if (!currentUser) return false;
+    const k = to.slice(0, 4), c = to.slice(4), r = currentUser.role;
+    if (k === 'cls:') return chatMyClasses().includes(c);
+    if (k === 'cle:') return r === 'ELEVE' && chatMyClasses().includes(c);
+    if (k === 'clp:') return r === 'PARENT' && chatMyClasses().includes(c);
+    return false;
+  };
   const chatSeenKey = () => 'chat_seen_' + currentUser.id;
   function chatSeen() { try { return parseInt(localStorage.getItem(chatSeenKey())) || 0; } catch (e) { return 0; } }
   function chatUnread() { if (!currentUser || !can('chat')) return 0; const s = chatSeen(); return chatAll().filter(m => chatIsIn(m) && m.ts > s).length; }
@@ -3010,7 +3102,7 @@ return r('./index');})();
     let out = g.map(([v, l]) => ({ v, l }));
     // Un enseignant peut écrire aux élèves (et parents) de ses classes ; la direction à toutes les classes
     const myCl = can('chat_all') ? appState.classes.map(c => c.nom) : (currentUser.role === 'PROF' ? [...new Set((currentUser.affect || []).map(a => a.classe))] : []);
-    myCl.forEach(c => out.push({ v: 'cls:' + c, l: 'Élèves et parents — ' + c }));
+    myCl.forEach(c => { out.push({ v: 'cle:' + c, l: 'Élèves uniquement — ' + c }); out.push({ v: 'clp:' + c, l: 'Parents uniquement — ' + c }); });
     const people = (!isCloud() || currentUser.role === 'ADMIN') ? appState.users.filter(u => u.statut === 'actif' && u.id !== currentUser.id).map(u => ({ v: u.id, l: u.nom + ' (' + ROLES[u.role].label + ')' })) : [];
     if (extra && !people.some(x => x.v === extra.v)) people.unshift(extra);
     return out.concat(people);
@@ -3064,7 +3156,7 @@ return r('./index');})();
     chatDetach();
     const col = sync.db.collection('messages'), u = currentUser;
     const mc = chatMyClasses(); chat.clsKey = mc.join('|');
-    const qs = [col.where('to', '==', 'all'), col.where('to', '==', u.role), col.where('to', '==', u.id), col.where('from', '==', u.id)].concat(mc.map(c => col.where('to', '==', 'cls:' + c)));
+    const qs = [col.where('to', '==', 'all'), col.where('to', '==', u.role), col.where('to', '==', u.id), col.where('from', '==', u.id)].concat(mc.map(c => col.where('to', '==', 'cls:' + c))).concat(mc.map(c => col.where('to', '==', (u.role === 'PARENT' ? 'clp:' : 'cle:') + c)));
     chat.parts = qs.map(() => new Map());
     chat.unsubs = qs.map((q, i) => q.onSnapshot(snap => {
       const mp = new Map(); snap.forEach(d => mp.set(d.id, { id: d.id, ...d.data() }));
@@ -3609,7 +3701,8 @@ return r('./index');})();
   }
   function showExpiredMsg(u) {
     const err = document.getElementById('loginError');
-    err.textContent = `Votre accès a expiré le ${fmtDate(u.expireLe)}. Contactez l'administrateur pour le renouveler.`;
+    const d = appState.direction || {}, dots = '………………';
+    err.textContent = `Votre accès a expiré le ${fmtDate(u.expireLe)}. Contactez l'administrateur au numéro : ${d.telAdmin || dots} ou le directeur au numéro : ${d.telDir || dots}.`;
     err.classList.remove('hidden');
   }
   setInterval(() => {
@@ -3668,8 +3761,8 @@ return r('./index');})();
     document.getElementById('classeBox').classList.toggle('hidden', viewer);
     document.getElementById('cycleBox').classList.toggle('hidden', viewer);
     const mBox = document.getElementById('matiereSelectBox');
-    mBox.style.display = viewer ? 'none' : '';
-    mBox.style.visibility = (currentTab === 'NOTES') ? 'visible' : 'hidden';
+    mBox.style.display = (viewer || currentTab !== 'NOTES') ? 'none' : '';
+    mBox.style.visibility = 'visible';
   }
 
   function setTab(tab) {
@@ -4009,6 +4102,8 @@ return r('./index');})();
     document.getElementById('dirDce').value = (appState.direction || {}).dce || '';
     document.getElementById('dirDsee').value = (appState.direction || {}).dsee || '';
     document.getElementById('dirNom').value = (appState.direction || {}).nom || '';
+    document.getElementById('dirTelAdmin').value = (appState.direction || {}).telAdmin || '';
+    document.getElementById('dirTelDir').value = (appState.direction || {}).telDir || '';
     document.getElementById('dirValide').value = (appState.direction || {}).validite || '';
     document.getElementById('dirValide').disabled = !can('users');
     document.querySelector('label[for="dirValide"]').textContent = can('users') ? 'Validité des cartes (jusqu\'au) — fixée par l\'administrateur' : 'Validité des cartes (réservée à l\'administrateur)';
@@ -4414,33 +4509,55 @@ return r('./index');})();
       `<tr style="background:#f8fafc; font-weight:800;"><td>Moyenne générale de la classe</td><td></td>${genCells.map(c => `<td class="text-center">${c}</td>`).join('')}<td class="text-center">${fmt(avgAn)}</td></tr>`;
   }
 
+  // ===== Diagrammes en colonnes (SVG, sans bibliothèque) =====
+  // groups : [{ label, sub, bars: [{ v, max, color, text, name }] }]  — v/max = hauteur relative, text = valeur écrite au-dessus
+  function svgColumns(groups, o) {
+    o = o || {};
+    const nb = Math.max(1, ...groups.map(g => g.bars.length)), gw = Math.max(o.minGroup || 56, nb * 22 + 18), H = o.height || 240, T = 22, B = 98, L = 34, R = 46;
+    const W = L + R + groups.length * gw, ch = H - T - B, bw = Math.min(34, (gw - 14) / nb);
+    let g = '';
+    [0, 25, 50, 75, 100].forEach(pc => { const y = T + ch * (1 - pc / 100); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#cbd5e1" stroke-width="1" ${pc && pc < 100 ? 'stroke-dasharray="3 4"' : ''}/><text x="${L - 5}" y="${y + 4}" font-size="10" text-anchor="end" fill="#64748b">${pc}%</text>`; });
+    if (o.threshold) { const y = T + ch * (1 - o.threshold / 100); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="6 4"/>`; }
+    groups.forEach((gr, i) => {
+      const cx = L + i * gw + gw / 2, x0 = cx - gr.bars.length * bw / 2;
+      gr.bars.forEach((br, k) => {
+        const h = Math.max(0, Math.min(1, br.max ? br.v / br.max : 0)) * ch, x = x0 + k * bw, y = T + ch - h;
+        g += `<g><title>${esc(gr.label)} — ${esc(br.name || '')} : ${esc(br.text)}</title><rect x="${x + 1}" y="${y}" width="${bw - 2}" height="${h}" rx="3" fill="${br.color}"/><text x="${x + bw / 2}" y="${y - 4}" font-size="${nb > 1 ? 9 : 11}" font-weight="700" text-anchor="middle" fill="#1e293b">${esc(br.text)}</text></g>`;
+      });
+      const lab = String(gr.label), short = lab.length > 18 ? lab.slice(0, 17) + '…' : lab;
+      g += `<text transform="translate(${cx - 4},${T + ch + 28}) rotate(35)" font-size="11" font-weight="600" fill="#1e293b"><title>${esc(lab)}</title>${esc(short)}</text>`;
+      if (gr.sub) g += `<text x="${cx}" y="${T + ch + 14}" font-size="9" text-anchor="middle" fill="#64748b">${esc(gr.sub)}</text>`;
+    });
+    const legend = (o.legend || []).map(l => `<span style="display:inline-flex;align-items:center;gap:5px;margin-right:14px;font-size:0.8rem;"><i style="width:12px;height:12px;border-radius:3px;background:${l.color};display:inline-block;"></i>${esc(l.label)}</span>`).join('');
+    return `${legend ? `<div style="margin-bottom:6px;">${legend}</div>` : ''}<div style="overflow-x:auto;"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="min-width:${Math.min(W, 320)}px;max-width:none;" role="img" aria-label="${esc(o.label || 'Diagramme')}">${g}</svg></div>`;
+  }
+  const chartCol = pc => pc >= 60 ? '#059669' : (pc >= 50 ? '#f59e0b' : '#e11d48');
+
   function renderClassCompare(showFin) {
     const allowed = teacherClasses();
     const list = appState.classes.filter(c => !isScopedTeacher() || !allowed || allowed.includes(c.nom));
     const pid = appState.periode;
-    const rows = list.map(c => {
+    const groups = [];
+    list.forEach(c => {
       const st = appState.students.filter(x => x.classe === c.nom);
+      if (!st.length) return;
       const bareme = c.cycle === 'PRIMAIRE' ? 10 : 20;
-      const cyc = c.niveau === 'PRESCOLAIRE' ? 'Préscolaire' : c.cycle === 'PRIMAIRE' ? 'Primaire' : 'Collège / Lycée';
-      const cols = showFin ? 7 : 6;
-      if (!st.length) return `<tr><td><strong>${esc(c.nom)}</strong></td><td>${cyc}</td><td class="text-center">0</td>${'<td class="text-center">—</td>'.repeat(cols - 3)}</tr>`;
       const applicable = c.cycle === appState.cycle && pid !== 'AN';
-      const moysAn = st.map(x => computeStudentBulletin(x, c.cycle, 'AN').moyGen);
-      const moysPer = applicable ? st.map(x => computeStudentBulletin(x, c.cycle, pid).moyGen) : null;
-      const avgPer = moysPer ? moysPer.reduce((a, b) => a + b, 0) / st.length : null;
-      const avgAn = moysAn.reduce((a, b) => a + b, 0) / st.length;
-      const ref = moysPer || moysAn;
-      const ok = ref.filter(m => m >= bareme / 2).length;
-      const att = st.reduce((a, x) => a + feeDue(x), 0);
-      const per = st.reduce((a, x) => a + feePaid(x), 0);
-      return `<tr><td><strong>${esc(c.nom)}</strong></td><td>${cyc}</td><td class="text-center">${st.length}</td>` +
-        `<td class="text-center">${avgPer === null ? '—' : avgPer.toFixed(3) + ' / ' + bareme}</td>` +
-        `<td class="text-center">${avgAn.toFixed(3)} / ${bareme}</td>` +
-        `<td class="text-center">${Math.round(ok / st.length * 100)} %</td>` +
-        `${showFin ? `<td class="text-right">${att ? Math.round(per / att * 100) : 0} %</td>` : ''}</tr>`;
-    }).join('');
-    document.getElementById('dashClassHead').innerHTML = `<tr><th>Classe</th><th>Cycle</th><th class="text-center">Effectif</th><th class="text-center">Moy. ${pid === 'AN' ? 'période' : esc(periodLabel())}</th><th class="text-center">Moy. annuelle</th><th class="text-center">Réussite</th>${showFin ? '<th class="text-right">Recouvrement</th>' : ''}</tr>`;
-    document.getElementById('dashClassBody').innerHTML = rows;
+      const moys = st.map(x => computeStudentBulletin(x, c.cycle, applicable ? pid : 'AN').moyGen);
+      const avg = moys.reduce((a, b) => a + b, 0) / st.length;
+      const ok = moys.filter(m => m >= bareme / 2).length;
+      const bars = [
+        { v: avg, max: bareme, color: '#0b5d4b', text: avg.toFixed(2), name: 'Moyenne /' + bareme },
+        { v: ok, max: st.length, color: '#2563eb', text: Math.round(ok / st.length * 100) + '%', name: 'Taux de réussite' }
+      ];
+      if (showFin) { const att = st.reduce((a, x) => a + feeDue(x), 0), per = st.reduce((a, x) => a + feePaid(x), 0), r = att ? per / att : 0; bars.push({ v: r, max: 1, color: '#f59e0b', text: Math.round(r * 100) + '%', name: 'Recouvrement' }); }
+      groups.push({ label: c.nom, sub: st.length + ' él.', bars });
+    });
+    const box = document.getElementById('dashClassChart');
+    if (!groups.length) { box.innerHTML = '<p style="color:var(--muted)">Aucune classe avec des élèves.</p>'; return; }
+    box.innerHTML = svgColumns(groups, { threshold: 50, minGroup: 78, height: 330, label: 'Comparatif des classes',
+      legend: [{ color: '#0b5d4b', label: 'Moyenne (hauteur = % du barème)' }, { color: '#2563eb', label: 'Taux de réussite' }].concat(showFin ? [{ color: '#f59e0b', label: 'Recouvrement' }] : []) })
+      + `<p style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Période : ${pid !== 'AN' ? esc(periodLabel()) : 'moyenne annuelle'} • trait rouge = moyenne (50 %)</p>`;
   }
 
   function renderDash() {
@@ -4491,11 +4608,10 @@ return r('./index');})();
 
     // Moyenne par matière
     const subs = appState.subjects[appState.classe] || [];
-    document.getElementById('dashSubjects').innerHTML = subs.map(sub => {
+    document.getElementById('dashSubjects').innerHTML = subs.length ? svgColumns(subs.map(sub => {
       const m = students.reduce((a, st) => a + getSubjectNote(st, sub.id, cycle).moy, 0) / n;
-      const cls = m >= bareme * 0.6 ? '' : (m >= seuil ? 'amber' : 'red');
-      return `<div class="bar-row"><span>${esc(sub.nom)} <small style="color:var(--muted)">(coef ${sub.coef})</small></span><div class="bar-track"><div class="bar-fill ${cls}" style="width:${Math.min(100, m / bareme * 100)}%"></div></div><strong>${fmt(m)}</strong></div>`;
-    }).join('') || '<p style="color:var(--muted)">Aucune matière configurée.</p>';
+      return { label: sub.nom, sub: 'coef ' + sub.coef, bars: [{ v: m, max: bareme, color: chartCol(m / bareme * 100), text: fmt(m), name: 'Moyenne /' + bareme }] };
+    }), { threshold: 50, minGroup: 70, height: 270, label: 'Moyenne par matière' }) + `<p style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Barème sur ${bareme} • trait rouge = moyenne (${seuil})</p>` : '<p style="color:var(--muted)">Aucune matière configurée.</p>';
 
     // Mentions
     const mentions = ['Très Bien', 'Bien', 'Assez Bien', 'Passable', 'Insuffisant'];
@@ -4837,11 +4953,18 @@ return r('./index');})();
     document.getElementById('edtTitle').textContent = 'Emploi du temps — ' + (edtMode === 'classe' ? edtTarget : profName(edtTarget));
     const slots = [...new Map(list.map(x => [x.debut + '-' + x.fin, { d: x.debut, f: x.fin }])).values()].sort((a, b) => toMin(a.d) - toMin(b.d) || toMin(a.f) - toMin(b.f));
     document.getElementById('edtTable').innerHTML = slots.length
-      ? `<thead><tr><th style="width:110px;">Horaire</th>${JOURS.map(j => `<th class="text-center">${j}</th>`).join('')}</tr></thead><tbody>${slots.map(sl => `<tr><td><strong>${sl.d} – ${sl.f}</strong></td>${JOURS.map((j, i) => {
+      ? `<thead><tr><th style="width:110px;">Horaire</th>${JOURS.map(j => `<th class="text-center"><span class="jl">${j}</span><span class="js">${j.slice(0, 3)}.</span></th>`).join('')}</tr></thead><tbody>${slots.map(sl => `<tr><td><strong>${sl.d} – ${sl.f}</strong></td>${JOURS.map((j, i) => {
           const cell = list.filter(x => x.jour === i + 1 && x.debut === sl.d && x.fin === sl.f);
           return `<td class="text-center">${cell.map(x => `<div style="margin-bottom:3px;"><strong>${esc(x.matiere)}</strong><br><small>${edtMode === 'classe' ? esc(profName(x.profId)) : esc(x.classe)}${x.salle ? ' • Salle ' + esc(x.salle) : ''}</small></div>`).join('')}</td>`;
         }).join('')}</tr>`).join('')}</tbody>`
       : `<tbody><tr><td style="color:var(--muted); padding:1rem;">Aucun cours enregistré.</td></tr></tbody>`;
+    {
+      const dd = appState.direction || {};
+      let lab, nom, img;
+      if (edtMode === 'classe') { const cl = clOf(edtTarget); lab = titreTit(cl, cl.cycle) ; nom = cl.titulaire || ''; img = sigImg(sigKeyClass(edtTarget), nom); }
+      else { lab = "L'Enseignant"; nom = profName(edtTarget) || ''; img = sigImg('u_' + edtTarget, nom); }
+      document.getElementById('edtSig').innerHTML = (edtTarget && slots.length) ? `<div><strong>${esc(lab)}</strong><div class="sigbox">${img}</div><span>${esc(nom)}</span></div><div><strong>Le Directeur des Études</strong><div class="sigbox">${sigImg('etudes', dd.etudes)}</div><span>${esc(dd.etudes || '')}</span></div>` : '';
+    }
     document.getElementById('edtList').innerHTML = canEdit && list.length
       ? `<h3 style="font-size:0.9rem;">Cours enregistrés</h3><table><tbody>${list.slice().sort((a, b) => a.jour - b.jour || toMin(a.debut) - toMin(b.debut)).map(x => `<tr><td>${JOURS[x.jour - 1]} ${x.debut}–${x.fin}</td><td>${esc(x.matiere)}</td><td>${esc(x.classe)}</td><td>${esc(profName(x.profId) || '—')}</td><td class="text-right" style="white-space:nowrap;"><button type="button" class="btn btn-outline" data-eedit="${esc(x.id)}" style="padding:3px 8px; font-size:0.72rem;">Modifier</button> <button type="button" class="btn btn-danger" data-edel="${esc(x.id)}" style="padding:3px 8px;font-size:0.72rem;">Supprimer</button></td></tr>`).join('')}</tbody></table>` : '';
   }
@@ -6231,7 +6354,7 @@ return r('./index');})();
   function docHeaderHtml(rightHtml) {
     const d = appState.direction || {};
     const logo = d.logo ? `<div class="b-logo"><img src="${d.logo}" alt="" /></div>` : '';
-    return `<div class="bulletin-header" style="align-items: flex-start; gap: 8px; margin-bottom: 0.75rem;">
+    return `<div class="bulletin-header doc-header" style="align-items: flex-start; gap: 8px; margin-bottom: 0.75rem;">
       <div style="flex: 1; font-size: 0.8rem; font-weight: 700; line-height: 1.35;"><div>${esc(d.mepu || 'MEPU-A')}</div><div>IRE : ${esc(d.ire || '………………')}</div><div>DCE : ${esc(d.dce || '………………')}</div><div>DSEE : ${esc(d.dsee || '………………')}</div></div>${logo}
       <div style="flex: 2; text-align: center;"><h2 style="font-size: 1.25rem; color: var(--primary-dark); margin-top: 2px;">${esc(schoolName())}</h2><p style="font-size: 0.8rem;">${esc(d.ville || 'Conakry')} • Année Scolaire ${START_YEAR} - ${START_YEAR + 1}</p><p style="font-size: 0.8rem;">Tél : ${esc(d.telephone || '—')} • E-mail : ${esc(d.email || '—')}</p></div>
       ${logo}<div class="text-right" style="flex: 1;"><p style="font-weight: 800; font-size: 0.85rem;">REPUBLIQUE DE GUINEE</p><p style="font-weight: 800; font-size: 0.78rem;"><span style="color:#ce1126;">Travail</span>-<span style="color:#e6b800;">Justice</span>-<span style="color:#009460;">Solidarité</span></p>${rightHtml || ''}</div></div>`;
@@ -7118,6 +7241,23 @@ let pendingPhoto = null;
     else if (a === 'arch-print') window.print();
   });
 
+
+  // ===== Apparence : taille du texte et mode sombre (propres à cet appareil) =====
+  (function () {
+    const K = 'erp_ui';
+    let ui = { theme: 'light', scale: 1.4, v: 2 };
+    try { const o = JSON.parse(localStorage.getItem(K) || '{}'); if (o.v === 2) ui = Object.assign(ui, o); else if (o.theme) ui.theme = o.theme; } catch (e) {}
+    const apply = () => {
+      document.documentElement.style.setProperty('--ui', ui.scale);
+      if (ui.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme');
+      ['btnTheme', 'btnTheme2'].forEach(id => { const b = document.getElementById(id); if (b) b.textContent = ui.theme === 'dark' ? '☀️' : '🌙'; });
+      try { localStorage.setItem(K, JSON.stringify(ui)); } catch (e) {}
+    };
+    const zoom = d => { ui.scale = Math.max(0.9, Math.min(1.9, Math.round((ui.scale + d) * 100) / 100)); apply(); };
+    [['btnZoomIn', 0.1], ['btnZoomIn2', 0.1], ['btnZoomOut', -0.1], ['btnZoomOut2', -0.1]].forEach(([id, d]) => document.getElementById(id).addEventListener('click', () => zoom(d)));
+    ['btnTheme', 'btnTheme2'].forEach(id => document.getElementById(id).addEventListener('click', () => { ui.theme = ui.theme === 'dark' ? 'light' : 'dark'; apply(); }));
+    apply();
+  })();
   // Délégation Configuration & Finances
   document.getElementById('sec_CONFIG').addEventListener('click', (e) => {
     const action = e.target.dataset.action;
