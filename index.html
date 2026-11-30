@@ -277,12 +277,12 @@
     .bulletin-header > .b-logo:nth-child(2) { transform: translateX(2px); }
     .bulletin-header > .b-logo:nth-child(4) { transform: translateX(5px); }
     body.print-recouv #sec_FINANCES > *:not(#recouvCard) { display: none !important; }
-    .hon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .hon-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .hon-card { border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center; break-inside: avoid; page-break-inside: avoid; background: #fff; }
     .hon-card.first { border: 2px solid #e6b800; background: #fffbea; }
     .hon-photo { width: 84px; height: 104px; object-fit: cover; border-radius: 8px; border: 2px solid #e6b800; background: #f1f5f9; display: block; margin: 6px auto; }
     .hon-ph { display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 800; color: var(--primary-dark); }
-    .hon-com { font-size: 0.74rem; font-style: italic; margin-top: 6px; padding: 3px; border-radius: 6px; min-height: 2.4em; }
+    .hon-com { font-size: 0.78rem; font-style: italic; margin-top: 6px; padding: 3px; border-radius: 6px; min-height: 2.4em; }
     .hon-com:focus { outline: 2px solid var(--primary); background: #fff; }
     .tbl-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 8px; }
     .tbl-tools input { flex: 0 0 auto; width: calc(12ch + 28px); min-width: 0; }
@@ -292,7 +292,7 @@
     #bulletinBatch { display: none; }
     @media print {
       .print-only { display: block; }
-      .hon-grid { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+      .hon-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
       .hon-card { padding: 6px 4px; }
       .cards-grid { display: block; }
       .card-row { margin-bottom: 3mm; break-inside: avoid; page-break-inside: avoid; flex-wrap: nowrap; }
@@ -310,7 +310,7 @@
       body.print-etat #paieSlip, body.print-etat #paieEmpCard, body.print-etat #certTravail { display: none !important; }
       body.print-batch #bulletinPrintArea, body.print-batch #bulletinSecond { display: none !important; }
       body.print-batch #bulletinBatch { display: block !important; }
-      #bulletinBatch .batch-item { margin: 0 0 3mm 0; break-inside: avoid; page-break-inside: avoid; overflow: hidden; }
+      #bulletinBatch .batch-item { margin: 0 0 3mm 0; max-width: none !important; width: auto; break-inside: avoid; page-break-inside: avoid; overflow: hidden; }
       #bulletinBatch .batch-item:nth-child(2n) { break-after: page; page-break-after: always; }
       #sec_RESULTS .res-noprint { display: none !important; }
       header, nav, .no-print { display: none !important; }
@@ -359,11 +359,11 @@
     .tile { display: flex; align-items: center; gap: .7rem; text-align: left; padding: .45rem .8rem; min-height: 0; font-size: .85rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
     .tile .ic { display: inline-block; flex: none; font-size: 1.6rem; margin: 0; width: 2rem; text-align: center; }
     .tile:hover { transform: translateY(-1px); }
-    @media (max-width: 900px) { .tile-groups { grid-template-columns: 1fr !important; } }
+    @media screen and (max-width: 900px) { .tile-groups { grid-template-columns: 1fr !important; } }
   
     .bulletin-header.doc-header > * { min-width: 0; }
     .bulletin-header.doc-header > :first-child, .bulletin-header.doc-header > :last-child { white-space: normal !important; flex: 1 1 0 !important; overflow-wrap: normal; }
-    @media (max-width: 900px) { .bulletin-header.doc-header { font-size: .85em; } .bulletin-header.doc-header p, .bulletin-header.doc-header div { font-size: .72rem !important; } .bulletin-header.doc-header h2 { font-size: 1rem !important; } }
+    @media screen and (max-width: 900px) { .bulletin-header.doc-header { font-size: .85em; } .bulletin-header.doc-header p, .bulletin-header.doc-header div { font-size: .72rem !important; } .bulletin-header.doc-header h2 { font-size: 1rem !important; } }
     .bulletin-header.doc-header > :first-child div, .bulletin-header.doc-header > :last-child p { white-space: normal !important; }
     .bulletin-header.doc-header { flex-wrap: nowrap; max-width: 100%; }
     .bulletin-header.doc-header .b-logo { width: 56px; flex: none; }
@@ -371,14 +371,14 @@
     #edtTable { width: 100%; table-layout: fixed; font-size: .78rem; }
     #edtTable th, #edtTable td { padding: .3rem .15rem; overflow-wrap: break-word; word-break: normal; hyphens: none; }
     #edtTable .js { display: none; }
-    @media (max-width: 900px) { #edtTable { font-size: .66rem; } #edtTable .jl { display: none; } #edtTable .js { display: inline; } #edtTable th:first-child, #edtTable td:first-child { width: 15%; } }
+    @media screen and (max-width: 900px) { #edtTable { font-size: .66rem; } #edtTable .jl { display: none; } #edtTable .js { display: inline; } #edtTable th:first-child, #edtTable td:first-child { width: 15%; } }
     @media print { #edtTable .jl { display: inline !important; } #edtTable .js { display: none !important; } }
     #edtTable th:first-child, #edtTable td:first-child { width: 17%; }
     #edtSig { display: flex; justify-content: space-between; gap: 16px; margin-top: 1.4rem; font-size: .85rem; break-inside: avoid; }
     #edtSig > div { text-align: center; flex: 1; }
   
     /* KPI : larges et peu hauts */
-    @media (max-width: 900px) {
+    @media screen and (max-width: 900px) {
       .kpi-grid { grid-template-columns: 1fr !important; gap: .5rem; }
       .kpi { display: grid; grid-template-columns: 1fr auto; column-gap: .8rem; align-items: center; padding: .45rem 3.4rem .45rem 1.1rem; border-radius: 12px; }
       .kpi:has(.kpi-ic) { padding-right: 3.6rem; }
@@ -404,20 +404,30 @@
     #registerForm #regProfBox { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin-bottom: 0 !important; }
     #registerForm #regProfBox > div { margin-bottom: 8px !important; }
     #registerForm #regNote, #registerForm > div:has(#regNote), #registerForm > div:has(#regEmail), #registerForm > #registerMsg, #registerForm > button { grid-column: 1 / -1; }
-    @media (max-width: 480px) { #registerForm, #registerForm #regProfBox { grid-template-columns: 1fr; } }
+    @media screen and (max-width: 480px) { #registerForm, #registerForm #regProfBox { grid-template-columns: 1fr; } }
   
     /* Aucun contenu ne doit élargir la page : défilement interne à la carte */
     html, body { max-width: 100%; overflow-x: hidden; }
     main, main section { min-width: 0; max-width: 100%; }
     main .card { max-width: 100%; overflow-x: auto; }
     .form-grid > *, .grid-2 > *, .grid-4 > *, .flex-between > * { min-width: 0; }
-    @media (max-width: 900px) {
+    @media screen and (max-width: 900px) {
       main table { width: 100%; font-size: .74rem; }
       main th, main td { padding: .3rem .35rem !important; }
       main th { font-size: .68rem; }
       main td .btn, main td button { padding: 3px 7px; font-size: .7rem; min-height: 0; }
       main input, main select { min-width: 0; max-width: 100%; }
     }
+  
+    #sec_BULLETIN > .card.flex-between > div:first-child { flex-wrap: wrap; row-gap: 8px; }
+    #bulletinStudentSelect, #bulletinStudentSelect2 { max-width: none !important; min-width: 200px !important; flex: 1 1 220px; }
+    #sec_BULLETIN .card.flex-between { flex-wrap: wrap; gap: 8px; }
+    #sec_BULLETIN .card.flex-between .btn { min-height: 44px; padding-left: 1rem; padding-right: 1rem; }
+    /* Carte de connexion */
+    .login-card { max-width: min(94vw, 520px) !important; padding: 1.6rem 1.7rem 1.9rem !important; }
+    .login-card .logo { width: 56px !important; height: 56px !important; margin-bottom: .5rem !important; }
+    .login-card form > div { margin-bottom: 12px !important; }
+    .login-card .login-switch { margin-top: .9rem; }
   </style>
 </head>
 <body class="locked">
@@ -4571,7 +4581,7 @@ return r('./index');})();
     renderTiles(); renderTopLevels();
     document.getElementById('dashSub').textContent = `${appState.classe} • ${periodLabel()} • Barème sur ${bareme}`;
     { const h = new Date().getHours(), hi = h < 12 ? 'Bonjour' : h < 18 ? 'Bon après-midi' : 'Bonsoir';
-      { const _lg = (appState.direction || {}).logo; document.getElementById('dashHero').innerHTML = `<div style="display:flex;align-items:center;">${_lg ? `<img class="dash-logo" src="${_lg}" alt="" />` : ''}<div><h2>${hi}, ${esc((currentUser && currentUser.nom) || '')}</h2><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p><span class="dash-chip">Classe ${esc(appState.classe)}</span><span class="dash-chip">${esc(periodLabel())}</span><span class="dash-chip">Barème /${bareme}</span></div></div><div style="font-weight:800; letter-spacing:.05em; opacity:.95;">${esc(schoolName())}</div>`; } }
+      { const _lg = (appState.direction || {}).logo; document.getElementById('dashHero').innerHTML = `<div style="display:flex;align-items:center;">${_lg ? `<img class="dash-logo" src="${_lg}" alt="" />` : ''}<div><h2>${hi}, ${esc((currentUser && currentUser.nom) || '')}</h2><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} • <strong id="dashClock">${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</strong></p><span class="dash-chip">Classe ${esc(appState.classe)}</span><span class="dash-chip">${esc(periodLabel())}</span><span class="dash-chip">Barème /${bareme}</span></div></div><div style="font-weight:800; letter-spacing:.05em; opacity:.95;">${esc(schoolName())}</div>`; } }
     document.getElementById('dashFinBlock').classList.toggle('hidden', !showFin);
 
     { const all = (can('config') || can('users') || can('fin_view') || can('bulletin_all')) ? appState.students : visibleStudents();
@@ -5759,11 +5769,30 @@ return r('./index');})();
     return n >= 7 ? 'Collège' : 'Secondaire';
   }
   // ===== Tableau d'honneur =====
-  function honneurAuto(m20) {
-    if (m20 >= 16) return 'Excellents résultats. Félicitations : continuez ainsi !';
-    if (m20 >= 14) return 'Très bon travail. Félicitations, poursuivez vos efforts.';
-    if (m20 >= 12) return 'Bon travail. Encouragements : visez encore plus haut.';
-    return 'Résultats encourageants. Plus de régularité donnera de meilleurs résultats.';
+  // Appréciations selon la moyenne (sur 20) ; 19 et plus = la plus élogieuse, 10 et moins = la plus sobre
+  const HON_MSG = [
+    "Félicitations pour cette brillante performance ! Ton sérieux, ta discipline et tes efforts t'ont conduit au sommet. Continue ainsi, car l'excellence est le fruit de la persévérance.",
+    "Bravo pour ce magnifique résultat ! Ton travail et ta détermination sont une source d'inspiration. Continue à croire en tes capacités, le meilleur reste à venir.",
+    "Toutes mes félicitations pour cette belle réussite ! Ton courage et tes efforts méritent d'être récompensés. Continue à avancer avec confiance et ambition.",
+    "L'excellence est le fruit du travail et de la persévérance. Félicitations pour cette brillante réussite !",
+    "Ton effort d'aujourd'hui construit les succès de demain. Bravo pour ce beau parcours !",
+    "Chaque pas vers le savoir est une victoire. Continue à travailler avec courage et ambition !",
+    "Le savoir est une richesse que le travail permet d'acquérir. Continue à cultiver cette belle ambition !",
+    "Ta persévérance est une force. Ne cesse jamais de croire en tes capacités et de progresser !",
+    "Les grandes réussites commencent par de petits efforts quotidiens. Courage et félicitations !",
+    "Ce classement est une étape, non une limite. Continue à travailler et tu iras encore plus loin !"
+  ];
+  // index de départ : 19+ → 0, 18 → 1, … 11 → 8, 10 et moins → 9
+  const honIdx = m20 => Math.min(9, Math.max(0, 19 - Math.floor(m20 + 1e-9)));
+  // Attribue à chaque élève du podium une appréciation différente des autres
+  function honneurAssign(top) {
+    const used = new Set();
+    top.forEach(d => {
+      let i = honIdx(d.n20);
+      while (used.has(i) && i < 9) i++;
+      while (used.has(i) && i > 0) i--;
+      used.add(i); d.msg = HON_MSG[i];
+    });
   }
   function renderHonneur() {
     const per = appState.periode;
@@ -5772,16 +5801,16 @@ return r('./index');})();
       const cyc = classCycle(st.classe) || appState.cycle, b = computeStudentBulletin(st, cyc);
       if (b.totalCoef > 0 && b.moyGen > 0) { const bar = cyc === 'PRIMAIRE' ? 10 : 20; (groups[levelOf(st.classe)] = groups[levelOf(st.classe)] || []).push({ st, m: b.moyGen, bar, n20: b.moyGen * 20 / bar, cyc }); }
     });
-    document.getElementById('honSub').textContent = periodLabel() + ' • les 5 meilleurs élèves de chaque niveau • cliquez sur un commentaire pour le modifier';
+    document.getElementById('honSub').textContent = periodLabel() + ' • les 3 meilleurs élèves de chaque niveau • cliquez sur un commentaire pour le modifier';
     const full = st => [st.prenom, st.nomFamille].filter(Boolean).join(' ') || st.nom;
     const order = ['Préscolaire', 'Primaire', 'Collège', 'Lycée', 'Secondaire'].filter(l => groups[l]);
     const coms = appState.honneurCom || {};
     const html = order.map(l => {
-      const top = groups[l].sort((a, b) => b.n20 - a.n20).slice(0, 5);
+      const top = groups[l].sort((a, b) => b.n20 - a.n20).slice(0, 3); honneurAssign(top);
       return `<div class="bulletin-title" style="text-transform:uppercase; padding:4px; margin:0.6rem 0;">Tableau d'honneur — ${l}</div><div class="hon-grid">${top.map((d, i) => {
-        const ph = photoOf(d.st), k = d.st.id + '|' + per, auto = honneurAuto(d.n20);
+        const ph = photoOf(d.st), k = d.st.id + '|' + per, auto = d.msg;
         const ini = (full(d.st).trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('') || '?').toUpperCase();
-        return `<div class="hon-card ${i === 0 ? 'first' : ''}"><div style="font-size:1.4rem;">${['🥇', '🥈', '🥉', '4ème', '5ème'][i]}</div>${ph ? `<img class="hon-photo" src="${ph}" alt="" />` : `<div class="hon-photo hon-ph">${esc(ini)}</div>`}<strong style="font-size:0.85rem;">${esc(full(d.st))}</strong><div style="font-size:0.75rem; color:var(--muted);">${esc(d.st.classe)}</div><div style="margin-top:4px;"><span class="badge badge-ok">${fmt(d.m)} / ${d.bar}</span></div><div style="font-size:0.74rem; font-weight:700;">${getMention(d.m, d.cyc)}</div><div class="hon-com" contenteditable="true" data-k="${esc(k)}" data-auto="${esc(auto)}">${esc(coms[k] || auto)}</div></div>`;
+        return `<div class="hon-card ${i === 0 ? 'first' : ''}"><div style="font-size:1.4rem;">${['🥇', '🥈', '🥉'][i]}</div>${ph ? `<img class="hon-photo" src="${ph}" alt="" />` : `<div class="hon-photo hon-ph">${esc(ini)}</div>`}<strong style="font-size:0.85rem;">${esc(full(d.st))}</strong><div style="font-size:0.75rem; color:var(--muted);">${esc(d.st.classe)}</div><div style="margin-top:4px;"><span class="badge badge-ok">${fmt(d.m)} / ${d.bar}</span></div><div style="font-size:0.74rem; font-weight:700;">${getMention(d.m, d.cyc)}</div><div class="hon-com" contenteditable="true" data-k="${esc(k)}" data-auto="${esc(auto)}">${esc(coms[k] || auto)}</div></div>`;
       }).join('')}</div>`;
     }).join('');
     document.getElementById('honArea').innerHTML = docHeaderHtml(`<p style="font-size:0.85rem; margin-top:0.7rem;">Période : <strong>${esc(periodLabel())}</strong></p>`) + `<div style="text-align:center; margin:0.8rem 0 0.4rem;"><h2 style="font-size:1.5rem; letter-spacing:.06em; text-transform:uppercase; color:var(--primary-dark);">🏆 Tableau d'honneur</h2><div style="font-size:0.85rem; color:var(--muted);">Année scolaire ${START_YEAR} - ${START_YEAR + 1} — ${esc(periodLabel())}</div></div>` + (html || '<p style="color:var(--muted)">Aucune note saisie pour le moment.</p>') + (html ? signFoot() : '');
@@ -5789,7 +5818,7 @@ return r('./index');})();
   document.getElementById('honArea').addEventListener('focusout', (e) => {
     const el = e.target.closest ? e.target.closest('.hon-com') : null; if (!el) return;
     const t = el.innerText.trim(); appState.honneurCom = appState.honneurCom || {};
-    if (!t || t === el.dataset.auto) delete appState.honneurCom[el.dataset.k]; else appState.honneurCom[el.dataset.k] = t.slice(0, 160);
+    if (!t || t === el.dataset.auto) delete appState.honneurCom[el.dataset.k]; else appState.honneurCom[el.dataset.k] = t.slice(0, 260);
     saveState(false);
   });
 
@@ -6601,6 +6630,7 @@ return r('./index');})();
   document.getElementById('btnPrintDash').addEventListener('click', () => window.print());
   document.getElementById('btnPrintResults').addEventListener('click', () => printPaie('print-resA'));
   document.getElementById('btnPrintMerit').addEventListener('click', () => printPaie('print-resB'));
+  setInterval(() => { const c = document.getElementById('dashClock'); if (c) c.textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }, 1000);
   document.getElementById('btnPrintHonneur').addEventListener('click', () => window.print());
 
   // --- Connexion
@@ -6847,21 +6877,36 @@ return r('./index');})();
       const c = document.getElementById('bulletinPrintArea').cloneNode(true);
       c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
       c.removeAttribute('id');
-      c.classList.add('batch-item');
-      batch.appendChild(c);
+      const wr = document.createElement('div'); wr.className = 'batch-item'; wr.appendChild(c);
+      batch.appendChild(wr);
     });
     sel.value = orig;
     renderBulletin();
-    // Mise à l'échelle : 2 bulletins par page A4
-    const W = 718, H = 500;
-    Object.assign(batch.style, { display: 'block', position: 'absolute', visibility: 'hidden', left: '-9999px', width: W + 'px' });
-    let maxH = 0;
-    batch.querySelectorAll('.batch-item').forEach(n => { n.style.width = W + 'px'; maxH = Math.max(maxH, n.offsetHeight); });
-    const z = Math.min(1, H / (maxH || H));
-    batch.querySelectorAll('.batch-item').forEach(n => { n.style.zoom = z; n.style.width = (W / z) + 'px'; n.style.boxSizing = 'border-box'; });
-    batch.removeAttribute('style');
+    // Mise à l'échelle : 2 bulletins par page A4 portrait, chacun occupant toute sa demi-page (largeur et hauteur)
+    const PW = 748, H = 520; // zone imprimable en px CSS (A4, marges 6 mm) ; hauteur max d'un bulletin
+    const items = Array.from(batch.querySelectorAll('.batch-item > *'));
+    const rootFs = document.documentElement.style.fontSize; document.documentElement.style.setProperty('font-size', '16px', 'important'); // même taille de police qu'à l'impression
+    Object.assign(batch.style, { display: 'block', position: 'absolute', visibility: 'hidden', left: '-9999px', width: PW + 'px' });
+    const measure = W => { let m = 0; items.forEach(n => { n.style.transform = 'none'; n.style.width = W + 'px'; n.style.maxWidth = 'none'; n.style.margin = '0'; n.style.boxSizing = 'border-box'; m = Math.max(m, n.offsetHeight); }); return m; };
+    let W = 718, h = measure(W), z = PW / W;
+    if (h * z > H) { z = H / h; W = Math.round(PW / z); }          // trop haut : on réduit
+    else {                                                          // trop bas : on resserre la largeur pour agrandir la police
+      let best = W;
+      for (let w = W - 5; w >= 600; w -= 5) { if (measure(w) * PW / w <= H) best = w; else break; }
+      W = best; h = measure(W); z = PW / W;
+    }
+    items.forEach(n => { n.style.transformOrigin = '0 0'; n.style.transform = 'scale(' + z + ')'; n.style.width = W + 'px'; n.parentNode.style.width = PW + 'px'; n.parentNode.style.height = H + 'px'; });
+    // Reste de hauteur : on aère les lignes des tableaux pour remplir la demi-page
+    const gap = H / z - h;
+    if (gap > 4) items.forEach(n => {
+      const rows = n.querySelectorAll('table tr'); if (!rows.length) return;
+      const add = Math.min(10, gap / rows.length / 2);
+      rows.forEach(r => r.querySelectorAll('td,th').forEach(c => { c.style.paddingTop = (parseFloat(getComputedStyle(c).paddingTop) + add) + 'px'; c.style.paddingBottom = (parseFloat(getComputedStyle(c).paddingBottom) + add) + 'px'; }));
+    });
+    batch.removeAttribute('style'); document.documentElement.style.removeProperty('font-size'); if (rootFs) document.documentElement.style.fontSize = rootFs;
+    const pst = document.createElement('style'); pst.textContent = '@page { size: A4 portrait; margin: 6mm; }'; document.head.appendChild(pst);
     document.body.classList.add('print-batch');
-    const cleanup = () => { document.body.classList.remove('print-batch'); batch.innerHTML = ''; window.removeEventListener('afterprint', cleanup); };
+    const cleanup = () => { document.body.classList.remove('print-batch'); pst.remove(); batch.innerHTML = ''; window.removeEventListener('afterprint', cleanup); };
     window.addEventListener('afterprint', cleanup);
     window.print();
   }
