@@ -405,6 +405,19 @@
     #registerForm #regProfBox > div { margin-bottom: 8px !important; }
     #registerForm #regNote, #registerForm > div:has(#regNote), #registerForm > div:has(#regEmail), #registerForm > #registerMsg, #registerForm > button { grid-column: 1 / -1; }
     @media (max-width: 480px) { #registerForm, #registerForm #regProfBox { grid-template-columns: 1fr; } }
+  
+    /* Aucun contenu ne doit élargir la page : défilement interne à la carte */
+    html, body { max-width: 100%; overflow-x: hidden; }
+    main, main section { min-width: 0; max-width: 100%; }
+    main .card { max-width: 100%; overflow-x: auto; }
+    .form-grid > *, .grid-2 > *, .grid-4 > *, .flex-between > * { min-width: 0; }
+    @media (max-width: 900px) {
+      main table { width: 100%; font-size: .74rem; }
+      main th, main td { padding: .3rem .35rem !important; }
+      main th { font-size: .68rem; }
+      main td .btn, main td button { padding: 3px 7px; font-size: .7rem; min-height: 0; }
+      main input, main select { min-width: 0; max-width: 100%; }
+    }
   </style>
 </head>
 <body class="locked">
