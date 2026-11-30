@@ -447,6 +447,14 @@
     #sec_BULLETIN .card.flex-between select { min-width: 240px !important; }
     @media (max-width: 600px) { .dash-clock { font-size: 2rem; } }
     @media print { .dash-clock { display: none; } }
+  
+    /* Podium : 1er en haut au centre, 2e et 3e en bas */
+    .hon-grid { grid-template-columns: 1fr 1fr !important; gap: 12px; justify-items: stretch; }
+    .hon-grid .hon-card:first-child { grid-column: 1 / -1; width: min(100%, 440px); margin: 0 auto; padding: 14px 12px; }
+    .hon-grid .hon-card:first-child .hon-photo { width: 104px; height: 128px; }
+    .hon-medal { font-size: 2.6rem; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+    .hon-grid .hon-card:first-child .hon-medal { font-size: 3.4rem; }
+    @media print { .hon-grid { grid-template-columns: 1fr 1fr !important; } }
   </style>
 </head>
 <body class="locked">
@@ -5829,7 +5837,7 @@ return r('./index');})();
       return `<div class="bulletin-title" style="text-transform:uppercase; padding:4px; margin:0.6rem 0;">Tableau d'honneur — ${l}</div><div class="hon-grid">${top.map((d, i) => {
         const ph = photoOf(d.st), k = d.st.id + '|' + per, auto = d.msg;
         const ini = (full(d.st).trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('') || '?').toUpperCase();
-        return `<div class="hon-card ${i === 0 ? 'first' : ''}"><div style="font-size:1.4rem;">${['🥇', '🥈', '🥉'][i]}</div>${ph ? `<img class="hon-photo" src="${ph}" alt="" />` : `<div class="hon-photo hon-ph">${esc(ini)}</div>`}<strong style="font-size:0.85rem;">${esc(full(d.st))}</strong><div style="font-size:0.75rem; color:var(--muted);">${esc(d.st.classe)}</div><div style="margin-top:4px;"><span class="badge badge-ok">${fmt(d.m)} / ${d.bar}</span></div><div style="font-size:0.74rem; font-weight:700;">${getMention(d.m, d.cyc)}</div><div class="hon-com" contenteditable="true" data-k="${esc(k)}" data-auto="${esc(auto)}">${esc(coms[k] || auto)}</div></div>`;
+        return `<div class="hon-card ${i === 0 ? 'first' : ''}"><div class="hon-medal">${['🥇', '🥈', '🥉'][i]}</div>${ph ? `<img class="hon-photo" src="${ph}" alt="" />` : `<div class="hon-photo hon-ph">${esc(ini)}</div>`}<strong style="font-size:0.85rem;">${esc(full(d.st))}</strong><div style="font-size:0.75rem; color:var(--muted);">${esc(d.st.classe)}</div><div style="margin-top:4px;"><span class="badge badge-ok">${fmt(d.m)} / ${d.bar}</span></div><div style="font-size:0.74rem; font-weight:700;">${getMention(d.m, d.cyc)}</div><div class="hon-com" contenteditable="true" data-k="${esc(k)}" data-auto="${esc(auto)}">${esc(coms[k] || auto)}</div></div>`;
       }).join('')}</div>`;
     }).join('');
     document.getElementById('honArea').innerHTML = docHeaderHtml(`<p style="font-size:0.85rem; margin-top:0.7rem;">Période : <strong>${esc(periodLabel())}</strong></p>`) + `<div style="text-align:center; margin:0.8rem 0 0.4rem;"><h2 style="font-size:1.5rem; letter-spacing:.06em; text-transform:uppercase; color:var(--primary-dark);">🏆 Tableau d'honneur</h2><div style="font-size:0.85rem; color:var(--muted);">Année scolaire ${START_YEAR} - ${START_YEAR + 1} — ${esc(periodLabel())}</div></div>` + (html || '<p style="color:var(--muted)">Aucune note saisie pour le moment.</p>') + (html ? signFoot() : '');
