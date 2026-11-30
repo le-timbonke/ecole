@@ -510,7 +510,7 @@
     <div class="tile-groups no-print" id="dashTiles"></div>
     <div class="kpi-grid" id="dashLevels"></div>
     <div class="kpi-grid" id="dashKpis"></div>
-    <div class="card"><h3>Comparatif des classes</h3><div style="overflow-x: auto;"><table><thead id="dashClassHead"></thead><tbody id="dashClassBody"></tbody></table></div></div>
+    <div class="card"><h3>Comparatif des classes</h3><div id="dashClassChart" style="overflow-x: auto;"></div></div>
     <div class="grid-2">
       <div class="card"><h3>Moyenne par matière</h3><div id="dashSubjects"></div></div>
       <div class="card"><h3>Répartition des mentions</h3><div id="dashMentions"></div></div>
@@ -4433,33 +4433,55 @@ return r('./index');})();
       `<tr style="background:#f8fafc; font-weight:800;"><td>Moyenne générale de la classe</td><td></td>${genCells.map(c => `<td class="text-center">${c}</td>`).join('')}<td class="text-center">${fmt(avgAn)}</td></tr>`;
   }
 
+  // ===== Diagrammes en colonnes (SVG, sans bibliothèque) =====
+  // groups : [{ label, sub, bars: [{ v, max, color, text, name }] }]  — v/max = hauteur relative, text = valeur écrite au-dessus
+  function svgColumns(groups, o) {
+    o = o || {};
+    const nb = Math.max(1, ...groups.map(g => g.bars.length)), gw = Math.max(o.minGroup || 56, nb * 22 + 18), H = o.height || 240, T = 22, B = 98, L = 34, R = 46;
+    const W = L + R + groups.length * gw, ch = H - T - B, bw = Math.min(34, (gw - 14) / nb);
+    let g = '';
+    [0, 25, 50, 75, 100].forEach(pc => { const y = T + ch * (1 - pc / 100); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#cbd5e1" stroke-width="1" ${pc && pc < 100 ? 'stroke-dasharray="3 4"' : ''}/><text x="${L - 5}" y="${y + 4}" font-size="10" text-anchor="end" fill="#64748b">${pc}%</text>`; });
+    if (o.threshold) { const y = T + ch * (1 - o.threshold / 100); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="6 4"/>`; }
+    groups.forEach((gr, i) => {
+      const cx = L + i * gw + gw / 2, x0 = cx - gr.bars.length * bw / 2;
+      gr.bars.forEach((br, k) => {
+        const h = Math.max(0, Math.min(1, br.max ? br.v / br.max : 0)) * ch, x = x0 + k * bw, y = T + ch - h;
+        g += `<g><title>${esc(gr.label)} — ${esc(br.name || '')} : ${esc(br.text)}</title><rect x="${x + 1}" y="${y}" width="${bw - 2}" height="${h}" rx="3" fill="${br.color}"/><text x="${x + bw / 2}" y="${y - 4}" font-size="${nb > 1 ? 9 : 11}" font-weight="700" text-anchor="middle" fill="#1e293b">${esc(br.text)}</text></g>`;
+      });
+      const lab = String(gr.label), short = lab.length > 18 ? lab.slice(0, 17) + '…' : lab;
+      g += `<text transform="translate(${cx - 4},${T + ch + 28}) rotate(35)" font-size="11" font-weight="600" fill="#1e293b"><title>${esc(lab)}</title>${esc(short)}</text>`;
+      if (gr.sub) g += `<text x="${cx}" y="${T + ch + 14}" font-size="9" text-anchor="middle" fill="#64748b">${esc(gr.sub)}</text>`;
+    });
+    const legend = (o.legend || []).map(l => `<span style="display:inline-flex;align-items:center;gap:5px;margin-right:14px;font-size:0.8rem;"><i style="width:12px;height:12px;border-radius:3px;background:${l.color};display:inline-block;"></i>${esc(l.label)}</span>`).join('');
+    return `${legend ? `<div style="margin-bottom:6px;">${legend}</div>` : ''}<div style="overflow-x:auto;"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="min-width:${Math.min(W, 320)}px;max-width:none;" role="img" aria-label="${esc(o.label || 'Diagramme')}">${g}</svg></div>`;
+  }
+  const chartCol = pc => pc >= 60 ? '#059669' : (pc >= 50 ? '#f59e0b' : '#e11d48');
+
   function renderClassCompare(showFin) {
     const allowed = teacherClasses();
     const list = appState.classes.filter(c => !isScopedTeacher() || !allowed || allowed.includes(c.nom));
     const pid = appState.periode;
-    const rows = list.map(c => {
+    const groups = [];
+    list.forEach(c => {
       const st = appState.students.filter(x => x.classe === c.nom);
+      if (!st.length) return;
       const bareme = c.cycle === 'PRIMAIRE' ? 10 : 20;
-      const cyc = c.niveau === 'PRESCOLAIRE' ? 'Préscolaire' : c.cycle === 'PRIMAIRE' ? 'Primaire' : 'Collège / Lycée';
-      const cols = showFin ? 7 : 6;
-      if (!st.length) return `<tr><td><strong>${esc(c.nom)}</strong></td><td>${cyc}</td><td class="text-center">0</td>${'<td class="text-center">—</td>'.repeat(cols - 3)}</tr>`;
       const applicable = c.cycle === appState.cycle && pid !== 'AN';
-      const moysAn = st.map(x => computeStudentBulletin(x, c.cycle, 'AN').moyGen);
-      const moysPer = applicable ? st.map(x => computeStudentBulletin(x, c.cycle, pid).moyGen) : null;
-      const avgPer = moysPer ? moysPer.reduce((a, b) => a + b, 0) / st.length : null;
-      const avgAn = moysAn.reduce((a, b) => a + b, 0) / st.length;
-      const ref = moysPer || moysAn;
-      const ok = ref.filter(m => m >= bareme / 2).length;
-      const att = st.reduce((a, x) => a + feeDue(x), 0);
-      const per = st.reduce((a, x) => a + feePaid(x), 0);
-      return `<tr><td><strong>${esc(c.nom)}</strong></td><td>${cyc}</td><td class="text-center">${st.length}</td>` +
-        `<td class="text-center">${avgPer === null ? '—' : avgPer.toFixed(3) + ' / ' + bareme}</td>` +
-        `<td class="text-center">${avgAn.toFixed(3)} / ${bareme}</td>` +
-        `<td class="text-center">${Math.round(ok / st.length * 100)} %</td>` +
-        `${showFin ? `<td class="text-right">${att ? Math.round(per / att * 100) : 0} %</td>` : ''}</tr>`;
-    }).join('');
-    document.getElementById('dashClassHead').innerHTML = `<tr><th>Classe</th><th>Cycle</th><th class="text-center">Effectif</th><th class="text-center">Moy. ${pid === 'AN' ? 'période' : esc(periodLabel())}</th><th class="text-center">Moy. annuelle</th><th class="text-center">Réussite</th>${showFin ? '<th class="text-right">Recouvrement</th>' : ''}</tr>`;
-    document.getElementById('dashClassBody').innerHTML = rows;
+      const moys = st.map(x => computeStudentBulletin(x, c.cycle, applicable ? pid : 'AN').moyGen);
+      const avg = moys.reduce((a, b) => a + b, 0) / st.length;
+      const ok = moys.filter(m => m >= bareme / 2).length;
+      const bars = [
+        { v: avg, max: bareme, color: '#0b5d4b', text: avg.toFixed(2), name: 'Moyenne /' + bareme },
+        { v: ok, max: st.length, color: '#2563eb', text: Math.round(ok / st.length * 100) + '%', name: 'Taux de réussite' }
+      ];
+      if (showFin) { const att = st.reduce((a, x) => a + feeDue(x), 0), per = st.reduce((a, x) => a + feePaid(x), 0), r = att ? per / att : 0; bars.push({ v: r, max: 1, color: '#f59e0b', text: Math.round(r * 100) + '%', name: 'Recouvrement' }); }
+      groups.push({ label: c.nom, sub: st.length + ' él.', bars });
+    });
+    const box = document.getElementById('dashClassChart');
+    if (!groups.length) { box.innerHTML = '<p style="color:var(--muted)">Aucune classe avec des élèves.</p>'; return; }
+    box.innerHTML = svgColumns(groups, { threshold: 50, minGroup: 78, height: 330, label: 'Comparatif des classes',
+      legend: [{ color: '#0b5d4b', label: 'Moyenne (hauteur = % du barème)' }, { color: '#2563eb', label: 'Taux de réussite' }].concat(showFin ? [{ color: '#f59e0b', label: 'Recouvrement' }] : []) })
+      + `<p style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Période : ${pid !== 'AN' ? esc(periodLabel()) : 'moyenne annuelle'} • trait rouge = moyenne (50 %)</p>`;
   }
 
   function renderDash() {
@@ -4510,11 +4532,10 @@ return r('./index');})();
 
     // Moyenne par matière
     const subs = appState.subjects[appState.classe] || [];
-    document.getElementById('dashSubjects').innerHTML = subs.map(sub => {
+    document.getElementById('dashSubjects').innerHTML = subs.length ? svgColumns(subs.map(sub => {
       const m = students.reduce((a, st) => a + getSubjectNote(st, sub.id, cycle).moy, 0) / n;
-      const cls = m >= bareme * 0.6 ? '' : (m >= seuil ? 'amber' : 'red');
-      return `<div class="bar-row"><span>${esc(sub.nom)} <small style="color:var(--muted)">(coef ${sub.coef})</small></span><div class="bar-track"><div class="bar-fill ${cls}" style="width:${Math.min(100, m / bareme * 100)}%"></div></div><strong>${fmt(m)}</strong></div>`;
-    }).join('') || '<p style="color:var(--muted)">Aucune matière configurée.</p>';
+      return { label: sub.nom, sub: 'coef ' + sub.coef, bars: [{ v: m, max: bareme, color: chartCol(m / bareme * 100), text: fmt(m), name: 'Moyenne /' + bareme }] };
+    }), { threshold: 50, minGroup: 70, height: 270, label: 'Moyenne par matière' }) + `<p style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Barème sur ${bareme} • trait rouge = moyenne (${seuil})</p>` : '<p style="color:var(--muted)">Aucune matière configurée.</p>';
 
     // Mentions
     const mentions = ['Très Bien', 'Bien', 'Assez Bien', 'Passable', 'Insuffisant'];
