@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>try{var u=JSON.parse(localStorage.getItem('erp_ui')||'{}');if(u.scale)document.documentElement.style.setProperty('--ui',u.scale);if(u.theme==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#0b5d4b" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -176,8 +177,17 @@
     .role-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: var(--primary-light); color: var(--primary-dark); }
     @media (max-width: 600px) { .user-info { display: none; } .bar-row { grid-template-columns: 1fr 1fr 48px; } }
     /* ===== Police agrandie ===== */
-    html { font-size: 17.5px; }
+    html { font-size: calc(17.5px * var(--ui, 1.12)); }
     @media print { html { font-size: 16px; } }
+    /* Mode sombre : inversion des couleurs de l'écran (images et impression non touchées) */
+    html[data-theme="dark"] { filter: invert(1) hue-rotate(180deg); background: #fff; }
+    html[data-theme="dark"] header { filter: invert(1) hue-rotate(180deg); }
+    .user-box { flex-wrap: wrap; }
+    html[data-theme="dark"] img, html[data-theme="dark"] video, html[data-theme="dark"] canvas, html[data-theme="dark"] .sig-img, html[data-theme="dark"] .no-invert { filter: invert(1) hue-rotate(180deg); }
+    @media print { html[data-theme="dark"], html[data-theme="dark"] header, html[data-theme="dark"] img, html[data-theme="dark"] video, html[data-theme="dark"] canvas, html[data-theme="dark"] .sig-img { filter: none !important; } }
+    .theme-float { display: none; position: fixed; top: 10px; right: 10px; z-index: 99998; gap: 6px; }
+    body.locked .theme-float { display: flex; }
+    .ui-btn { min-width: 38px; padding: 6px 10px; }
     /* ===== Amélioration mobile ===== */
     @media (max-width: 720px) {
       main { padding: .75rem; }
@@ -343,6 +353,7 @@
   </style>
 </head>
 <body class="locked">
+<div class="theme-float no-print"><button type="button" class="btn btn-light ui-btn" id="btnZoomOut2">A−</button><button type="button" class="btn btn-light ui-btn" id="btnZoomIn2">A+</button><button type="button" class="btn btn-light ui-btn" id="btnTheme2">🌙</button></div>
 
 <div class="login-screen" id="loginScreen">
   <div class="login-card">
@@ -421,6 +432,7 @@
       <button type="button" class="btn btn-light hidden" id="btnChatBell" aria-label="Messages non lus" style="position:relative; padding:6px 10px;">✉️<span id="chatBellCount" style="position:absolute; top:-6px; right:-6px; background:#dc2626; color:#fff; border-radius:999px; min-width:18px; height:18px; font-size:0.7rem; line-height:18px; text-align:center; font-weight:700; padding:0 4px;"></span></button>
       <button type="button" class="btn btn-light hidden" id="btnInstallApp">📲 Installer</button>
       <button type="button" class="btn btn-light" id="btnMySig" title="Ajouter ma signature">✍ Ma signature</button><input type="file" id="mySigFile" accept="image/*" class="hidden" />
+      <button type="button" class="btn btn-light ui-btn" id="btnZoomOut" title="Réduire la taille du texte">A−</button><button type="button" class="btn btn-light ui-btn" id="btnZoomIn" title="Agrandir la taille du texte">A+</button><button type="button" class="btn btn-light ui-btn" id="btnTheme" title="Mode sombre / clair">🌙</button>
       <button type="button" class="btn btn-light" id="btnLogout">Déconnexion</button>
     </div>
   </div>
@@ -684,6 +696,8 @@
         <div><label for="dirDce">DCE (Direction Communale)</label><input type="text" id="dirDce" data-action="direction" data-key="dce" /></div>
         <div><label for="dirDsee">DSEE</label><input type="text" id="dirDsee" data-action="direction" data-key="dsee" /></div>
         <div><label for="dirNom">Nom de l'établissement</label><input type="text" id="dirNom" data-action="direction" data-key="nom" placeholder="Groupe Scolaire Excellence" /></div>
+        <div><label for="dirTelAdmin">Téléphone de l'administrateur (affiché si un accès expire)</label><input type="text" id="dirTelAdmin" data-action="direction" data-key="telAdmin" placeholder="+224 6.. .. .. .." /></div>
+        <div><label for="dirTelDir">Téléphone du directeur (affiché si un accès expire)</label><input type="text" id="dirTelDir" data-action="direction" data-key="telDir" placeholder="+224 6.. .. .. .." /></div>
         <div><label for="dirValide">Validité des cartes (jusqu'au)</label><input type="date" id="dirValide" data-action="direction" data-key="validite" /></div>
         <div style="grid-column: 1 / -1;"><label for="dirReglement">Règlement au verso de la carte (une règle par ligne)</label><textarea id="dirReglement" rows="4" data-action="direction" data-key="reglement" style="width:100%;" placeholder="Laissez vide pour le règlement par défaut"></textarea></div>
         <div><label for="dirMepu">Sigle (ex. MEPU-A)</label><input type="text" id="dirMepu" data-action="direction" data-key="mepu" placeholder="MEPU-A" /></div>
@@ -3609,7 +3623,8 @@ return r('./index');})();
   }
   function showExpiredMsg(u) {
     const err = document.getElementById('loginError');
-    err.textContent = `Votre accès a expiré le ${fmtDate(u.expireLe)}. Contactez l'administrateur pour le renouveler.`;
+    const d = appState.direction || {}, dots = '………………';
+    err.textContent = `Votre accès a expiré le ${fmtDate(u.expireLe)}. Contactez l'administrateur au numéro : ${d.telAdmin || dots} ou le directeur au numéro : ${d.telDir || dots}.`;
     err.classList.remove('hidden');
   }
   setInterval(() => {
@@ -4009,6 +4024,8 @@ return r('./index');})();
     document.getElementById('dirDce').value = (appState.direction || {}).dce || '';
     document.getElementById('dirDsee').value = (appState.direction || {}).dsee || '';
     document.getElementById('dirNom').value = (appState.direction || {}).nom || '';
+    document.getElementById('dirTelAdmin').value = (appState.direction || {}).telAdmin || '';
+    document.getElementById('dirTelDir').value = (appState.direction || {}).telDir || '';
     document.getElementById('dirValide').value = (appState.direction || {}).validite || '';
     document.getElementById('dirValide').disabled = !can('users');
     document.querySelector('label[for="dirValide"]').textContent = can('users') ? 'Validité des cartes (jusqu\'au) — fixée par l\'administrateur' : 'Validité des cartes (réservée à l\'administrateur)';
@@ -7118,6 +7135,23 @@ let pendingPhoto = null;
     else if (a === 'arch-print') window.print();
   });
 
+
+  // ===== Apparence : taille du texte et mode sombre (propres à cet appareil) =====
+  (function () {
+    const K = 'erp_ui';
+    let ui = { theme: 'light', scale: 1.12 };
+    try { ui = Object.assign(ui, JSON.parse(localStorage.getItem(K) || '{}')); } catch (e) {}
+    const apply = () => {
+      document.documentElement.style.setProperty('--ui', ui.scale);
+      if (ui.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme');
+      ['btnTheme', 'btnTheme2'].forEach(id => { const b = document.getElementById(id); if (b) b.textContent = ui.theme === 'dark' ? '☀️' : '🌙'; });
+      try { localStorage.setItem(K, JSON.stringify(ui)); } catch (e) {}
+    };
+    const zoom = d => { ui.scale = Math.max(0.9, Math.min(1.6, Math.round((ui.scale + d) * 100) / 100)); apply(); };
+    [['btnZoomIn', 0.1], ['btnZoomIn2', 0.1], ['btnZoomOut', -0.1], ['btnZoomOut2', -0.1]].forEach(([id, d]) => document.getElementById(id).addEventListener('click', () => zoom(d)));
+    ['btnTheme', 'btnTheme2'].forEach(id => document.getElementById(id).addEventListener('click', () => { ui.theme = ui.theme === 'dark' ? 'light' : 'dark'; apply(); }));
+    apply();
+  })();
   // Délégation Configuration & Finances
   document.getElementById('sec_CONFIG').addEventListener('click', (e) => {
     const action = e.target.dataset.action;
