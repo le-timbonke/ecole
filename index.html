@@ -360,6 +360,22 @@
     .tile .ic { display: inline-block; flex: none; font-size: 1.6rem; margin: 0; width: 2rem; text-align: center; }
     .tile:hover { transform: translateY(-1px); }
     @media (max-width: 900px) { .tile-groups { grid-template-columns: 1fr !important; } }
+  
+    .bulletin-header.doc-header > * { min-width: 0; }
+    .bulletin-header.doc-header > :first-child, .bulletin-header.doc-header > :last-child { white-space: normal !important; flex: 1 1 0 !important; overflow-wrap: normal; }
+    @media (max-width: 900px) { .bulletin-header.doc-header { font-size: .85em; } .bulletin-header.doc-header p, .bulletin-header.doc-header div { font-size: .72rem !important; } .bulletin-header.doc-header h2 { font-size: 1rem !important; } }
+    .bulletin-header.doc-header > :first-child div, .bulletin-header.doc-header > :last-child p { white-space: normal !important; }
+    .bulletin-header.doc-header { flex-wrap: nowrap; max-width: 100%; }
+    .bulletin-header.doc-header .b-logo { width: 56px; flex: none; }
+    .bulletin-header.doc-header .b-logo img { max-width: 56px; max-height: 56px; }
+    #edtTable { width: 100%; table-layout: fixed; font-size: .78rem; }
+    #edtTable th, #edtTable td { padding: .3rem .15rem; overflow-wrap: break-word; word-break: normal; hyphens: none; }
+    #edtTable .js { display: none; }
+    @media (max-width: 900px) { #edtTable { font-size: .66rem; } #edtTable .jl { display: none; } #edtTable .js { display: inline; } #edtTable th:first-child, #edtTable td:first-child { width: 15%; } }
+    @media print { #edtTable .jl { display: inline !important; } #edtTable .js { display: none !important; } }
+    #edtTable th:first-child, #edtTable td:first-child { width: 17%; }
+    #edtSig { display: flex; justify-content: space-between; gap: 16px; margin-top: 1.4rem; font-size: .85rem; break-inside: avoid; }
+    #edtSig > div { text-align: center; flex: 1; }
   </style>
 </head>
 <body class="locked">
@@ -1041,7 +1057,7 @@
     </div>
     <div class="kpi-grid res-noprint" id="resKpis"></div>
     <div id="resBlockA">
-    <div class="bulletin-header" style="align-items: flex-start; gap: 8px; margin-bottom: 0.75rem;">
+    <div class="bulletin-header doc-header" style="align-items: flex-start; gap: 8px; margin-bottom: 0.75rem;">
       <div style="flex: 1; font-size: 0.8rem; font-weight: 700; line-height: 1.35;">
         <div><span class="mepu-txt">MEPU-A</span></div><div>IRE : <span id="rhIre"></span></div><div>DCE : <span id="rhDce"></span></div><div>DSEE : <span id="rhDsee"></span></div>
       </div>
@@ -1237,7 +1253,8 @@
       <div id="edtHead"></div>
       <h2 style="font-size: 1.05rem; text-align:center; margin-bottom: 0.5rem;" id="edtTitle"></h2>
       <div style="overflow-x:auto;"><table id="edtTable"></table></div>
-      <div class="no-print" id="edtList" style="margin-top: 1rem;"></div>
+      <div id="edtSig"></div>
+      <div class="no-print" id="edtList" style="margin-top: 1rem; overflow-x: auto;"></div>
     </div>
   </section>
 
@@ -4885,11 +4902,18 @@ return r('./index');})();
     document.getElementById('edtTitle').textContent = 'Emploi du temps — ' + (edtMode === 'classe' ? edtTarget : profName(edtTarget));
     const slots = [...new Map(list.map(x => [x.debut + '-' + x.fin, { d: x.debut, f: x.fin }])).values()].sort((a, b) => toMin(a.d) - toMin(b.d) || toMin(a.f) - toMin(b.f));
     document.getElementById('edtTable').innerHTML = slots.length
-      ? `<thead><tr><th style="width:110px;">Horaire</th>${JOURS.map(j => `<th class="text-center">${j}</th>`).join('')}</tr></thead><tbody>${slots.map(sl => `<tr><td><strong>${sl.d} – ${sl.f}</strong></td>${JOURS.map((j, i) => {
+      ? `<thead><tr><th style="width:110px;">Horaire</th>${JOURS.map(j => `<th class="text-center"><span class="jl">${j}</span><span class="js">${j.slice(0, 3)}.</span></th>`).join('')}</tr></thead><tbody>${slots.map(sl => `<tr><td><strong>${sl.d} – ${sl.f}</strong></td>${JOURS.map((j, i) => {
           const cell = list.filter(x => x.jour === i + 1 && x.debut === sl.d && x.fin === sl.f);
           return `<td class="text-center">${cell.map(x => `<div style="margin-bottom:3px;"><strong>${esc(x.matiere)}</strong><br><small>${edtMode === 'classe' ? esc(profName(x.profId)) : esc(x.classe)}${x.salle ? ' • Salle ' + esc(x.salle) : ''}</small></div>`).join('')}</td>`;
         }).join('')}</tr>`).join('')}</tbody>`
       : `<tbody><tr><td style="color:var(--muted); padding:1rem;">Aucun cours enregistré.</td></tr></tbody>`;
+    {
+      const dd = appState.direction || {};
+      let lab, nom, img;
+      if (edtMode === 'classe') { const cl = clOf(edtTarget); lab = titreTit(cl, cl.cycle) ; nom = cl.titulaire || ''; img = sigImg(sigKeyClass(edtTarget), nom); }
+      else { lab = "L'Enseignant"; nom = profName(edtTarget) || ''; img = sigImg('u_' + edtTarget, nom); }
+      document.getElementById('edtSig').innerHTML = (edtTarget && slots.length) ? `<div><strong>${esc(lab)}</strong><div class="sigbox">${img}</div><span>${esc(nom)}</span></div><div><strong>Le Directeur des Études</strong><div class="sigbox">${sigImg('etudes', dd.etudes)}</div><span>${esc(dd.etudes || '')}</span></div>` : '';
+    }
     document.getElementById('edtList').innerHTML = canEdit && list.length
       ? `<h3 style="font-size:0.9rem;">Cours enregistrés</h3><table><tbody>${list.slice().sort((a, b) => a.jour - b.jour || toMin(a.debut) - toMin(b.debut)).map(x => `<tr><td>${JOURS[x.jour - 1]} ${x.debut}–${x.fin}</td><td>${esc(x.matiere)}</td><td>${esc(x.classe)}</td><td>${esc(profName(x.profId) || '—')}</td><td class="text-right" style="white-space:nowrap;"><button type="button" class="btn btn-outline" data-eedit="${esc(x.id)}" style="padding:3px 8px; font-size:0.72rem;">Modifier</button> <button type="button" class="btn btn-danger" data-edel="${esc(x.id)}" style="padding:3px 8px;font-size:0.72rem;">Supprimer</button></td></tr>`).join('')}</tbody></table>` : '';
   }
@@ -6279,7 +6303,7 @@ return r('./index');})();
   function docHeaderHtml(rightHtml) {
     const d = appState.direction || {};
     const logo = d.logo ? `<div class="b-logo"><img src="${d.logo}" alt="" /></div>` : '';
-    return `<div class="bulletin-header" style="align-items: flex-start; gap: 8px; margin-bottom: 0.75rem;">
+    return `<div class="bulletin-header doc-header" style="align-items: flex-start; gap: 8px; margin-bottom: 0.75rem;">
       <div style="flex: 1; font-size: 0.8rem; font-weight: 700; line-height: 1.35;"><div>${esc(d.mepu || 'MEPU-A')}</div><div>IRE : ${esc(d.ire || '………………')}</div><div>DCE : ${esc(d.dce || '………………')}</div><div>DSEE : ${esc(d.dsee || '………………')}</div></div>${logo}
       <div style="flex: 2; text-align: center;"><h2 style="font-size: 1.25rem; color: var(--primary-dark); margin-top: 2px;">${esc(schoolName())}</h2><p style="font-size: 0.8rem;">${esc(d.ville || 'Conakry')} • Année Scolaire ${START_YEAR} - ${START_YEAR + 1}</p><p style="font-size: 0.8rem;">Tél : ${esc(d.telephone || '—')} • E-mail : ${esc(d.email || '—')}</p></div>
       ${logo}<div class="text-right" style="flex: 1;"><p style="font-weight: 800; font-size: 0.85rem;">REPUBLIQUE DE GUINEE</p><p style="font-weight: 800; font-size: 0.78rem;"><span style="color:#ce1126;">Travail</span>-<span style="color:#e6b800;">Justice</span>-<span style="color:#009460;">Solidarité</span></p>${rightHtml || ''}</div></div>`;
