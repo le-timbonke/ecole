@@ -1063,16 +1063,16 @@
     <div class="card no-print">
       <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Messagerie</h2>
       <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;">Échangez avec l'administration, la direction, la comptabilité et les enseignants. Les messages sont visibles uniquement par leur destinataire et par vous.</p>
+      <div style="display:flex; gap:8px; margin-bottom:10px;"><button type="button" class="btn btn-primary" id="chatTabAll">Tous</button><button type="button" class="btn btn-outline" id="chatTabIn">Reçus</button><button type="button" class="btn btn-outline" id="chatTabOut">Envoyés</button></div>
+      <div id="chatNotice" class="hidden" style="font-size:0.82rem; color:var(--danger); margin-bottom:8px;"></div>
+      <div id="chatList"></div>
+    </div>
+    <div class="card no-print">
       <div class="form-grid">
         <div><label for="chatTo">Destinataire</label><input id="chatFind" type="search" placeholder="Rechercher un nom ou une classe…" autocomplete="off" style="margin-bottom:6px;" /><div id="chatResults" style="display:none; max-height:220px; overflow:auto; border:1px solid var(--border); border-radius:10px; margin-bottom:6px; background:#fff;"></div><small id="chatDirInfo" style="display:block; color:var(--muted); margin-bottom:4px;"></small><select id="chatTo"></select></div>
       </div>
       <div style="margin-top:8px;"><label for="chatText">Message</label><textarea id="chatText" rows="3" maxlength="1000" style="width:100%;" placeholder="Écrivez votre message…"></textarea></div>
       <div style="margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><button type="button" class="btn btn-primary" id="chatSend">Envoyer</button><small id="chatCount" style="color:var(--muted)"></small></div>
-    </div>
-    <div class="card no-print">
-      <div style="display:flex; gap:8px; margin-bottom:10px;"><button type="button" class="btn btn-primary" id="chatTabAll">Tous</button><button type="button" class="btn btn-outline" id="chatTabIn">Reçus</button><button type="button" class="btn btn-outline" id="chatTabOut">Envoyés</button></div>
-      <div id="chatNotice" class="hidden" style="font-size:0.82rem; color:var(--danger); margin-bottom:8px;"></div>
-      <div id="chatList"></div>
     </div>
   </section>
   <!-- MESSAGES AUX PARENTS -->
