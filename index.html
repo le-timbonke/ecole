@@ -6894,7 +6894,7 @@ return r('./index');})();
     const cur = visible.find(x => String(x.id) === orig) || visible[0];
     const sel2v = document.getElementById('bulletinStudentSelect2').value;
     const second = sel2v && sel2v !== orig ? visible.find(x => String(x.id) === sel2v) : null;
-    const list = second && !all ? [cur, second] : visible.filter(x => x.classe === cur.classe);
+    const list = all ? visible.filter(x => x.classe === cur.classe) : (second ? [cur, second] : [cur]);
     const batch = document.getElementById('bulletinBatch');
     batch.innerHTML = '';
     list.forEach(st => {
