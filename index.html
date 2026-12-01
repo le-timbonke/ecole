@@ -1070,7 +1070,7 @@
       <div style="margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><button type="button" class="btn btn-primary" id="chatSend">Envoyer</button><small id="chatCount" style="color:var(--muted)"></small></div>
     </div>
     <div class="card no-print">
-      <div style="display:flex; gap:8px; margin-bottom:10px;"><button type="button" class="btn btn-primary" id="chatTabIn">Reçus</button><button type="button" class="btn btn-outline" id="chatTabOut">Envoyés</button></div>
+      <div style="display:flex; gap:8px; margin-bottom:10px;"><button type="button" class="btn btn-primary" id="chatTabAll">Tous</button><button type="button" class="btn btn-outline" id="chatTabIn">Reçus</button><button type="button" class="btn btn-outline" id="chatTabOut">Envoyés</button></div>
       <div id="chatNotice" class="hidden" style="font-size:0.82rem; color:var(--danger); margin-bottom:8px;"></div>
       <div id="chatList"></div>
     </div>
@@ -3122,7 +3122,7 @@ return r('./index');})();
 
   // ===== Accès, rôles et autorisations =====
   // ===== Messagerie interne =====
-  const chat = { cloud: new Map(), parts: [], unsubs: [], err: '', view: 'in', lastTab: '', viewSeen: 0, dir: [], find: '' };
+  const chat = { cloud: new Map(), parts: [], unsubs: [], err: '', view: 'all', lastTab: '', viewSeen: 0, dir: [], find: '' };
   const chatAll = () => (isCloud() ? Array.from(chat.cloud.values()) : (appState.messages || [])).slice().sort((a, b) => b.ts - a.ts);
   // Classes d'un élève / parent (d'après les élèves qui lui sont rattachés) : pour recevoir les messages « cls:Classe » d'un enseignant
   const chatMyClasses = () => (!currentUser || (currentUser.role !== 'ELEVE' && currentUser.role !== 'PARENT')) ? [] : [...new Set((currentUser.eleves || []).map(id => (appState.students.find(st => String(st.id) === String(id)) || {}).classe).filter(Boolean))];
@@ -3186,23 +3186,31 @@ return r('./index');})();
     } }
     if (isCloud() && currentUser.role === 'ADMIN' && chat.lastTab !== 'CHAT') { try { pushAnnuaire(); } catch (e) {} }
     if (chat.lastTab !== 'CHAT') chat.viewSeen = chatSeen();
-    const inbox = chat.view === 'in';
-    document.getElementById('chatTabIn').className = 'btn ' + (inbox ? 'btn-primary' : 'btn-outline');
-    document.getElementById('chatTabOut').className = 'btn ' + (inbox ? 'btn-outline' : 'btn-primary');
+    const inbox = chat.view === 'in', allv = chat.view === 'all';
+    document.getElementById('chatTabAll').className = 'btn ' + (chat.view === 'all' ? 'btn-primary' : 'btn-outline');
+    document.getElementById('chatTabIn').className = 'btn ' + (chat.view === 'in' ? 'btn-primary' : 'btn-outline');
+    document.getElementById('chatTabOut').className = 'btn ' + (chat.view === 'out' ? 'btn-primary' : 'btn-outline');
     const n = document.getElementById('chatNotice');
     n.classList.toggle('hidden', !chat.err);
     if (chat.err) n.textContent = /permission|insufficient/i.test(chat.err) ? "Messagerie indisponible : l'administrateur doit mettre à jour les règles Firestore (collection « messages »)." : 'Erreur : ' + chat.err;
-    const list = chatAll().filter(m => inbox ? chatIsIn(m) : m.from === currentUser.id);
+    const mine = m => m.from === currentUser.id;
+    const list = chatAll().filter(m => allv ? (mine(m) || chatIsIn(m)) : (inbox ? chatIsIn(m) : mine(m))).sort((x, y) => x.ts - y.ts);
+    let lastDay = '';
     document.getElementById('chatList').innerHTML = list.length ? list.map(m => {
-      const fresh = inbox && m.ts > chat.viewSeen;
-      const who = inbox ? `De : <strong>${esc(m.fromNom)}</strong> <small style="color:var(--muted)">(${esc((ROLES[m.fromRole] || {}).label || '')})</small>` : `À : <strong>${esc(m.toNom || m.to)}</strong>`;
-      const d = new Date(m.ts).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-      return `<div style="border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:8px; ${fresh ? 'background:#ecfdf5; border-color:#34d399;' : ''}">
-        <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:0.85rem;"><span>${who}${fresh ? ' <span class="badge badge-ok">Nouveau</span>' : ''}</span><small style="color:var(--muted)">${d}</small></div>
+      const sent = mine(m), recv = !sent && chatIsIn(m);
+      const fresh = recv && m.ts > chat.viewSeen;
+      const dt = new Date(m.ts);
+      const day = dt.toLocaleDateString('fr-FR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+      const hh = dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      const sep = day !== lastDay ? `<div style="text-align:center; margin:10px 0 6px;"><span style="background:#e2e8f0; color:#334155; border-radius:999px; padding:2px 12px; font-size:0.78rem; font-weight:600;">${day}</span></div>` : ''; lastDay = day;
+      const who = sent ? `À : <strong>${esc(m.toNom || m.to)}</strong>` : `De : <strong>${esc(m.fromNom)}</strong> <small style="color:var(--muted)">(${esc((ROLES[m.fromRole] || {}).label || '')})</small>`;
+      return sep + `<div style="display:flex; justify-content:${sent ? 'flex-end' : 'flex-start'}; margin-bottom:8px;"><div style="max-width:88%; min-width:55%; border:1px solid ${fresh ? '#34d399' : (sent ? '#86efac' : 'var(--border)')}; border-radius:14px; padding:8px 12px; background:${fresh ? '#ecfdf5' : (sent ? '#dcfce7' : '#fff')};">
+        <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.85rem;"><span>${who}${fresh ? ' <span class="badge badge-ok">Nouveau</span>' : ''}</span><strong style="color:#0b5d4b;" title="${sent ? 'Envoyé' : 'Reçu'} le ${dt.toLocaleString('fr-FR')}">${sent ? 'Envoyé' : 'Reçu'} à ${hh}</strong></div>
         <div style="white-space:pre-wrap; margin:6px 0; word-break:break-word;">${esc(m.text)}</div>
-        <div style="display:flex; gap:6px;">${inbox ? `<button type="button" class="btn btn-outline" data-chat="reply" data-id="${esc(m.id)}" style="padding:3px 10px; font-size:0.75rem;">Répondre</button>` : ''}${(m.from === currentUser.id || currentUser.role === 'ADMIN') ? `<button type="button" class="btn btn-danger" data-chat="del" data-id="${esc(m.id)}" style="padding:3px 10px; font-size:0.75rem;">Supprimer</button>` : ''}</div>
-      </div>`;
-    }).join('') : `<p style="color:var(--muted); font-size:0.88rem;">${inbox ? 'Aucun message reçu.' : 'Aucun message envoyé.'}</p>`;
+        <div style="display:flex; gap:6px;">${recv ? `<button type="button" class="btn btn-outline" data-chat="reply" data-id="${esc(m.id)}" style="padding:3px 10px; font-size:0.75rem;">Répondre</button>` : ''}${(sent || currentUser.role === 'ADMIN') ? `<button type="button" class="btn btn-danger" data-chat="del" data-id="${esc(m.id)}" style="padding:3px 10px; font-size:0.75rem;">Supprimer</button>` : ''}</div>
+      </div></div>`;
+    }).join('') : `<p style="color:var(--muted); font-size:0.88rem;">${allv ? 'Aucun message.' : (inbox ? 'Aucun message reçu.' : 'Aucun message envoyé.')}</p>`;
+    { const cl = document.getElementById('chatList'); cl.style.maxHeight = '60vh'; cl.style.overflowY = 'auto'; cl.scrollTop = cl.scrollHeight; }
     const all = chatAll().filter(chatIsIn);
     if (all.length) try { localStorage.setItem(chatSeenKey(), String(Math.max(...all.map(m => m.ts)))); } catch (e) {}
     refreshTabLabels();
@@ -3248,7 +3256,7 @@ return r('./index');})();
         await sync.db.collection('messages').add(m);
       } else { m.id = 'm_' + Date.now() + '_' + Math.floor(Math.random() * 1000); appState.messages.push(m); saveState(false); }
       ta.value = ''; document.getElementById('chatCount').textContent = '';
-      chat.view = 'out'; renderChat();
+      chat.view = chat.view === 'in' ? 'all' : chat.view; renderChat();
     } catch (err) { showAlert('Envoi impossible : ' + ((err && err.message) || '')); }
   }
   document.getElementById('chatSend').addEventListener('click', chatSend);
@@ -3260,6 +3268,7 @@ return r('./index');})();
   });
   document.getElementById('chatFind').addEventListener('input', e => { chat.find = e.target.value; chat.rebuild = true; renderChat(); });
   document.getElementById('chatText').addEventListener('input', e => { document.getElementById('chatCount').textContent = e.target.value.length + ' / 1000'; });
+  document.getElementById('chatTabAll').addEventListener('click', () => { chat.view = 'all'; renderChat(); });
   document.getElementById('chatTabIn').addEventListener('click', () => { chat.view = 'in'; renderChat(); });
   document.getElementById('chatTabOut').addEventListener('click', () => { chat.view = 'out'; renderChat(); });
   document.getElementById('chatList').addEventListener('click', async (e) => {
