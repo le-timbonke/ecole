@@ -275,8 +275,10 @@
     .bulletin-header > :first-child div, .bulletin-header > :last-child p { white-space: nowrap; }
     .b-logo { width: 88px; }
     .b-logo img { max-height: 86px; max-width: 88px; }
-    .bulletin-header:not(.doc-header) > :first-child, .bulletin-header:not(.doc-header) > :last-child { flex: 1 1 0 !important; min-width: max-content; }
-    .bulletin-header:not(.doc-header) > :nth-child(3) { flex: 0 1 auto !important; }
+    /* Logos centrés dans l'espace libre entre le bloc latéral et le titre */
+    .bulletin-header:not(.doc-header) > .b-logo { flex: 1 1 0 !important; width: auto !important; min-width: 0; transform: none !important; }
+    .bulletin-header:not(.doc-header) > :first-child, .bulletin-header:not(.doc-header) > :last-child { flex: 0 0 auto !important; }
+    .bulletin-header:not(.doc-header) > :nth-child(3) { flex: 0 0 auto !important; }
     .bulletin-header > .b-logo:nth-child(2) { transform: translateX(2px); }
     .bulletin-header > .b-logo:nth-child(4) { transform: translateX(5px); }
     body.print-recouv #sec_FINANCES > *:not(#recouvCard) { display: none !important; }
