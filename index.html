@@ -273,7 +273,10 @@
     .b-logo img { max-height: 80px; max-width: 84px; object-fit: contain; }
     .bulletin-header > :first-child, .bulletin-header > :last-child { white-space: nowrap; flex: 0 0 auto !important; }
     .bulletin-header > :first-child div, .bulletin-header > :last-child p { white-space: nowrap; }
-    .b-logo { width: 76px; }
+    .b-logo { width: 88px; }
+    .b-logo img { max-height: 86px; max-width: 88px; }
+    .bulletin-header:not(.doc-header) > :first-child, .bulletin-header:not(.doc-header) > :last-child { flex: 1 1 0 !important; min-width: max-content; }
+    .bulletin-header:not(.doc-header) > :nth-child(3) { flex: 0 1 auto !important; }
     .bulletin-header > .b-logo:nth-child(2) { transform: translateX(2px); }
     .bulletin-header > .b-logo:nth-child(4) { transform: translateX(5px); }
     body.print-recouv #sec_FINANCES > *:not(#recouvCard) { display: none !important; }
@@ -6904,7 +6907,7 @@ return r('./index');})();
     sel.value = orig;
     renderBulletin();
     // Mise à l'échelle : 2 bulletins par page A4 portrait, chacun occupant toute sa demi-page (largeur et hauteur)
-    const PW = 748, H = 520; // zone imprimable A4 (marges 6 mm) ; hauteur d'une demi-page
+    const PW = 748, H = 528; // zone imprimable A4 (marges 6 mm) ; hauteur d'une demi-page
     const items = Array.from(batch.querySelectorAll('.batch-item > *'));
     const rootFs = document.documentElement.style.fontSize; document.documentElement.style.setProperty('font-size', '16px', 'important');
     Object.assign(batch.style, { display: 'block', position: 'absolute', visibility: 'hidden', left: '-9999px', width: PW + 'px' });
@@ -6913,6 +6916,13 @@ return r('./index');})();
     const hmax = Math.max.apply(null, items.map(n => n.offsetHeight));
     const z = Math.min(1, H / (hmax || H));
     items.forEach(n => { n.style.zoom = z; });
+    // Reste de hauteur : on aère légèrement les lignes des tableaux pour occuper toute la demi-page
+    const gap = H / z - hmax;
+    if (gap > 4) items.forEach(n => {
+      const rows = n.querySelectorAll('table tr'); if (!rows.length) return;
+      const add = Math.min(6, gap / rows.length / 2);
+      rows.forEach(r => r.querySelectorAll('td,th').forEach(c => { c.style.paddingTop = (parseFloat(getComputedStyle(c).paddingTop) + add) + 'px'; c.style.paddingBottom = (parseFloat(getComputedStyle(c).paddingBottom) + add) + 'px'; }));
+    });
     batch.removeAttribute('style'); document.documentElement.style.removeProperty('font-size'); if (rootFs) document.documentElement.style.fontSize = rootFs;
     const pst = document.createElement('style'); pst.textContent = '@page { size: A4 portrait; margin: 6mm; }'; document.head.appendChild(pst);
     document.body.classList.add('print-batch');
