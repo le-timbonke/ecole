@@ -456,7 +456,7 @@
   
 
     /* Certificat de travail : bordure élégante */
-    #certPage { position: relative; padding: 1.6rem 2rem; border: 7px double #0b5d4b; outline: 2px solid #c9a227; outline-offset: -16px; box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3px #c9a227; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #certPage { position: relative; padding: 1.2rem 2.4rem; border: 7px double #0b5d4b; outline: 2px solid #c9a227; outline-offset: -16px; box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3px #c9a227; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     #certPage .cc { position: absolute; font-style: normal; color: #c9a227; font-size: 1.5rem; line-height: 1; background: #fff; padding: 0 3px; }
     #certPage .cc-tl { top: 6px; left: 6px; } #certPage .cc-tr { top: 6px; right: 6px; }
     #certPage .cc-bl { bottom: 6px; left: 6px; } #certPage .cc-br { bottom: 6px; right: 6px; }
@@ -5174,15 +5174,15 @@ return r('./index');})();
     const primaire = /primaire|maternelle|pr[ée]scolaire/i.test(e.niveau || '') || /maître|maitre|institut/i.test(e.fonction || '');
     const titre = primaire ? (fem ? 'Maîtresse' : 'Maître') : (fem ? 'Professeure' : 'Professeur');
     const qualite = prof ? `${titre}${e.matiere ? ' de <strong>' + esc(e.matiere) + '</strong>' : ''} au niveau <strong>${niveau}</strong>` : `<strong>${fonction}</strong>`;
-    const P = 'line-height:2; text-align:justify; font-size:1rem; margin-bottom:0.8rem;';
+    const P = 'line-height:1.6; text-align:justify; font-size:0.98rem; margin-bottom:0.55rem;';
     return `<p style="text-align:right; font-size:0.85rem;">N° ${esc(e.certNo)}</p>
-      <div class="bulletin-title" style="margin:1.2rem auto 1.6rem; padding:8px 18px; display:table; font-size:1.3rem; letter-spacing:.08em;">CERTIFICAT DE TRAVAIL</div>
+      <div class="bulletin-title" style="margin:0.6rem auto 1rem; padding:6px 18px; display:table; font-size:1.3rem; letter-spacing:.08em;">CERTIFICAT DE TRAVAIL</div>
       <p style="${P}">Je soussigné(e), <strong>${esc(d.general || '………………')}</strong>, Directeur Général du <strong>${esc(school)}</strong>, certifie par la présente que :</p>
       <p style="${P}"><strong>${civLong} ${nomSeul}</strong>${naiss} a exercé au sein de notre établissement en qualité de ${qualite}, ${periode}.</p>
       <p style="${P}">Durant cette période, ${il} a assuré avec sérieux et professionnalisme les activités ${prof ? 'pédagogiques ' : ''}liées à ${fem ? 'sa' : 'sa'} fonction, notamment ${prof ? "la préparation et la dispense des cours, le suivi pédagogique des élèves, l'évaluation des apprentissages ainsi que la participation aux différentes activités éducatives et administratives de l'établissement" : "l'accomplissement des tâches qui lui étaient confiées ainsi que la participation aux différentes activités éducatives et administratives de l'établissement"}.</p>
       <p style="${P}">Au cours de ${fem ? 'son' : 'son'} service, ${il} a fait preuve de compétence, de ponctualité, de discipline, de responsabilité et d'un engagement appréciable dans l'accomplissement de ses missions ${prof ? 'éducatives' : 'professionnelles'}.</p>
       <p style="${P}">Le présent certificat ${fem ? 'lui' : 'lui'} est délivré pour servir et valoir ce que de droit.</p>
-      <p style="margin-top:1.6rem; text-align:right; font-size:0.95rem;">Fait à ${esc(ville)}, le ${new Date().toLocaleDateString('fr-FR')}</p>
+      <p style="margin-top:0.8rem; text-align:right; font-size:0.95rem;">Fait à ${esc(ville)}, le ${new Date().toLocaleDateString('fr-FR')}</p>
       <div style="text-align:center; margin:1rem 0 0 55%; font-size:0.95rem;"><strong>Le Directeur Général</strong><div class="sigbox big">${sigImg('general', d.general)}</div><span style="font-weight:700;">${esc(d.general || '')}</span></div>`;
   }
   function renderCert() {
@@ -5282,7 +5282,7 @@ return r('./index');})();
   function printPaie(cls) {
     document.body.classList.add(cls);
     let pst = null;
-    if (cls === 'print-recouv' || cls === 'print-resB' || cls === 'print-dipl') { pst = document.createElement('style'); pst.textContent = '@page { size: A4 landscape; margin: 8mm; }'; document.head.appendChild(pst); }
+    if (cls === 'print-recouv' || cls === 'print-resB' || cls === 'print-dipl' || cls === 'print-cert') { pst = document.createElement('style'); pst.textContent = '@page { size: A4 landscape; margin: 8mm; }'; document.head.appendChild(pst); }
     const done = () => { document.body.classList.remove(cls); if (pst) pst.remove(); window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
     window.print();
