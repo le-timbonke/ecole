@@ -1064,7 +1064,7 @@
       <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Messagerie</h2>
       <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;">Échangez avec l'administration, la direction, la comptabilité et les enseignants. Les messages sont visibles uniquement par leur destinataire et par vous.</p>
       <div class="form-grid">
-        <div><label for="chatTo">Destinataire</label><select id="chatTo"></select></div>
+        <div><label for="chatTo">Destinataire</label><input id="chatFind" type="search" placeholder="Rechercher un nom ou une classe…" autocomplete="off" style="margin-bottom:6px;" /><select id="chatTo"></select></div>
       </div>
       <div style="margin-top:8px;"><label for="chatText">Message</label><textarea id="chatText" rows="3" maxlength="1000" style="width:100%;" placeholder="Écrivez votre message…"></textarea></div>
       <div style="margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><button type="button" class="btn btn-primary" id="chatSend">Envoyer</button><small id="chatCount" style="color:var(--muted)"></small></div>
@@ -3122,7 +3122,7 @@ return r('./index');})();
 
   // ===== Accès, rôles et autorisations =====
   // ===== Messagerie interne =====
-  const chat = { cloud: new Map(), parts: [], unsubs: [], err: '', view: 'in', lastTab: '', viewSeen: 0 };
+  const chat = { cloud: new Map(), parts: [], unsubs: [], err: '', view: 'in', lastTab: '', viewSeen: 0, dir: [], find: '' };
   const chatAll = () => (isCloud() ? Array.from(chat.cloud.values()) : (appState.messages || [])).slice().sort((a, b) => b.ts - a.ts);
   // Classes d'un élève / parent (d'après les élèves qui lui sont rattachés) : pour recevoir les messages « cls:Classe » d'un enseignant
   const chatMyClasses = () => (!currentUser || (currentUser.role !== 'ELEVE' && currentUser.role !== 'PARENT')) ? [] : [...new Set((currentUser.eleves || []).map(id => (appState.students.find(st => String(st.id) === String(id)) || {}).classe).filter(Boolean))];
@@ -3146,13 +3146,28 @@ return r('./index');})();
     // Un enseignant peut écrire aux élèves (et parents) de ses classes ; la direction à toutes les classes
     const myCl = can('chat_all') ? appState.classes.map(c => c.nom) : (currentUser.role === 'PROF' ? [...new Set((currentUser.affect || []).map(a => a.classe))] : []);
     myCl.forEach(c => { out.push({ v: 'cle:' + c, l: 'Élèves uniquement — ' + c }); out.push({ v: 'clp:' + c, l: 'Parents uniquement — ' + c }); });
-    const people = (!isCloud() || currentUser.role === 'ADMIN') ? appState.users.filter(u => u.statut === 'actif' && u.id !== currentUser.id).map(u => ({ v: u.id, l: u.nom + ' (' + ROLES[u.role].label + ')' })) : [];
+    // Destinataires individuels : annuaire (en ligne) ou comptes locaux
+    const STAFF = ['ADMIN', 'DIRECTION', 'COMPTABLE', 'PROF'], me = currentUser;
+    const myC = me.role === 'PROF' ? chatMyClasses() : (me.role === 'ELEVE' ? chatMyClasses() : []);
+    const src = isCloud() ? (chat.dir || []).map(x => ({ id: x.id, nom: x.n, role: x.r, cl: x.c || [] })) : appState.users.filter(u => u.statut === 'actif').map(u => ({ id: u.id, nom: u.nom, role: u.role, cl: [...new Set([].concat((u.affect || []).map(a => a.classe), (u.eleves || []).map(i => { const st = appState.students.find(z => z.id === i); return st ? st.classe : null; }).filter(Boolean)))] }));
+    const ok = t => {
+      if (t.id === me.id) return false;
+      if (can('chat_all')) return true;
+      if (STAFF.includes(t.role)) return true;
+      if (me.role === 'PROF') return (t.cl || []).some(c => myC.includes(c));
+      if (me.role === 'ELEVE') return t.role === 'ELEVE' && (t.cl || []).some(c => myC.includes(c));
+      return false;
+    };
+    const rk = { ADMIN: 0, DIRECTION: 1, COMPTABLE: 2, PROF: 3, ELEVE: 4, PARENT: 5 };
+    const fq = (chat.find || '').toLowerCase().trim();
+    const people = src.filter(ok).sort((a, b) => (rk[a.role] - rk[b.role]) || String(a.nom).localeCompare(String(b.nom))).map(t => ({ v: t.id, l: t.nom + ' (' + ROLES[t.role].label + ((t.role === 'ELEVE' || t.role === 'PARENT') && t.cl && t.cl.length ? ' — ' + t.cl.join(', ') : '') + ')' })).filter(o => !fq || o.l.toLowerCase().includes(fq));
     if (extra && !people.some(x => x.v === extra.v)) people.unshift(extra);
     return out.concat(people);
   }
   function renderChat(replyTo) {
     const sel = document.getElementById('chatTo');
-    if (replyTo || !sel.options.length) {
+    if (replyTo || !sel.options.length || chat.rebuild) {
+      chat.rebuild = false;
       const prev = sel.value;
       sel.innerHTML = chatRecipients(replyTo).map(o => `<option value="${esc(o.v)}">${esc(o.l)}</option>`).join('');
       if (replyTo) sel.value = replyTo.v; else if (prev) sel.value = prev;
@@ -3194,19 +3209,21 @@ return r('./index');})();
     if (!currentUser) return;
     if (currentTab === 'CHAT') renderChat(); else refreshTabLabels();
   }
-  function chatDetach() { chat.unsubs.forEach(u => { try { u(); } catch (e) {} }); chat.unsubs = []; chat.parts = []; chat.cloud = new Map(); chat.err = ''; }
+  function chatDetach() { chat.find = ''; chat.rebuild = true; const cf = document.getElementById('chatFind'); if (cf) cf.value = ''; chat.unsubs.forEach(u => { try { u(); } catch (e) {} }); chat.unsubs = []; chat.parts = []; chat.cloud = new Map(); chat.err = ''; }
   function chatAttach() {
     chatDetach();
     const col = sync.db.collection('messages'), u = currentUser;
     const mc = chatMyClasses(); chat.clsKey = mc.join('|');
     const qs = [col.where('to', '==', 'all'), col.where('to', '==', u.role), col.where('to', '==', u.id), col.where('from', '==', u.id)].concat(mc.map(c => col.where('to', '==', 'cls:' + c))).concat(mc.map(c => col.where('to', '==', (u.role === 'PARENT' ? 'clp:' : 'cle:') + c)));
     chat.parts = qs.map(() => new Map());
-    chat.unsubs = qs.map((q, i) => q.onSnapshot(snap => {
+    // Annuaire des destinataires (publié par l'administrateur)
+    chat.unsubs.push(sync.db.collection('annuaire').onSnapshot(snap => { chat.dir = []; snap.forEach(d => chat.dir.push({ id: d.id, ...d.data() })); if (currentTab === 'CHAT') renderChat(); }, () => { chat.dir = []; }));
+    chat.unsubs = chat.unsubs.concat(qs.map((q, i) => q.onSnapshot(snap => {
       const mp = new Map(); snap.forEach(d => mp.set(d.id, { id: d.id, ...d.data() }));
       chat.parts[i] = mp; chat.err = '';
       chat.cloud = new Map(); chat.parts.forEach(p => p.forEach((v, k) => chat.cloud.set(k, v)));
       chatChanged();
-    }, err => { chat.err = (err && err.message) || 'erreur'; chatChanged(); }));
+    }, err => { chat.err = (err && err.message) || 'erreur'; chatChanged(); })));
   }
   async function chatSend() {
     const sel = document.getElementById('chatTo'), ta = document.getElementById('chatText');
@@ -3222,6 +3239,7 @@ return r('./index');})();
     } catch (err) { showAlert('Envoi impossible : ' + ((err && err.message) || '')); }
   }
   document.getElementById('chatSend').addEventListener('click', chatSend);
+  document.getElementById('chatFind').addEventListener('input', e => { chat.find = e.target.value; chat.rebuild = true; renderChat(); });
   document.getElementById('chatText').addEventListener('input', e => { document.getElementById('chatCount').textContent = e.target.value.length + ' / 1000'; });
   document.getElementById('chatTabIn').addEventListener('click', () => { chat.view = 'in'; renderChat(); });
   document.getElementById('chatTabOut').addEventListener('click', () => { chat.view = 'out'; renderChat(); });
@@ -3767,6 +3785,7 @@ return r('./index');})();
   }
 
   function logout() {
+    chat.find = ''; chat.rebuild = true; { const cf = document.getElementById('chatFind'); if (cf) cf.value = ''; }
     if (typeof cloudSignOut === 'function') cloudSignOut();
     currentUser = null;
     chat.lastTab = ''; document.getElementById('chatTo').innerHTML = '';
@@ -7973,12 +7992,26 @@ let pendingPhoto = null;
       appState.users = list; sync.profReady = true;
       updateProfsPublic();
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
-      scheduleSync();
+      scheduleSync(); pushAnnuaire();
       const ae = document.activeElement;
       if (currentTab === 'USERS' && currentUser && !(ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) renderUsers();
     }, err => syncStatus('error', err && err.message));
   }
+  function pushAnnuaire() {
+    if (!isCloud() || !sync.db || !currentUser || currentUser.role !== 'ADMIN' || !sync.profReady) return;
+    const cur = {};
+    appState.users.filter(u => u.statut === 'actif').forEach(u => {
+      const cl = [...new Set([].concat((u.affect || []).map(a => a.classe), (u.eleves || []).map(i => { const st = appState.students.find(z => z.id === i); return st ? st.classe : null; }).filter(Boolean)))];
+      cur[u.id] = { n: u.nom, r: u.role, c: cl };
+    });
+    sync.annJ = sync.annJ || {};
+    const batch = sync.db.batch(); let n = 0;
+    Object.keys(cur).forEach(id => { const j = JSON.stringify(cur[id]); if (sync.annJ[id] !== j) { batch.set(sync.db.collection('annuaire').doc(id), cur[id]); sync.annJ[id] = j; n++; } });
+    Object.keys(sync.annJ).forEach(id => { if (!cur[id]) { batch.delete(sync.db.collection('annuaire').doc(id)); delete sync.annJ[id]; n++; } });
+    if (n) batch.commit().catch(() => { sync.annJ = {}; });
+  }
   function pushProfiles() {
+    pushAnnuaire();
     if (!isCloud() || !sync.profReady || !currentUser || currentUser.role !== 'ADMIN' || !sync.db) return;
     const cur = {};
     appState.users.forEach(u => { const c = JSON.parse(JSON.stringify(u)); delete c.pwd; delete c.id; cur[u.id] = c; });
