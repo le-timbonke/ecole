@@ -454,7 +454,14 @@
     .hon-grid .hon-card:first-child .hon-medal { font-size: 3.4rem; }
     @media print { .hon-grid { grid-template-columns: 1fr 1fr !important; } }
   
-</style>
+
+    /* Certificat de travail : bordure élégante */
+    #certPage { position: relative; padding: 1.6rem 2rem; border: 7px double #0b5d4b; outline: 2px solid #c9a227; outline-offset: -16px; box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3px #c9a227; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #certPage .cc { position: absolute; font-style: normal; color: #c9a227; font-size: 1.5rem; line-height: 1; background: #fff; padding: 0 3px; }
+    #certPage .cc-tl { top: 6px; left: 6px; } #certPage .cc-tr { top: 6px; right: 6px; }
+    #certPage .cc-bl { bottom: 6px; left: 6px; } #certPage .cc-br { bottom: 6px; right: 6px; }
+    #certPage .bulletin-title { border: 2px double #0b5d4b !important; color: #0b5d4b; }
+  </style>
 </head>
 <body class="locked">
 <div class="theme-float no-print"><button type="button" class="btn btn-light ui-btn" id="btnZoomOut2">A−</button><button type="button" class="btn btn-light ui-btn" id="btnZoomIn2">A+</button><button type="button" class="btn btn-light ui-btn" id="btnTheme2">🌙</button></div>
@@ -5153,18 +5160,28 @@ return r('./index');})();
   let certId = null;
   function certBody(e) {
     const d = appState.direction || {}, school = schoolName();
-    const fem = /^(mme|mlle)/i.test(e.civilite || '');
+    const fem = /^(mme|mlle)/i.test(e.civilite || '') || (!e.civilite && /^(mme|mlle|madame)/i.test(e.nom || ''));
     const civ = e.civilite || 'M.', il = fem ? 'elle' : 'il', ee = fem ? 'e' : '';
     const naiss = e.naissance ? `, né${ee} le <strong>${esc(fmtDate(e.naissance))}</strong>${e.lieuNaissance ? ' à <strong>' + esc(e.lieuNaissance) + '</strong>' : ''},` : '';
     const periode = e.dateEmbauche ? (e.dateFin ? `du <strong>${esc(fmtDate(e.dateEmbauche))}</strong> au <strong>${esc(fmtDate(e.dateFin))}</strong>` : `depuis le <strong>${esc(fmtDate(e.dateEmbauche))}</strong> à ce jour`) : '………………';
     const fonction = esc(e.fonction || '………………') + (e.matiere ? ' (' + esc(e.matiere) + ')' : '');
     const ville = d.ville || 'Conakry';
     if (!e.certNo) { appState.certSeq = (appState.certSeq || 0) + 1; e.certNo = 'CT/' + new Date().getFullYear() + '/' + String(appState.certSeq).padStart(4, '0'); saveState(false); }
+    const prof = /enseignant|professeur|instituteur|institutrice|maître|maitre/i.test(e.fonction || '');
+    const nomSeul = esc(String(e.nom || '').replace(/^(M\.|Mme|Mlle|Monsieur|Madame)\s+/i, ''));
+    const civLong = fem ? 'Madame' : 'Monsieur';
+    const niveau = esc(e.niveau || 'secondaire');
+    const primaire = /primaire|maternelle|pr[ée]scolaire/i.test(e.niveau || '') || /maître|maitre|institut/i.test(e.fonction || '');
+    const titre = primaire ? (fem ? 'Maîtresse' : 'Maître') : (fem ? 'Professeure' : 'Professeur');
+    const qualite = prof ? `${titre}${e.matiere ? ' de <strong>' + esc(e.matiere) + '</strong>' : ''} au niveau <strong>${niveau}</strong>` : `<strong>${fonction}</strong>`;
+    const P = 'line-height:2; text-align:justify; font-size:1rem; margin-bottom:0.8rem;';
     return `<p style="text-align:right; font-size:0.85rem;">N° ${esc(e.certNo)}</p>
       <div class="bulletin-title" style="margin:1.2rem auto 1.6rem; padding:8px 18px; display:table; font-size:1.3rem; letter-spacing:.08em;">CERTIFICAT DE TRAVAIL</div>
-      <p style="line-height:2; text-align:justify; font-size:1rem; margin-bottom:0.8rem;">Je soussigné, <strong>${esc(d.general || '………………')}</strong>, Directeur Général du <strong>${esc(school)}</strong>, certifie par la présente que <strong>${esc(civ)} ${esc(String(e.nom || '').replace(/^(M\.|Mme|Mlle|Monsieur|Madame)\s+/i, ''))}</strong>${naiss} a été employ${fem ? 'ée' : 'é'} au sein de notre établissement en qualité de <strong>${fonction}</strong>, ${periode}.</p>
-      ${e.dateFin ? `<p style="line-height:2; text-align:justify; font-size:1rem; margin-bottom:0.8rem;">À la fin de ${fem ? 'sa' : 'son'} contrat, ${il} nous quitte libre de tout engagement.</p>` : ''}
-      <p style="line-height:2; text-align:justify; font-size:1rem;">Le présent certificat lui est délivré pour servir et valoir ce que de droit.</p>
+      <p style="${P}">Je soussigné(e), <strong>${esc(d.general || '………………')}</strong>, Directeur Général du <strong>${esc(school)}</strong>, certifie par la présente que :</p>
+      <p style="${P}"><strong>${civLong} ${nomSeul}</strong>${naiss} a exercé au sein de notre établissement en qualité de ${qualite}, ${periode}.</p>
+      <p style="${P}">Durant cette période, ${il} a assuré avec sérieux et professionnalisme les activités ${prof ? 'pédagogiques ' : ''}liées à ${fem ? 'sa' : 'sa'} fonction, notamment ${prof ? "la préparation et la dispense des cours, le suivi pédagogique des élèves, l'évaluation des apprentissages ainsi que la participation aux différentes activités éducatives et administratives de l'établissement" : "l'accomplissement des tâches qui lui étaient confiées ainsi que la participation aux différentes activités éducatives et administratives de l'établissement"}.</p>
+      <p style="${P}">Au cours de ${fem ? 'son' : 'son'} service, ${il} a fait preuve de compétence, de ponctualité, de discipline, de responsabilité et d'un engagement appréciable dans l'accomplissement de ses missions ${prof ? 'éducatives' : 'professionnelles'}.</p>
+      <p style="${P}">Le présent certificat ${fem ? 'lui' : 'lui'} est délivré pour servir et valoir ce que de droit.</p>
       <p style="margin-top:1.6rem; text-align:right; font-size:0.95rem;">Fait à ${esc(ville)}, le ${new Date().toLocaleDateString('fr-FR')}</p>
       <div style="text-align:center; margin:1rem 0 0 55%; font-size:0.95rem;"><strong>Le Directeur Général</strong><div class="sigbox big">${sigImg('general', d.general)}</div><span style="font-weight:700;">${esc(d.general || '')}</span></div>`;
   }
@@ -5178,12 +5195,12 @@ return r('./index');})();
         <h2 style="font-size:1.05rem; margin-bottom:0.5rem;">Certificat de travail — ${esc(e.nom)}</h2>
         <div class="form-grid">
           <div><label>Civilité</label><select data-cfield="civilite">${['M.', 'Mme', 'Mlle'].map(c => `<option ${((e.civilite || 'M.') === c) ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
-          ${f('Date de naissance', 'naissance', 'date')}${f('Lieu de naissance', 'lieuNaissance')}
+          ${f('Date de naissance', 'naissance', 'date')}${f('Lieu de naissance', 'lieuNaissance')}${f('Niveau enseigné (ex. secondaire, primaire)', 'niveau', 'text', 'secondaire')}
           ${f("Date d'embauche", 'dateEmbauche', 'date')}${f('Date de fin (vide = toujours en poste)', 'dateFin', 'date')}
         </div>
         <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="btn btn-primary" id="btnPrintCert">Imprimer le certificat</button><button type="button" class="btn btn-outline" id="btnCloseCert">Fermer</button></div>
       </div>
-      <div id="certPage">${docHeaderHtml('')}<div id="certText">${certBody(e)}</div></div>`;
+      <div id="certPage"><i class="cc cc-tl">❖</i><i class="cc cc-tr">❖</i><i class="cc cc-bl">❖</i><i class="cc cc-br">❖</i>${docHeaderHtml('')}<div id="certText">${certBody(e)}</div></div>`;
   }
   function renderPaieSlip() {
     const box = document.getElementById('paieSlip');
