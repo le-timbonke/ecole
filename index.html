@@ -438,12 +438,14 @@
     .login-card .login-switch { margin-top: .9rem; }
     #registerForm > div { margin-bottom: 12px !important; }
     /* Bulletins : même largeur, un peu plus de hauteur */
-    #bulletinPrintArea td, #bulletinSecond td, #bulletinBatch td { padding: 6px 8px !important; line-height: 1.4 !important; }
-    #bulletinPrintArea th, #bulletinSecond th, #bulletinBatch th { padding: 8px 8px !important; }
-    #bulletinPrintArea .bulletin-box, #bulletinPrintArea.bulletin-box, #bulletinSecond .bulletin-box, #bulletinBatch .bulletin-box { padding-top: 1.8rem; padding-bottom: 1.8rem; }
-    #bulletinPrintArea .bulletin-summary, #bulletinSecond .bulletin-summary, #bulletinBatch .bulletin-summary { margin-top: 1.4rem; gap: 12px; }
-    #bulletinPrintArea .summary-item, #bulletinSecond .summary-item, #bulletinBatch .summary-item { padding: 16px 10px; }
-    #bulletinPrintArea .bulletin-header, #bulletinSecond .bulletin-header, #bulletinBatch .bulletin-header { padding-bottom: 1.2rem; margin-bottom: 1.3rem; }
+    @media screen {
+      #bulletinPrintArea td, #bulletinSecond td, #bulletinBatch td { padding: 6px 8px !important; line-height: 1.4 !important; }
+      #bulletinPrintArea th, #bulletinSecond th, #bulletinBatch th { padding: 8px 8px !important; }
+      #bulletinPrintArea .bulletin-box, #bulletinPrintArea.bulletin-box, #bulletinSecond .bulletin-box, #bulletinBatch .bulletin-box { padding-top: 1.8rem; padding-bottom: 1.8rem; }
+      #bulletinPrintArea .bulletin-summary, #bulletinSecond .bulletin-summary, #bulletinBatch .bulletin-summary { margin-top: 1.4rem; gap: 12px; }
+      #bulletinPrintArea .summary-item, #bulletinSecond .summary-item, #bulletinBatch .summary-item { padding: 16px 10px; }
+      #bulletinPrintArea .bulletin-header, #bulletinSecond .bulletin-header, #bulletinBatch .bulletin-header { padding-bottom: 1.2rem; margin-bottom: 1.3rem; }
+    }
     #sec_BULLETIN .card.flex-between select { min-width: 240px !important; }
     @media (max-width: 600px) { .dash-clock { font-size: 2rem; } }
     @media print { .dash-clock { display: none; } }
@@ -455,7 +457,8 @@
     .hon-medal { font-size: 2.6rem; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
     .hon-grid .hon-card:first-child .hon-medal { font-size: 3.4rem; }
     @media print { .hon-grid { grid-template-columns: 1fr 1fr !important; } }
-  </style>
+  
+</style>
 </head>
 <body class="locked">
 <div class="theme-float no-print"><button type="button" class="btn btn-light ui-btn" id="btnZoomOut2">A−</button><button type="button" class="btn btn-light ui-btn" id="btnZoomIn2">A+</button><button type="button" class="btn btn-light ui-btn" id="btnTheme2">🌙</button></div>
