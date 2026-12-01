@@ -3848,10 +3848,13 @@ return r('./index');})();
   }
   // Secondaire : 3 notes mensuelles par semestre (S1 : octobre-décembre ; janvier sauté ; S2 : février-avril)
   const SEM_MOIS = { S1: [0, 1, 2], S2: [4, 5, 6] };
+  // Classes sans notes de cours (composition seule) : 10ème A et les classes de Terminale
+  const noCoursClass = c => /^10(è|e)me\s*A$/i.test(String(c || '').trim()) || /termin/i.test(String(c || ''));
   const monthVal = v => (v === undefined || v === null || v === '' || isNaN(parseFloat(v))) ? null : parseFloat(v);
   const cmFor = (sub, pid) => { const c = (sub && sub.cm && sub.cm[pid]) || []; return [0, 1, 2].map(i => (c[i] === undefined || c[i] === '' || isNaN(parseFloat(c[i]))) ? 1 : parseFloat(c[i])); };
-  function calcNote(n, cycle, cm) {
+  function calcNote(n, cycle, cm, noC) {
     if (cycle === 'PRIMAIRE') return { moy: parseFloat(n.n10) || 0 };
+    if (noC) { const compo = parseFloat(n.compo) || 0; return { cours: 0, compo, moy: compo, mv: [null, null, null], noC: true }; }
     const mv = ['m1', 'm2', 'm3'].map(k => monthVal(n[k]));
     let cours;
     if (mv.some(v => v !== null)) {
@@ -3869,11 +3872,11 @@ return r('./index');})();
     const pid = pidArg || appState.periode;
     if (pid === 'AN') {
       const sb = (appState.subjects[student.classe] || []).find(x => x.id === subId);
-      const list = (PERIODS[cycle] || []).map(p => ({ n: rawNote(student, p.id, subId), p })).filter(x => x.n).map(x => calcNote(x.n, cycle, cmFor(sb, x.p.id)));
+      const list = (PERIODS[cycle] || []).map(p => ({ n: rawNote(student, p.id, subId), p })).filter(x => x.n).map(x => calcNote(x.n, cycle, cmFor(sb, x.p.id), noCoursClass(student.classe)));
       const avg = k => list.length ? list.reduce((a, x) => a + x[k], 0) / list.length : 0;
-      return cycle === 'PRIMAIRE' ? { moy: avg('moy') } : { cours: avg('cours'), compo: avg('compo'), moy: avg('moy') };
+      return cycle === 'PRIMAIRE' ? { moy: avg('moy') } : { cours: avg('cours'), compo: avg('compo'), moy: avg('moy'), noC: noCoursClass(student.classe) };
     }
-    return calcNote(rawNote(student, pid, subId) || {}, cycle, cmFor((appState.subjects[student.classe] || []).find(x => x.id === subId), pid));
+    return calcNote(rawNote(student, pid, subId) || {}, cycle, cmFor((appState.subjects[student.classe] || []).find(x => x.id === subId), pid), noCoursClass(student.classe));
   }
 
   function computeStudentBulletin(student, cycleArg, pidArg) {
@@ -3930,6 +3933,7 @@ return r('./index');})();
     document.getElementById('currentMatiereTitle').textContent = `${sub.nom} (Coefficient ${sub.coef}) — ${periodLabel()}`;
     document.getElementById('formulaHint').textContent = (editable ? '' : 'Lecture seule — ') + (cycle === 'PRIMAIRE'
       ? 'Règle Primaire : Note sur 10 × Coefficient'
+      : noCoursClass(appState.classe) ? 'Cette classe n\'a pas de notes de cours : Moyenne matière = Compo ; puis Compo × Coefficient'
       : 'Règle Collège/Lycée : Cours = Σ(note du mois × coef du mois) / Σ coef des 3 mois ; puis ((Cours + 2 × Compo) / 3) × Coefficient');
 
     const head = document.getElementById('notesHead');
@@ -3940,7 +3944,8 @@ return r('./index');})();
       head.innerHTML = `<tr><th>Matricule</th><th>Élève</th><th class="text-center">Note (/10)</th><th class="text-center">Coef</th><th class="text-right highlight-amber">Points Pondérés</th></tr>`;
     } else {
       const mi = SEM_MOIS[appState.periode] || SEM_MOIS.S1, cmv = cmFor(sub, appState.periode), coefEd = editable && !(currentUser && currentUser.role === 'PROF');
-      head.innerHTML = `<tr><th rowspan="2">Matricule</th><th rowspan="2">Élève</th>${mi.map(i => `<th class="text-center">${MOIS[i]} (/20)</th>`).join('')}<th class="text-center" rowspan="2">Moy. de cours</th><th class="text-center" rowspan="2">Compo (/20)</th><th class="text-center highlight-green" rowspan="2">Moy. Matière (/20)</th><th class="text-center" rowspan="2">Coef</th><th class="text-right highlight-amber" rowspan="2">Points Pondérés</th></tr><tr>${mi.map((i, k) => `<th class="text-center" style="font-weight:600;font-size:0.72rem;">Coef du mois ${coefEd ? `<input type="number" min="0" step="0.5" data-mcoef="${k}" value="${cmv[k]}" style="width:54px;text-align:center;" />` : cmv[k]}</th>`).join('')}</tr>`;
+      if (noCoursClass(appState.classe)) head.innerHTML = `<tr><th>Matricule</th><th>Élève</th><th class="text-center">Compo (/20)</th><th class="text-center highlight-green">Moy. Matière</th><th class="text-center">Coef</th><th class="text-right highlight-amber">Points Pondérés</th></tr>`;
+      else head.innerHTML = `<tr><th rowspan="2">Matricule</th><th rowspan="2">Élève</th>${mi.map(i => `<th class="text-center">${MOIS[i]} (/20)</th>`).join('')}<th class="text-center" rowspan="2">Moy. de cours</th><th class="text-center" rowspan="2">Compo (/20)</th><th class="text-center highlight-green" rowspan="2">Moy. Matière (/20)</th><th class="text-center" rowspan="2">Coef</th><th class="text-right highlight-amber" rowspan="2">Points Pondérés</th></tr><tr>${mi.map((i, k) => `<th class="text-center" style="font-weight:600;font-size:0.72rem;">Coef du mois ${coefEd ? `<input type="number" min="0" step="0.5" data-mcoef="${k}" value="${cmv[k]}" style="width:54px;text-align:center;" />` : cmv[k]}</th>`).join('')}</tr>`;
     }
 
     body.innerHTML = classStudents().map(st => {
@@ -3951,6 +3956,15 @@ return r('./index');})();
           <td><code>${st.matricule}</code></td>
           <td><strong>${st.nom}</strong></td>
           <td class="text-center"><input class="note-input" type="number" ${editable ? '' : 'disabled'} step="0.001" data-sid="${st.id}" data-sub="${sub.id}" data-field="n10" value="${res.moy}" /></td>
+          <td class="text-center">× ${sub.coef}</td>
+          <td class="text-right highlight-amber">${pts.toFixed(3)}</td>
+        </tr>`;
+      } else if (res.noC) {
+        return `<tr>
+          <td><code>${st.matricule}</code></td>
+          <td><strong>${st.nom}</strong></td>
+          <td class="text-center"><input class="note-input" type="number" ${editable ? '' : 'disabled'} step="0.001" data-sid="${st.id}" data-sub="${sub.id}" data-field="compo" value="${res.compo}" /></td>
+          <td class="text-center highlight-green">${res.moy.toFixed(3)}</td>
           <td class="text-center">× ${sub.coef}</td>
           <td class="text-right highlight-amber">${pts.toFixed(3)}</td>
         </tr>`;
@@ -4095,7 +4109,7 @@ return r('./index');})();
       bHead.innerHTML = `<tr><th>Matières</th><th class="text-center">Cours (/20)</th><th class="text-center">Compo (/20)</th><th class="text-center">Moyenne (/20)</th><th class="text-center">Coef</th><th class="text-center">Moy. Pondérée</th><th>Appréciation</th></tr>`;
       bBody.innerHTML = bul.rows.map(r => `<tr>
         <td><strong>${r.nom}</strong></td>
-        <td class="text-center">${r.cours.toFixed(3)}</td>
+        <td class="text-center">${r.noC ? '—' : r.cours.toFixed(3)}</td>
         <td class="text-center">${r.compo.toFixed(3)}</td>
         <td class="text-center"><strong>${r.moy.toFixed(3)}</strong></td>
         <td class="text-center">${r.coef}</td>
