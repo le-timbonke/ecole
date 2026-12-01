@@ -1064,7 +1064,7 @@
       <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Messagerie</h2>
       <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;">Échangez avec l'administration, la direction, la comptabilité et les enseignants. Les messages sont visibles uniquement par leur destinataire et par vous.</p>
       <div class="form-grid">
-        <div><label for="chatTo">Destinataire</label><input id="chatFind" type="search" placeholder="Rechercher un nom ou une classe…" autocomplete="off" style="margin-bottom:6px;" /><small id="chatDirInfo" style="display:block; color:var(--muted); margin-bottom:4px;"></small><select id="chatTo"></select></div>
+        <div><label for="chatTo">Destinataire</label><input id="chatFind" type="search" placeholder="Rechercher un nom ou une classe…" autocomplete="off" style="margin-bottom:6px;" /><div id="chatResults" style="display:none; max-height:220px; overflow:auto; border:1px solid var(--border); border-radius:10px; margin-bottom:6px; background:#fff;"></div><small id="chatDirInfo" style="display:block; color:var(--muted); margin-bottom:4px;"></small><select id="chatTo"></select></div>
       </div>
       <div style="margin-top:8px;"><label for="chatText">Message</label><textarea id="chatText" rows="3" maxlength="1000" style="width:100%;" placeholder="Écrivez votre message…"></textarea></div>
       <div style="margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><button type="button" class="btn btn-primary" id="chatSend">Envoyer</button><small id="chatCount" style="color:var(--muted)"></small></div>
@@ -3160,7 +3160,7 @@ return r('./index');})();
     };
     const rk = { ADMIN: 0, DIRECTION: 1, COMPTABLE: 2, PROF: 3, ELEVE: 4, PARENT: 5 };
     const fq = (chat.find || '').toLowerCase().trim();
-    const people = src.filter(ok).sort((a, b) => (rk[a.role] - rk[b.role]) || String(a.nom).localeCompare(String(b.nom))).map(t => ({ v: t.id, l: t.nom + ' (' + ROLES[t.role].label + ((t.role === 'ELEVE' || t.role === 'PARENT') && t.cl && t.cl.length ? ' — ' + t.cl.join(', ') : '') + ')' })).filter(o => !fq || o.l.toLowerCase().includes(fq));
+    const people = src.filter(ok).sort((a, b) => (rk[a.role] - rk[b.role]) || String(a.nom).localeCompare(String(b.nom))).map(t => ({ p: true, v: t.id, l: t.nom + ' (' + ROLES[t.role].label + ((t.role === 'ELEVE' || t.role === 'PARENT') && t.cl && t.cl.length ? ' — ' + t.cl.join(', ') : '') + ')' })).filter(o => !fq || o.l.toLowerCase().includes(fq));
     if (extra && !people.some(x => x.v === extra.v)) people.unshift(extra);
     return out.concat(people);
   }
@@ -3171,6 +3171,13 @@ return r('./index');})();
       const prev = sel.value;
       sel.innerHTML = chatRecipients(replyTo).map(o => `<option value="${esc(o.v)}">${esc(o.l)}</option>`).join('');
       if (replyTo) sel.value = replyTo.v; else if (prev) sel.value = prev;
+      const rs = document.getElementById('chatResults'), fq2 = (chat.find || '').trim();
+      if (rs) {
+        const hits = fq2 ? chatRecipients(replyTo).filter(o => o.p) : [];
+        rs.style.display = fq2 ? 'block' : 'none';
+        rs.innerHTML = fq2 ? (hits.length ? hits.slice(0, 40).map(o => `<button type="button" class="btn btn-outline" data-pick="${esc(o.v)}" style="display:block; width:100%; text-align:left; border:0; border-bottom:1px solid var(--border); border-radius:0;">${esc(o.l)}</button>`).join('') : '<div style="padding:10px; color:var(--muted);">Aucun résultat. Vérifiez l\'orthographe, ou « Annuaire vide » ci-dessous.</div>') : '';
+        if (hits.length && !hits.some(o => o.v === sel.value)) sel.value = hits[0].v;
+      }
     }
     { const di = document.getElementById('chatDirInfo'); if (di) {
       if (!isCloud()) di.textContent = '';
@@ -3245,6 +3252,12 @@ return r('./index');})();
     } catch (err) { showAlert('Envoi impossible : ' + ((err && err.message) || '')); }
   }
   document.getElementById('chatSend').addEventListener('click', chatSend);
+  document.getElementById('chatResults').addEventListener('click', e => {
+    const b = e.target.closest('[data-pick]'); if (!b) return;
+    const o = chatRecipients().find(x => x.v === b.dataset.pick); if (!o) return;
+    chat.find = ''; document.getElementById('chatFind').value = ''; chat.rebuild = true; renderChat();
+    const sel = document.getElementById('chatTo'); sel.value = o.v; document.getElementById('chatText').focus();
+  });
   document.getElementById('chatFind').addEventListener('input', e => { chat.find = e.target.value; chat.rebuild = true; renderChat(); });
   document.getElementById('chatText').addEventListener('input', e => { document.getElementById('chatCount').textContent = e.target.value.length + ' / 1000'; });
   document.getElementById('chatTabIn').addEventListener('click', () => { chat.view = 'in'; renderChat(); });
