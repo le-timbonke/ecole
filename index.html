@@ -1064,7 +1064,7 @@
       <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Messagerie</h2>
       <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;">Échangez avec l'administration, la direction, la comptabilité et les enseignants. Les messages sont visibles uniquement par leur destinataire et par vous.</p>
       <div class="form-grid">
-        <div><label for="chatTo">Destinataire</label><input id="chatFind" type="search" placeholder="Rechercher un nom ou une classe…" autocomplete="off" style="margin-bottom:6px;" /><select id="chatTo"></select></div>
+        <div><label for="chatTo">Destinataire</label><input id="chatFind" type="search" placeholder="Rechercher un nom ou une classe…" autocomplete="off" style="margin-bottom:6px;" /><small id="chatDirInfo" style="display:block; color:var(--muted); margin-bottom:4px;"></small><select id="chatTo"></select></div>
       </div>
       <div style="margin-top:8px;"><label for="chatText">Message</label><textarea id="chatText" rows="3" maxlength="1000" style="width:100%;" placeholder="Écrivez votre message…"></textarea></div>
       <div style="margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><button type="button" class="btn btn-primary" id="chatSend">Envoyer</button><small id="chatCount" style="color:var(--muted)"></small></div>
@@ -3149,7 +3149,7 @@ return r('./index');})();
     // Destinataires individuels : annuaire (en ligne) ou comptes locaux
     const STAFF = ['ADMIN', 'DIRECTION', 'COMPTABLE', 'PROF'], me = currentUser;
     const myC = me.role === 'PROF' ? chatMyClasses() : (me.role === 'ELEVE' ? chatMyClasses() : []);
-    const src = isCloud() ? (chat.dir || []).map(x => ({ id: x.id, nom: x.n, role: x.r, cl: x.c || [] })) : appState.users.filter(u => u.statut === 'actif').map(u => ({ id: u.id, nom: u.nom, role: u.role, cl: [...new Set([].concat((u.affect || []).map(a => a.classe), (u.eleves || []).map(i => { const st = appState.students.find(z => z.id === i); return st ? st.classe : null; }).filter(Boolean)))] }));
+    const src = (isCloud() && me.role !== 'ADMIN') ? (chat.dir || []).map(x => ({ id: x.id, nom: x.n, role: x.r, cl: x.c || [] })) : appState.users.filter(u => u.statut === 'actif').map(u => ({ id: u.id, nom: u.nom, role: u.role, cl: [...new Set([].concat((u.affect || []).map(a => a.classe), (u.eleves || []).map(i => { const st = appState.students.find(z => z.id === i); return st ? st.classe : null; }).filter(Boolean)))] }));
     const ok = t => {
       if (t.id === me.id) return false;
       if (can('chat_all')) return true;
@@ -3172,6 +3172,12 @@ return r('./index');})();
       sel.innerHTML = chatRecipients(replyTo).map(o => `<option value="${esc(o.v)}">${esc(o.l)}</option>`).join('');
       if (replyTo) sel.value = replyTo.v; else if (prev) sel.value = prev;
     }
+    { const di = document.getElementById('chatDirInfo'); if (di) {
+      if (!isCloud()) di.textContent = '';
+      else if (chat.dirErr) di.textContent = /permission|insufficient/i.test(chat.dirErr) ? "Annuaire indisponible : publiez la règle Firestore « annuaire »." : 'Annuaire : erreur (' + chat.dirErr + ')';
+      else di.textContent = currentUser.role === 'ADMIN' ? '' : (chat.dir.length ? chat.dir.length + ' personne(s) dans l\'annuaire' : "Annuaire vide : l'administrateur doit se connecter une fois pour le publier.");
+    } }
+    if (isCloud() && currentUser.role === 'ADMIN' && chat.lastTab !== 'CHAT') { try { pushAnnuaire(); } catch (e) {} }
     if (chat.lastTab !== 'CHAT') chat.viewSeen = chatSeen();
     const inbox = chat.view === 'in';
     document.getElementById('chatTabIn').className = 'btn ' + (inbox ? 'btn-primary' : 'btn-outline');
@@ -3217,7 +3223,7 @@ return r('./index');})();
     const qs = [col.where('to', '==', 'all'), col.where('to', '==', u.role), col.where('to', '==', u.id), col.where('from', '==', u.id)].concat(mc.map(c => col.where('to', '==', 'cls:' + c))).concat(mc.map(c => col.where('to', '==', (u.role === 'PARENT' ? 'clp:' : 'cle:') + c)));
     chat.parts = qs.map(() => new Map());
     // Annuaire des destinataires (publié par l'administrateur)
-    chat.unsubs.push(sync.db.collection('annuaire').onSnapshot(snap => { chat.dir = []; snap.forEach(d => chat.dir.push({ id: d.id, ...d.data() })); if (currentTab === 'CHAT') renderChat(); }, () => { chat.dir = []; }));
+    chat.unsubs.push(sync.db.collection('annuaire').onSnapshot(snap => { chat.dir = []; chat.dirErr = ''; snap.forEach(d => chat.dir.push({ id: d.id, ...d.data() })); if (currentTab === 'CHAT') renderChat(); }, err => { chat.dir = []; chat.dirErr = (err && err.message) || 'erreur'; if (currentTab === 'CHAT') renderChat(); }));
     chat.unsubs = chat.unsubs.concat(qs.map((q, i) => q.onSnapshot(snap => {
       const mp = new Map(); snap.forEach(d => mp.set(d.id, { id: d.id, ...d.data() }));
       chat.parts[i] = mp; chat.err = '';
@@ -8008,7 +8014,7 @@ let pendingPhoto = null;
     const batch = sync.db.batch(); let n = 0;
     Object.keys(cur).forEach(id => { const j = JSON.stringify(cur[id]); if (sync.annJ[id] !== j) { batch.set(sync.db.collection('annuaire').doc(id), cur[id]); sync.annJ[id] = j; n++; } });
     Object.keys(sync.annJ).forEach(id => { if (!cur[id]) { batch.delete(sync.db.collection('annuaire').doc(id)); delete sync.annJ[id]; n++; } });
-    if (n) batch.commit().catch(() => { sync.annJ = {}; });
+    if (n) batch.commit().catch(err => { sync.annJ = {}; chat.dirErr = (err && err.message) || 'erreur'; if (currentTab === 'CHAT') renderChat(); });
   }
   function pushProfiles() {
     pushAnnuaire();
