@@ -3022,7 +3022,7 @@ return r('./index');})();
   function ownStudents() { return appState.students.filter(s => ((currentUser && currentUser.eleves) || []).includes(s.id)); }
   function fmtDate(iso) { return iso ? String(iso).split('-').reverse().join('/') : '—'; }
 
-  // Proposition de matricule : 2 premières lettres du nom + année (2 chiffres) + numéro d'ordre sur 4 chiffres (ex. AB260001)
+  // Proposition de matricule : 2 premières lettres du prénom (ou du nom) + année (2 chiffres) + numéro d'ordre sur 4 chiffres (ex. AB260001)
   function nextMatricule(nomFamille) {
     const yy = String(START_YEAR).slice(-2), pre = (nameLetters(nomFamille) + 'XX').slice(0, 2);
     let max = 0;
@@ -3031,18 +3031,19 @@ return r('./index');})();
   }
   // Règle du matricule : au moins 8 caractères = les 2 premières lettres du nom de famille + des chiffres (ex. AB252489)
   const nameLetters = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
-  function matriculeError(m, nomFamille) {
+  function matriculeError(m, nomFamille, prenom) {
     m = String(m || '').trim();
     if (m.length < 8) return 'Le matricule doit contenir au moins 8 caractères (2 premières lettres du nom + chiffres, ex. AB252489).';
     if (!/^[A-Za-z]{2}\d+$/.test(m)) return 'Le matricule doit être formé de 2 lettres suivies de chiffres uniquement (ex. AB252489).';
-    const pre = nameLetters(nomFamille).slice(0, 2);
-    if (pre.length === 2 && m.slice(0, 2).toUpperCase() !== pre) return 'Les 2 premières lettres du matricule doivent être celles du nom de l\'élève : ' + pre + '… (ex. ' + pre + '252489).';
+    // Les 2 premières lettres peuvent être celles du prénom OU du nom de famille
+    const pres = [nameLetters(prenom).slice(0, 2), nameLetters(nomFamille).slice(0, 2)].filter(x => x.length === 2);
+    if (pres.length && !pres.includes(m.slice(0, 2).toUpperCase())) return 'Les 2 premières lettres du matricule doivent être celles du prénom ou du nom de l\'élève : ' + pres.join(' ou ') + '… (ex. ' + pres[0] + '252489).';
     return '';
   }
   document.addEventListener('input', (e) => {
-    if (e.target.id !== 'nsNom') return;
-    const mi = document.getElementById('nsMatricule');
-    if (!mi.value || mi.dataset.auto === '1') { mi.value = nameLetters(e.target.value).length >= 2 ? nextMatricule(e.target.value) : ''; mi.dataset.auto = '1'; }
+    if (e.target.id !== 'nsNom' && e.target.id !== 'nsPrenom') return;
+    const mi = document.getElementById('nsMatricule'), src = (document.getElementById('nsPrenom') || {}).value || (document.getElementById('nsNom') || {}).value || '';
+    if (!mi.value || mi.dataset.auto === '1') { mi.value = nameLetters(src).length >= 2 ? nextMatricule(src) : ''; mi.dataset.auto = '1'; }
   });
   document.addEventListener('input', (e) => { if (e.target.id === 'nsMatricule' && e.isTrusted) e.target.dataset.auto = '0'; });
   function matriculeExists(m) { return appState.students.some(x => (x.matricule || '').toLowerCase() === m.toLowerCase()); }
@@ -5602,7 +5603,7 @@ return r('./index');})();
         updated++;
       } else {
         if (!data.prenom || !data.nomFamille) return skipped.push(`ligne ${line} : prénom ou nom manquant`);
-        { const me = matriculeError(mat, data.nomFamille); if (me) return skipped.push(`ligne ${line} : matricule « ${mat} » invalide (8 caractères min., 2 lettres du nom + chiffres)`); }
+        { const me = matriculeError(mat, data.nomFamille, data.prenom); if (me) return skipped.push(`ligne ${line} : matricule « ${mat} » invalide (8 caractères min., 2 lettres du prénom ou du nom + chiffres)`); }
         appState.students.push({ id: newStudentId(), matricule: mat, classe: cl ? cl.nom : (appState.classe || appState.classes[0].nom), ...data, sexe: sx || 'M', nom: data.prenom + ' ' + data.nomFamille, typeInsc: 'INSCRIPTION', paiements: [], absences: 0, notes: {} });
         added++;
       }
@@ -7116,7 +7117,7 @@ document.getElementById('modeNew').addEventListener('click', () => setInscMode('
     const v = id => document.getElementById(id).value.trim();
     const matricule = v('nsMatricule'), prenom = v('nsPrenom'), nomFamille = v('nsNom');
     if (!matricule || !prenom || !nomFamille) return alert('Matricule, prénom et nom sont obligatoires.');
-    { const me = matriculeError(matricule, nomFamille); if (me) return alert(me); }
+    { const me = matriculeError(matricule, nomFamille, prenom); if (me) return alert(me); }
     if (matriculeExists(matricule)) return alert('Ce matricule est déjà attribué à un autre élève.');
     const pkey = matricule.toLowerCase();
     if (!nsPhotoData && !(appState.photos || {})[pkey] && !confirm("Aucune photo pour cet élève.\n\nOK = inscrire sans photo\nAnnuler = ajouter une photo (photographier ou choisir un fichier)")) return;
@@ -7273,7 +7274,7 @@ let pendingPhoto = null;
     const v = id => document.getElementById(id).value.trim();
     const matricule = v('esMatricule'), prenom = v('esPrenom'), nomFamille = v('esNom');
     if (!matricule || !prenom || !nomFamille) return alert('Matricule, prénom et nom sont obligatoires.');
-    if ((matricule !== stu.matricule || nomFamille !== stu.nomFamille) && matriculeError(matricule, nomFamille)) return alert(matriculeError(matricule, nomFamille));
+    if ((matricule !== stu.matricule || nomFamille !== stu.nomFamille) && matriculeError(matricule, nomFamille, prenom)) return alert(matriculeError(matricule, nomFamille, prenom));
     if (appState.students.some(x => x.id !== stu.id && (x.matricule || '').toLowerCase() === matricule.toLowerCase())) return alert('Ce matricule est déjà attribué à un autre élève.');
     Object.assign(stu, { matricule, prenom, nomFamille, nom: prenom + ' ' + nomFamille, sexe: v('esSexe'), classe: v('esClasse') || stu.classe,
       naissance: v('esNaissance'), lieuNaissance: v('esLieu'), adresse: v('esAdresse'), pere: v('esPere'), mere: v('esMere'), contact: v('esContact') });
@@ -7503,7 +7504,7 @@ let pendingPhoto = null;
       const sid = parseInt(e.target.dataset.sid);
       const m = e.target.value.trim();
       if (!m) { alert('Le matricule ne peut pas être vide.'); renderConfig(); return; }
-      { const cur = appState.students.find(x => x.id === sid), me = cur && m !== cur.matricule ? matriculeError(m, cur.nomFamille || cur.nom) : ''; if (me) { alert(me); renderConfig(); return; } }
+      { const cur = appState.students.find(x => x.id === sid), me = cur && m !== cur.matricule ? matriculeError(m, cur.nomFamille || cur.nom, cur.prenom) : ''; if (me) { alert(me); renderConfig(); return; } }
       if (appState.students.some(x => x.id !== sid && x.matricule.toLowerCase() === m.toLowerCase())) { alert('Ce matricule est déjà attribué à un autre élève.'); renderConfig(); return; }
       appState.students = appState.students.map(x => x.id === sid ? { ...x, matricule: m } : x);
       saveState(false);
