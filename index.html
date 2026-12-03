@@ -640,6 +640,7 @@
           <input type="file" id="notesImpFile" accept=".xlsx,.xls,.csv" class="hidden" />
           <button type="button" class="btn btn-outline" id="btnNotesImp" style="padding:5px 10px; font-size:0.8rem;">📥 Importer des notes (Excel / CSV)</button>
           <button type="button" class="btn btn-outline" id="btnNotesImpModel" style="padding:5px 10px; font-size:0.8rem;">Télécharger le modèle</button>
+          <button type="button" class="btn btn-outline" id="btnNotesExp" style="padding:5px 10px; font-size:0.8rem;">📤 Exporter les notes</button>
           <span id="notesImpMsg" style="font-size:0.8rem; margin-left:6px;"></span>
         </div>
         <p style="font-size: 0.8rem; color: var(--muted);" id="formulaHint">Règle Collège/Lycée : ((Cours + 2 × Compo) / 3) × Coefficient</p>
@@ -769,8 +770,15 @@
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn btn-primary" id="btnImpChoose">Choisir un fichier Excel / CSV</button>
         <button type="button" class="btn btn-outline" id="btnImpModel">Télécharger le modèle</button>
+        <button type="button" class="btn btn-outline" id="btnExpEleves">📤 Exporter les élèves</button>
       </div>
       <p id="impMsg" style="font-size: 0.82rem; margin-top: 8px;"></p>
+    </div>
+    <div class="card no-print" id="notesImpCard">
+      <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Importer des notes (Excel ou CSV)</h2>
+      <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;">Colonnes : Matricule, Matière, puis les notes (Mois 1, Mois 2, Mois 3, Compo — ou Note au primaire). Pour 10ème A et Terminale : uniquement la Compo. L'import se fait pour la classe, la matière et la période choisies dans « Saisie des notes ».</p>
+      <button type="button" class="btn btn-primary" id="btnGoNotesImp">Ouvrir l'import des notes</button>
+      <button type="button" class="btn btn-outline" id="btnGoNotesExp">📤 Exporter les notes</button>
     </div>
     <div class="card no-print" id="backupCard">
       <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Sauvegarde des données</h2>
@@ -4182,7 +4190,7 @@ return r('./index');})();
   function applyConfigPerms() {
     const sec = document.getElementById('sec_CONFIG'), full = can('config'), insc = canInsc(), arch = canArch();
     [...sec.children].forEach(el => {
-      let keep = full || ['inscCard', 'importCard', 'sheetCard'].includes(el.id) || (el.classList.contains('grid-2') && insc);
+      let keep = full || ['inscCard', 'importCard', 'sheetCard'].includes(el.id) || (el.id === 'notesImpCard' && TABS.NOTES.allowed()) || (el.classList.contains('grid-2') && insc);
       if (el.id === 'importCard' && !insc) keep = false;
       if (el.id === 'inscCard' && !insc && !arch) keep = false;
       el.style.display = keep ? '' : 'none';
@@ -5672,6 +5680,10 @@ return r('./index');})();
     saveState(false); renderNotes();
     msg.innerHTML = `<strong>${done}</strong> ligne(s) importée(s) (${cells} note(s)) — ${periodLabel()}.` + (skipped.length ? ` <span style="color:var(--danger);">${skipped.length} ignorée(s) : ${esc(skipped.slice(0, 4).join(' ; '))}${skipped.length > 4 ? '…' : ''}</span>` : '');
   }
+  document.getElementById('btnGoNotesImp').addEventListener('click', () => {
+    setTab('NOTES');
+    setTimeout(() => { const bx = document.getElementById('notesImportBox'); if (bx) { bx.scrollIntoView({ block: 'center' }); bx.style.outline = '2px solid var(--primary)'; setTimeout(() => bx.style.outline = '', 2500); } }, 150);
+  });
   document.getElementById('btnNotesImp').addEventListener('click', () => document.getElementById('notesImpFile').click());
   document.getElementById('notesImpFile').addEventListener('change', async (ev) => {
     const f = ev.target.files && ev.target.files[0]; if (!f) return;
@@ -5707,6 +5719,31 @@ return r('./index');})();
       [['AM26000001', 'Aminata', 'Diallo', 'F', cl, '15/03/2013', 'Conakry', 'Mamadou Diallo', 'Fatoumata Bah', 'Hamdallaye', '+224 620 00 00 00']], 'modele_import_eleves.xlsx', 'Eleves');
   });
 
+  // Exports au même format que les fichiers d'import (ré-importables tels quels)
+  document.getElementById('btnExpEleves').addEventListener('click', () => {
+    const sts = appState.students.slice();
+    const d = v => v ? fmtDate(v) : '';
+    downloadModelXlsx(['Matricule', 'Prénom', 'Nom', 'Sexe', 'Classe', 'Date de naissance', 'Lieu de naissance', 'Père', 'Mère', 'Adresse', 'Contact'],
+      sts.map(x => [x.matricule, x.prenom || '', x.nomFamille || x.nom || '', x.sexe || '', x.classe || '', d(x.naissance), x.lieuNaissance || '', x.pere || '', x.mere || '', x.adresse || '', x.contact || '']),
+      'eleves_export.xlsx', 'Eleves');
+    const m = document.getElementById('impMsg'); if (m) m.textContent = sts.length + ' élève(s) exporté(s) — fichier ré-importable.';
+  });
+  function exportNotes() {
+    const pid = appState.periode, msg = document.getElementById('notesImpMsg');
+    if (pid === 'AN') { if (msg) msg.innerHTML = '<span style="color:var(--danger);">Choisissez d\'abord une période (trimestre ou semestre).</span>'; alert('Choisissez d\'abord une période (trimestre ou semestre) dans « Saisie des notes ».'); return; }
+    const { keys, heads } = notesImpCols(), lines = [];
+    appState.students.filter(x => x.classe === appState.classe).forEach(st => {
+      (appState.subjects[st.classe] || []).filter(sb => canEditSubject(sb.id)).forEach(sb => {
+        const cur = ((st.periodes || {})[pid] || {})[sb.id] || {};
+        lines.push([st.matricule, st.nom, sb.nom].concat(keys.map(k => cur[k] === undefined || cur[k] === null ? '' : cur[k])));
+      });
+    });
+    const safe = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_');
+    downloadModelXlsx(['Matricule', 'Élève', 'Matière'].concat(heads), lines, 'notes_' + safe(appState.classe) + '_' + pid + '.xlsx', 'Notes');
+    if (msg) msg.textContent = lines.length + ' ligne(s) exportée(s) — ' + periodLabel() + '.';
+  }
+  document.getElementById('btnNotesExp').addEventListener('click', exportNotes);
+  document.getElementById('btnGoNotesExp').addEventListener('click', () => { setTab('NOTES'); setTimeout(exportNotes, 150); });
   // ===== Export des documents : PDF, Word, Excel =====
   const EXPORTS = [
     ['btnPrintBulletin', ['bulletinPrintArea', 'bulletinSecond'], 'Bulletin'], ['btnPrintResults', ['resBlockA'], 'Resultats'], ['btnPrintMerit', ['resBlockB'], 'ResultatsMerite'], ['btnPrintHonneur', ['sec_HONNEUR'], 'TableauHonneur'], ['btnPrintBilan', ['bilanDoc'], 'RevenuAnnuel'],
