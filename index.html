@@ -792,11 +792,20 @@
     </div>
     <div class="card">
       <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Photos des élèves</h2>
-      <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;">Cliquez sur le bouton, ouvrez le dossier « photos » (sur le Bureau) et validez. Chaque photo est attribuée à l'élève dont le matricule est le nom du fichier (ex. <code>MAT-001.jpg</code>).</p>
+      <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;">Un seul clic : choisissez le dossier « photos » et toutes les photos sont importées. Chaque photo est attribuée à l'élève dont le matricule est le nom du fichier (ex. <code>AB260001.jpg</code>), puis renommée en MAJUSCULES (les fichiers d'origine aussi, sur Chrome/Edge ordinateur) et copiée automatiquement dans le dossier d'enregistrement.</p>
+      <div style="padding:8px 10px; border:1px dashed var(--border); border-radius:10px; margin-bottom:10px;">
+        <strong style="font-size:0.85rem;">Dossier d'enregistrement des photos</strong>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+          <button type="button" class="btn btn-outline" id="btnPhotosDest">📂 Choisir / changer le dossier</button>
+          <button type="button" class="btn btn-outline" id="btnPhotosSaveAll">💾 Enregistrer toutes les photos dans ce dossier</button>
+          <button type="button" class="btn btn-outline" id="btnPhotosRestore">♻️ Récupérer les photos depuis ce dossier</button>
+        </div>
+        <p id="photosDirInfo" style="font-size:0.8rem; margin-top:6px; color:var(--muted);"></p>
+      </div>
       <input type="file" id="photosFolder" webkitdirectory directory multiple accept="image/*" class="hidden" />
       <input type="file" id="photosFiles" multiple accept="image/*" class="hidden" />
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary" id="btnPhotosFolder">Choisir le dossier « photos »</button>
+        <button type="button" class="btn btn-primary" id="btnPhotosFolder">📥 Importer toutes les photos (1 clic)</button>
         <button type="button" class="btn btn-outline" id="btnPhotosFiles">Ou choisir des fichiers</button>
       </div>
       <p id="photosReport" style="font-size: 0.82rem; margin-top: 8px;"></p>
@@ -3124,7 +3133,7 @@ return r('./index');})();
     appState.periode = document.getElementById('periodeSelect').value;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-    } catch (e) {}
+    } catch (e) { try { showAlert("⚠ Mémoire du navigateur pleine : les dernières modifications (photos) ne sont PAS enregistrées. Faites une sauvegarde et réduisez les photos."); } catch (e2) {} }
     if (typeof scheduleSync === 'function') scheduleSync();
     if (notify) showAlert('Toutes les données et moyennes ont été sauvegardées !');
   }
@@ -6259,7 +6268,7 @@ return r('./index');})();
         <select id="phClassF" style="max-width:200px;"><option value="">Toutes les classes</option>${appState.classes.map(c => `<option value="${esc(c.nom)}" ${c.nom === phClassF ? 'selected' : ''}>${esc(c.nom)}</option>`).join('')}</select></div>
       ${shown.length ? `<div class="table-wrap" style="max-height:380px; overflow:auto;"><table><thead><tr><th>Élève</th><th>Classe</th><th>Matricule</th><th>Action</th></tr></thead><tbody>${shown.map(st => `<tr data-mat="${esc(String(st.matricule || '').trim().toLowerCase())}"><td>${esc(stuFull(st))}</td><td>${esc(st.classe)}</td><td><code>${esc(st.matricule)}</code></td>
         <td style="white-space:nowrap;"><button type="button" class="btn btn-dark" data-phcam="1" style="padding:3px 9px;">📷 Photographier</button> <button type="button" class="btn btn-outline" data-phfile="1" style="padding:3px 9px;">📁 Fichier</button>
-        ${orphanKeys.length ? ` <select data-phassign="1" style="max-width:150px;"><option value="">Attribuer une photo importée…</option>${orphanKeys.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('')}</select>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p style="color:var(--muted); font-size:0.85rem;">Aucun élève sans photo à afficher.</p>'}
+        ${orphanKeys.length ? ` <select data-phassign="1" style="max-width:150px;"><option value="">Attribuer une photo importée…</option>${orphanKeys.map(k => `<option value="${esc(k)}">${esc(k.toUpperCase())}</option>`).join('')}</select>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p style="color:var(--muted); font-size:0.85rem;">Aucun élève sans photo à afficher.</p>'}
       <input type="file" id="phPickFile" accept="image/*" class="hidden" /></div>`;
     if (!keys.length) { box.innerHTML = missHtml + '<p style="color:var(--muted); font-size:0.85rem;">Aucune photo enregistrée.</p>'; return; }
     const orphans = orphanKeys.length;
@@ -6268,7 +6277,7 @@ return r('./index');})();
       <button type="button" class="btn btn-outline" data-phdel="__all" style="color:var(--danger);">Tout supprimer</button></div>
       <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; max-height:420px; overflow:auto;">${keys.map(k => { const o = photoOwner(k); return `<div style="border:1px solid var(--border); border-radius:8px; padding:6px; text-align:center; font-size:0.74rem;">
         <img src="${appState.photos[k]}" alt="" style="width:64px;height:80px;object-fit:cover;border-radius:4px;" />
-        <div style="word-break:break-all;"><code>${esc(k)}</code></div><div style="color:${o ? 'inherit' : 'var(--danger)'};">${o ? esc(o.n) : 'Aucun élève'}</div>
+        <div style="word-break:break-all;"><code>${esc(k.toUpperCase())}</code></div><div style="color:${o ? 'inherit' : 'var(--danger)'};">${o ? esc(o.n) : 'Aucun élève'}</div>
         <button type="button" class="btn btn-outline" data-phdel="${esc(k)}" style="padding:2px 8px; margin-top:4px; color:var(--danger);">Supprimer</button></div>`; }).join('')}</div>`;
   }
   function delPhotoKey(k) {
@@ -6276,7 +6285,7 @@ return r('./index');})();
     appState.students.forEach(st => { if (String(st.matricule || '').trim().toLowerCase() === k) delete st.photo; });
   }
   async function phSet(mat, blobOrData) {
-    try { appState.photos = appState.photos || {}; let d = blobOrData; if (typeof d !== 'string') { d = await editPhoto(d); if (!d) return; } appState.photos[mat] = d; saveState(false); showAlert('Photo enregistrée.'); } catch (err) { alert('Photo illisible ou mémoire pleine.'); }
+    try { appState.photos = appState.photos || {}; let d = blobOrData; if (typeof d !== 'string') { d = await editPhoto(d); if (!d) return; } appState.photos[mat] = d; saveState(false); mirrorPhoto(mat, d); showAlert('Photo enregistrée.'); } catch (err) { alert('Photo illisible ou mémoire pleine.'); }
     renderPhotoMgr();
   }
   document.getElementById('photoMgr').addEventListener('change', (e) => {
@@ -7158,7 +7167,7 @@ document.getElementById('modeNew').addEventListener('click', () => setInscMode('
     if (matriculeExists(matricule)) return alert('Ce matricule est déjà attribué à un autre élève.');
     const pkey = matricule.toLowerCase();
     if (!nsPhotoData && !(appState.photos || {})[pkey] && !confirm("Aucune photo pour cet élève.\n\nOK = inscrire sans photo\nAnnuler = ajouter une photo (photographier ou choisir un fichier)")) return;
-    if (nsPhotoData) { appState.photos = appState.photos || {}; appState.photos[pkey] = nsPhotoData; }
+    if (nsPhotoData) { appState.photos = appState.photos || {}; appState.photos[pkey] = nsPhotoData; mirrorPhoto(pkey, nsPhotoData); }
     appState.students.push({
       id: newStudentId(), matricule, classe: v('nsClasse') || appState.classes[0].nom,
       prenom, nomFamille, nom: prenom + ' ' + nomFamille,
@@ -7255,28 +7264,130 @@ let pendingPhoto = null;
       reader.readAsDataURL(file);
     });
   }
-  async function importPhotos(fileList) {
-    const files = Array.from(fileList || []).filter(f => /\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name) || (f.type || '').startsWith('image/'));
+  // ===== Dossier d'enregistrement (File System Access) : copie automatique de chaque photo renommée =====
+  const PHDIR = { h: null };
+  const idbDo = (mode, fn) => new Promise((res, rej) => {
+    const r = indexedDB.open('erp_photos_dir', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('k');
+    r.onerror = () => rej(r.error);
+    r.onsuccess = () => { const tx = r.result.transaction('k', mode), q = fn(tx.objectStore('k')); tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); };
+  });
+  const phSafe = t => String(t).replace(/[\\/:*?"<>|]/g, '_').trim();
+  const phUpper = base => phSafe(base).toUpperCase();
+  function phDirInfo(extra) {
+    const el = document.getElementById('photosDirInfo'); if (!el) return;
+    if (!window.showDirectoryPicker) { el.textContent = "Indisponible sur ce navigateur : utilisez Chrome ou Edge sur ordinateur. Les photos restent enregistrées dans l'application."; return; }
+    el.innerHTML = (PHDIR.h ? 'Dossier choisi : <strong>' + esc(PHDIR.h.name) + '</strong> — chaque photo importée ou prise est copiée ici automatiquement (nom en majuscules).' : 'Aucun dossier choisi : cliquez sur « Choisir / changer le dossier » (ex. un dossier « PHOTOS ELEVES » sur le Bureau).') + (extra ? ' ' + extra : '');
+  }
+  async function phPerm(ask) {
+    const h = PHDIR.h; if (!h) return false;
+    try {
+      if (!h.queryPermission) return true;
+      if ((await h.queryPermission({ mode: 'readwrite' })) === 'granted') return true;
+      return ask && (await h.requestPermission({ mode: 'readwrite' })) === 'granted';
+    } catch (e) { return false; }
+  }
+  async function mirrorPhoto(key, data, ext) {
+    if (!PHDIR.h) return false;
+    try {
+      if (!(await phPerm(true))) { phDirInfo('<span style="color:var(--danger);">Autorisation du dossier à renouveler : cliquez sur « Choisir / changer le dossier ».</span>'); return false; }
+      const blob = typeof data === 'string' ? await (await fetch(data)).blob() : data;
+      const fh = await PHDIR.h.getFileHandle(phUpper(key) + '.' + (ext || 'jpg'), { create: true });
+      const w = await fh.createWritable(); await w.write(blob); await w.close();
+      return true;
+    } catch (e) { return false; }
+  }
+  async function phRename(dir, h, oldName, newName) {
+    if (h.move) { try { await h.move(newName); return true; } catch (e) { /* repli ci-dessous */ } }
+    const f = await h.getFile(), tmp = '~tmp_' + Date.now() + '_' + newName;
+    const t = await dir.getFileHandle(tmp, { create: true }); let w = await t.createWritable(); await w.write(f); await w.close();
+    await dir.removeEntry(oldName);
+    const n = await dir.getFileHandle(newName, { create: true }); w = await n.createWritable(); await w.write(await t.getFile()); await w.close();
+    await dir.removeEntry(tmp);
+    return true;
+  }
+  async function phListImages(dir, depth, out) {
+    for await (const [name, h] of dir.entries()) {
+      if (h.kind === 'file' && /\.(jpe?g|png|webp|gif|bmp)$/i.test(name)) out.push({ name, h, dir });
+      else if (h.kind === 'directory' && depth < 2) await phListImages(h, depth + 1, out);
+    }
+    return out;
+  }
+  async function importPhotos(list, opts) {
+    opts = opts || {};
+    const items = Array.from(list || []).map(x => (x && x.f) ? x : { f: x }).filter(x => /\.(jpe?g|png|webp|gif|bmp)$/i.test(x.f.name) || (x.f.type || '').startsWith('image/'));
     const report = document.getElementById('photosReport');
-    if (!files.length) { report.textContent = 'Aucune image trouvée dans la sélection.'; return; }
-    report.textContent = 'Import en cours…';
+    if (!items.length) { report.textContent = 'Aucune image trouvée dans la sélection.'; return; }
+    report.textContent = 'Import en cours… (' + items.length + ' photo(s))';
+    if (!opts.noMirror && PHDIR.h) await phPerm(true);
     const mats = new Set(appState.students.map(st => String(st.matricule || '').trim().toLowerCase()));
     appState.photos = appState.photos || {};
-    let ok = 0; const missing = [];
-    for (const f of files) {
-      const base = f.name.replace(/\.[^.]+$/, '').trim().toLowerCase();
+    let ok = 0, saved = 0, renamed = 0, rfail = 0; const missing = [];
+    for (const it of items) {
+      const f = it.f, base = f.name.replace(/\.[^.]+$/, '').trim(), key = base.toLowerCase(), ext = ((f.name.match(/\.([^.]+)$/) || [])[1] || 'jpg').toLowerCase();
       try {
-        appState.photos[base] = await resizePhoto(f);
-        if (mats.has(base)) ok++; else missing.push(f.name);
+        appState.photos[key] = await resizePhoto(f);
+        if (mats.has(key)) ok++; else missing.push(f.name);
+        if (!opts.noMirror && PHDIR.h && await mirrorPhoto(key, f, ext)) saved++;
+        const newName = phUpper(base) + '.' + ext;
+        if (!opts.noRename && it.h && it.dir && f.name !== newName) {
+          try { if (await phRename(it.dir, it.h, f.name, newName)) renamed++; } catch (e) { rfail++; }
+        }
       } catch (err) { missing.push(f.name + ' (illisible)'); }
     }
     try { saveState(false); } catch (err) { alert("Mémoire pleine : certaines photos n'ont pas pu être enregistrées."); }
-    report.innerHTML = `<strong>${ok}</strong> photo(s) attribuée(s).` + (missing.length ? ` <span style="color:var(--danger);">${missing.length} fichier(s) sans élève pour l'instant (conservés : la photo s'affichera dès qu'un élève aura ce matricule) : ${esc(missing.slice(0, 8).join(', '))}${missing.length > 8 ? '…' : ''}</span>` : '');
+    const hasHandle = items.some(x => x.h);
+    report.innerHTML = `<strong>${ok}</strong> photo(s) attribuée(s).`
+      + (PHDIR.h && !opts.noMirror ? ` ${saved} copiée(s) dans le dossier « ${esc(PHDIR.h.name)} ».` : (!opts.noMirror ? ' <span style="color:var(--muted);">(aucun dossier d\'enregistrement choisi : copie non faite)</span>' : ''))
+      + (!opts.noRename ? (hasHandle ? ` ${renamed} fichier(s) d'origine renommé(s) en majuscules${rfail ? ', <span style="color:var(--danger);">' + rfail + ' non renommé(s)</span>' : ''}.` : ' <span style="color:var(--muted);">(renommage des fichiers d\'origine impossible avec ce navigateur : utilisez Chrome ou Edge sur ordinateur)</span>') : '')
+      + (missing.length ? ` <span style="color:var(--danger);">${missing.length} fichier(s) sans élève pour l'instant (conservés : la photo s'affichera dès qu'un élève aura ce matricule) : ${esc(missing.slice(0, 8).join(', '))}${missing.length > 8 ? '…' : ''}</span>` : '');
     if (currentTab === 'BULLETIN') renderBulletin();
+    renderPhotoMgr();
   }
-  document.getElementById('btnPhotosFolder').addEventListener('click', () => document.getElementById('photosFolder').click());
+  async function importAllPhotosOneClick() {
+    if (window.showDirectoryPicker) {
+      try {
+        const dir = await showDirectoryPicker({ mode: 'readwrite', id: 'photossource' });
+        document.getElementById('photosReport').textContent = 'Lecture du dossier…';
+        const found = await phListImages(dir, 0, []), items = [];
+        for (const x of found) { try { items.push({ f: await x.h.getFile(), h: x.h, dir: x.dir }); } catch (e) {} }
+        return importPhotos(items);
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        /* dossier refusé par le navigateur : repli sur la sélection classique */
+      }
+    }
+    document.getElementById('photosFolder').click();
+  }
+  document.getElementById('btnPhotosFolder').addEventListener('click', importAllPhotosOneClick);
   document.getElementById('btnPhotosFiles').addEventListener('click', () => document.getElementById('photosFiles').click());
   ['photosFolder', 'photosFiles'].forEach(id => document.getElementById(id).addEventListener('change', (e) => { importPhotos(e.target.files).then(() => { e.target.value = ''; }); }));
+  document.getElementById('btnPhotosDest').addEventListener('click', async () => {
+    if (!window.showDirectoryPicker) return phDirInfo();
+    try {
+      const h = await showDirectoryPicker({ mode: 'readwrite', id: 'photosdest' });
+      PHDIR.h = h; await idbDo('readwrite', s => s.put(h, 'dest')); phDirInfo();
+    } catch (e) { if (!e || e.name !== 'AbortError') phDirInfo('<span style="color:var(--danger);">Ce dossier est refusé par le navigateur : créez un dossier (ex. « PHOTOS ELEVES » sur le Bureau) et choisissez-le.</span>'); }
+  });
+  document.getElementById('btnPhotosSaveAll').addEventListener('click', async () => {
+    const rep = document.getElementById('photosReport');
+    if (!PHDIR.h) { rep.innerHTML = '<span style="color:var(--danger);">Choisissez d\'abord le dossier d\'enregistrement.</span>'; return; }
+    if (!(await phPerm(true))) { rep.innerHTML = '<span style="color:var(--danger);">Autorisation refusée pour ce dossier.</span>'; return; }
+    const keys = Object.keys(appState.photos || {}); let n = 0;
+    rep.textContent = 'Enregistrement de ' + keys.length + ' photo(s)…';
+    for (const k of keys) if (await mirrorPhoto(k, appState.photos[k], 'jpg')) n++;
+    rep.innerHTML = `<strong>${n}</strong> / ${keys.length} photo(s) enregistrée(s) dans « ${esc(PHDIR.h.name)} ».`;
+  });
+  document.getElementById('btnPhotosRestore').addEventListener('click', async () => {
+    const rep = document.getElementById('photosReport');
+    if (!PHDIR.h) { rep.innerHTML = '<span style="color:var(--danger);">Choisissez d\'abord le dossier d\'enregistrement.</span>'; return; }
+    if (!(await phPerm(true))) { rep.innerHTML = '<span style="color:var(--danger);">Autorisation refusée pour ce dossier.</span>'; return; }
+    const found = await phListImages(PHDIR.h, 0, []), items = [];
+    for (const x of found) { try { items.push({ f: await x.h.getFile() }); } catch (e) {} }
+    importPhotos(items, { noRename: true, noMirror: true });
+  });
+  if (window.indexedDB) idbDo('readonly', s => s.get('dest')).then(h => { if (h) PHDIR.h = h; phDirInfo(); }).catch(() => phDirInfo());
+  else phDirInfo();
 
   document.getElementById('sheetCard').addEventListener('change', (e) => {
     if (e.target.id !== 'esPhoto') return;
@@ -7317,7 +7428,7 @@ let pendingPhoto = null;
       naissance: v('esNaissance'), lieuNaissance: v('esLieu'), adresse: v('esAdresse'), pere: v('esPere'), mere: v('esMere'), contact: v('esContact') });
     appState.photos = appState.photos || {};
     const pkey = matricule.toLowerCase();
-    if (pendingPhoto) { stu.photo = pendingPhoto; appState.photos[pkey] = pendingPhoto; }
+    if (pendingPhoto) { stu.photo = pendingPhoto; appState.photos[pkey] = pendingPhoto; mirrorPhoto(pkey, pendingPhoto); }
     else if (document.getElementById('esPhotoDel') && document.getElementById('esPhotoDel').checked) { delete stu.photo; delete appState.photos[pkey]; }
     pendingPhoto = null;
     saveState(false);
@@ -7692,6 +7803,7 @@ let pendingPhoto = null;
     });
     SYNC_KEYS.forEach(k => { if (appState[k] !== undefined) d['key_' + k] = JSON.stringify(appState[k]); });
     Object.keys(SYNC_DICTS).forEach(k => Object.keys(appState[k] || {}).forEach(sub => { d[SYNC_DICTS[k] + '_' + sub] = JSON.stringify(appState[k][sub]); }));
+    Object.keys(appState.photos || {}).forEach(k => { if (!/[\/]/.test(k) && !/^__.*__$/.test(k) && k !== '.' && k !== '..') d['pho_' + k] = JSON.stringify(appState.photos[k]); });
     return d;
   }
   function applyRemoteDoc(id, json) {
