@@ -636,6 +636,10 @@
     <div class="flex-between no-print" style="margin-bottom: 0.75rem;">
       <div>
         <h2 style="font-size: 1.05rem;">Grille de saisie : <span id="currentMatiereTitle" style="color:var(--primary);">Mathématiques (Coefficient 4)</span></h2>
+        <div class="no-print hidden" id="compoTitleBox" style="margin:8px 0; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <label for="compoTitleSel" style="margin:0; font-size:0.85rem;"><strong>Titre de la note :</strong></label>
+          <select id="compoTitleSel" style="max-width:300px;"></select>
+        </div>
         <div class="no-print" id="notesImportBox" style="margin:8px 0;">
           <input type="file" id="notesImpFile" accept=".xlsx,.xls,.csv" class="hidden" />
           <button type="button" class="btn btn-outline" id="btnNotesImp" style="padding:5px 10px; font-size:0.8rem;">📥 Importer des notes (Excel / CSV)</button>
@@ -2692,11 +2696,7 @@ return r('./index');})();
   if (warn) warn.style.display = 'none';
 
   const INITIAL_DATA = {
-    anciens: [
-      { matricule: '25-014', prenom: 'Aminata', nomFamille: 'Konaté', sexe: 'F', naissance: '2013-04-12', lieuNaissance: 'Conakry', adresse: 'Ratoma, Conakry', pere: 'Mamadou Konaté', mere: 'Fanta Camara', contact: '+224 620 00 00 01', classe: 'CM2' },
-      { matricule: '25-021', prenom: 'Ibrahima', nomFamille: 'Soumah', sexe: 'M', naissance: '2010-09-03', lieuNaissance: 'Kindia', adresse: 'Kaloum, Conakry', pere: 'Sékou Soumah', mere: 'Hawa Diallo', contact: '+224 621 00 00 02', classe: '10ème Année A' },
-      { matricule: '25-033', prenom: 'Mariam', nomFamille: 'Traoré', sexe: 'F', naissance: '2011-01-25', lieuNaissance: 'Labé', adresse: 'Matoto, Conakry', pere: 'Alpha Traoré', mere: 'Kadiatou Bah', contact: '+224 622 00 00 03', classe: '10ème Année A' }
-    ],
+    anciens: [],
     cycle: 'COLLEGE',
     classe: '10ème Année A',
     periode: 'S1',
@@ -2707,59 +2707,8 @@ return r('./index');})();
       { nom: 'Moyenne Section', cycle: 'PRIMAIRE', niveau: 'PRESCOLAIRE' },
       { nom: 'Grande Section', cycle: 'PRIMAIRE', niveau: 'PRESCOLAIRE' }
     ],
-    subjects: {
-      PRIMAIRE: [
-        { id: 'p1', nom: 'Calcul / Arithmétique', coef: 2 },
-        { id: 'p2', nom: 'Lecture & Écriture', coef: 2 },
-        { id: 'p3', nom: 'Sciences d Observation', coef: 1 },
-        { id: 'p4', nom: 'Histoire - Géographie', coef: 1 }
-      ],
-      COLLEGE: [
-        { id: 'c1', nom: 'Mathématiques', coef: 4 },
-        { id: 'c2', nom: 'Physique - Chimie', coef: 3 },
-        { id: 'c3', nom: 'Français', coef: 3 },
-        { id: 'c4', nom: 'Biologie / SVT', coef: 2 },
-        { id: 'c5', nom: 'Anglais', coef: 2 }
-      ]
-    },
-    students: [
-      {
-        id: 1, matricule: '26-001', classe: '10ème Année A', nom: 'Diallo Mamadou', total: 2500000, paye: 2500000, absences: 0,
-        notes: {
-          p1: { n10: 8.5 }, p2: { n10: 8.0 }, p3: { n10: 7.5 }, p4: { n10: 9.0 },
-          c1: { cours: 15, compo: 16 }, c2: { cours: 14, compo: 15 }, c3: { cours: 13, compo: 14 }, c4: { cours: 16, compo: 15 }, c5: { cours: 14, compo: 14 }
-        }
-      },
-      {
-        id: 2, matricule: '26-002', classe: '10ème Année A', nom: 'Camara Fatoumata', total: 2500000, paye: 1500000, absences: 1,
-        notes: {
-          p1: { n10: 9.0 }, p2: { n10: 8.5 }, p3: { n10: 8.5 }, p4: { n10: 8.0 },
-          c1: { cours: 16, compo: 17.5 }, c2: { cours: 15, compo: 16 }, c3: { cours: 15, compo: 15 }, c4: { cours: 14, compo: 16 }, c5: { cours: 16, compo: 17 }
-        }
-      },
-      {
-        id: 3, matricule: '26-003', classe: '10ème Année A', nom: 'Bah Ibrahim', total: 2500000, paye: 1000000, absences: 3,
-        notes: {
-          p1: { n10: 6.5 }, p2: { n10: 6.0 }, p3: { n10: 5.5 }, p4: { n10: 7.0 },
-          c1: { cours: 10.5, compo: 9.5 }, c2: { cours: 11, compo: 10 }, c3: { cours: 12, compo: 11.5 }, c4: { cours: 10, compo: 11 }, c5: { cours: 11, compo: 10 }
-        }
-      },
-      {
-        id: 4, matricule: '26-004', classe: '10ème Année A', nom: 'Sylla Aïssatou', total: 2500000, paye: 2000000, absences: 0,
-        notes: {
-          p1: { n10: 7.5 }, p2: { n10: 8.0 }, p3: { n10: 7.0 }, p4: { n10: 7.5 },
-          c1: { cours: 13.5, compo: 14 }, c2: { cours: 12.5, compo: 13 }, c3: { cours: 14, compo: 14.5 }, c4: { cours: 13, compo: 13.5 }, c5: { cours: 15, compo: 14 }
-        }
-      },
-      {
-        id: 5, matricule: '26-005', classe: 'CM2', nom: 'Bangoura Mariama', total: 2500000, paye: 2500000, absences: 0,
-        notes: { p1: { n10: 9.0 }, p2: { n10: 8.5 }, p3: { n10: 8.0 }, p4: { n10: 9.0 } }
-      },
-      {
-        id: 6, matricule: '26-006', classe: 'CM2', nom: 'Keita Sékou', total: 2500000, paye: 1250000, absences: 2,
-        notes: { p1: { n10: 6.5 }, p2: { n10: 7.0 }, p3: { n10: 6.0 }, p4: { n10: 7.5 } }
-      }
-    ]
+    subjects: { PRIMAIRE: [], COLLEGE: [] },
+    students: []
   };
 
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -2922,7 +2871,7 @@ return r('./index');})();
         if (appState.classes.some(c => c.nom.toLowerCase() === nm.toLowerCase())) return;
         appState.classes.push({ nom: nm, cycle: 'PRIMAIRE', niveau: 'PRESCOLAIRE' });
         appState.subjects = appState.subjects || {}; appState.fees = appState.fees || {};
-        if (!appState.subjects[nm]) appState.subjects[nm] = [{ id: 'ps1', nom: 'Langage', coef: 1 }, { id: 'ps2', nom: 'Graphisme et écriture', coef: 1 }, { id: 'ps3', nom: 'Éveil et découverte', coef: 1 }, { id: 'ps4', nom: 'Activités manuelles', coef: 1 }, { id: 'ps5', nom: 'Éducation physique', coef: 1 }];
+        if (!appState.subjects[nm]) appState.subjects[nm] = [];
         if (!appState.fees[nm]) appState.fees[nm] = clone(DEFAULT_FEES.PRIMAIRE);
       });
     }
@@ -2970,8 +2919,24 @@ return r('./index');})();
     }
     appState.classes.forEach(c => { if (!Array.isArray(appState.subjects[c.nom])) appState.subjects[c.nom] = []; });
 
+    // Suppression (une seule fois) des élèves et matières d'exemple fournis par défaut
+    if (!appState.demoPurgeV1) {
+      appState.demoPurgeV1 = true;
+      const DEMO = { '26-001': 'diallo', '26-002': 'camara', '26-003': 'bah', '26-004': 'sylla', '26-005': 'bangoura', '26-006': 'keita' };
+      const isDemo = st => { const f = DEMO[String(st.matricule || '').trim()]; return !!f && String(st.nom || '').toLowerCase().includes(f) && !st.photo; };
+      const real = appState.students.filter(st => !isDemo(st));
+      appState.students = real;
+      const DS = { p1: 'Calcul / Arithmétique', p2: 'Lecture & Écriture', p3: 'Sciences d Observation', p4: 'Histoire - Géographie', c1: 'Mathématiques', c2: 'Physique - Chimie', c3: 'Français', c4: 'Biologie / SVT', c5: 'Anglais', ps1: 'Langage', ps2: 'Graphisme et écriture', ps3: 'Éveil et découverte', ps4: 'Activités manuelles', ps5: 'Éducation physique' };
+      const used = id => real.some(st => Object.keys(st.periodes || {}).some(pid => { const n = (st.periodes[pid] || {})[id]; return n && Object.values(n).some(v => v !== '' && v !== null && v !== undefined && !isNaN(parseFloat(v))); }));
+      Object.keys(appState.subjects || {}).forEach(cl => {
+        if (!Array.isArray(appState.subjects[cl])) return;
+        appState.subjects[cl] = appState.subjects[cl].filter(sb => !(DS[sb.id] && String(sb.nom).trim() === DS[sb.id] && !used(sb.id)));
+      });
+      appState.archives = (appState.archives || []).filter(a => !(a.id === 'a_seed' && (a.students || []).every(x => ['25-014', '25-021', '25-033'].includes(String(x.matricule)))));
+    }
     if (!Array.isArray(appState.archives)) {
       const old = Array.isArray(appState.anciens) ? appState.anciens : clone(INITIAL_DATA.anciens);
+      if (!old.length) { appState.archives = []; delete appState.anciens; } else
       appState.archives = [{
         id: 'a_seed', annee: '2025-2026', date: '', partial: true, classes: [], subjects: {}, fees: {},
         students: old.map((o, i) => ({ id: i + 1, matricule: o.matricule, prenom: o.prenom || '', nomFamille: o.nomFamille || o.nom || '', nom: ((o.prenom || '') + ' ' + (o.nomFamille || o.nom || '')).trim(), sexe: o.sexe || '', naissance: o.naissance || '', lieuNaissance: o.lieuNaissance || '', adresse: o.adresse || '', pere: o.pere || '', mere: o.mere || '', contact: o.contact || '', classe: o.classe || '', typeInsc: 'INSCRIPTION', paiements: [], absences: 0, notes: {} }))
@@ -3917,6 +3882,15 @@ return r('./index');})();
   const noCoursClass = c => /^10(è|e)me\s*A$/i.test(String(c || '').trim()) || /termin/i.test(String(c || ''));
   const monthVal = v => (v === undefined || v === null || v === '' || isNaN(parseFloat(v))) ? null : parseFloat(v);
   const cmFor = (sub, pid) => { const c = (sub && sub.cm && sub.cm[pid]) || []; return [0, 1, 2].map(i => (c[i] === undefined || c[i] === '' || isNaN(parseFloat(c[i]))) ? 1 : parseFloat(c[i])); };
+  // Titre de la note de composition (10ème A et 6ème A) : Composition / Test du mois de … / Composition du 1er ou 2ème semestre
+  const compoTitleOn = c => /^(10|6)(è|e)me\s*A$/i.test(String(c || '').trim());
+  const compoTitleOptions = () => ['Composition'].concat(MOIS.map(m => 'Test du mois de ' + m), ['Composition du 1er semestre', 'Composition du 2ème semestre']);
+  function compoLabel(classe, pid) {
+    classe = classe || appState.classe; pid = pid || appState.periode;
+    if (!compoTitleOn(classe) || pid === 'AN') return 'Compo';
+    const t = ((appState.compoTitle || {})[classe] || {})[pid];
+    return t || 'Compo';
+  }
   function calcNote(n, cycle, cm, noC) {
     if (cycle === 'PRIMAIRE') return { moy: parseFloat(n.n10) || 0 };
     if (noC) { const compo = parseFloat(n.compo) || 0; return { cours: 0, compo, moy: compo, mv: [null, null, null], noC: true }; }
@@ -4003,14 +3977,24 @@ return r('./index');})();
 
     const head = document.getElementById('notesHead');
     const body = document.getElementById('notesBody');
+    {
+      const box = document.getElementById('compoTitleBox'), sel = document.getElementById('compoTitleSel');
+      const show = compoTitleOn(appState.classe) && appState.periode !== 'AN' && cycle !== 'PRIMAIRE';
+      box.classList.toggle('hidden', !show); box.style.display = show ? 'flex' : 'none';
+      if (show) {
+        const cur = compoLabel() === 'Compo' ? 'Composition' : compoLabel();
+        sel.innerHTML = compoTitleOptions().map(o => `<option ${o === cur ? 'selected' : ''}>${esc(o)}</option>`).join('');
+        sel.disabled = !editable;
+      }
+    }
 
     if (appState.periode === 'AN') { renderNotesAnnual(sub, cycle, head, body); return; }
     if (cycle === 'PRIMAIRE') {
       head.innerHTML = `<tr><th>Matricule</th><th>Élève</th><th class="text-center">Note (/10)</th><th class="text-center">Coef</th><th class="text-right highlight-amber">Points Pondérés</th></tr>`;
     } else {
       const mi = SEM_MOIS[appState.periode] || SEM_MOIS.S1, cmv = cmFor(sub, appState.periode), coefEd = editable && !(currentUser && currentUser.role === 'PROF');
-      if (noCoursClass(appState.classe)) head.innerHTML = `<tr><th>Matricule</th><th>Élève</th><th class="text-center">Compo (/20)</th><th class="text-center highlight-green">Moy. Matière</th><th class="text-center">Coef</th><th class="text-right highlight-amber">Points Pondérés</th></tr>`;
-      else head.innerHTML = `<tr><th rowspan="2">Matricule</th><th rowspan="2">Élève</th>${mi.map(i => `<th class="text-center">${MOIS[i]} (/20)</th>`).join('')}<th class="text-center" rowspan="2">Moy. de cours</th><th class="text-center" rowspan="2">Compo (/20)</th><th class="text-center highlight-green" rowspan="2">Moy. Matière (/20)</th><th class="text-center" rowspan="2">Coef</th><th class="text-right highlight-amber" rowspan="2">Points Pondérés</th></tr><tr>${mi.map((i, k) => `<th class="text-center" style="font-weight:600;font-size:0.72rem;">Coef du mois ${coefEd ? `<input type="number" min="0" step="0.5" data-mcoef="${k}" value="${cmv[k]}" style="width:54px;text-align:center;" />` : cmv[k]}</th>`).join('')}</tr>`;
+      if (noCoursClass(appState.classe)) head.innerHTML = `<tr><th>Matricule</th><th>Élève</th><th class="text-center">${esc(compoLabel())} (/20)</th><th class="text-center highlight-green">Moy. Matière</th><th class="text-center">Coef</th><th class="text-right highlight-amber">Points Pondérés</th></tr>`;
+      else head.innerHTML = `<tr><th rowspan="2">Matricule</th><th rowspan="2">Élève</th>${mi.map(i => `<th class="text-center">${MOIS[i]} (/20)</th>`).join('')}<th class="text-center" rowspan="2">Moy. de cours</th><th class="text-center" rowspan="2">${esc(compoLabel())} (/20)</th><th class="text-center highlight-green" rowspan="2">Moy. Matière (/20)</th><th class="text-center" rowspan="2">Coef</th><th class="text-right highlight-amber" rowspan="2">Points Pondérés</th></tr><tr>${mi.map((i, k) => `<th class="text-center" style="font-weight:600;font-size:0.72rem;">Coef du mois ${coefEd ? `<input type="number" min="0" step="0.5" data-mcoef="${k}" value="${cmv[k]}" style="width:54px;text-align:center;" />` : cmv[k]}</th>`).join('')}</tr>`;
     }
 
     body.innerHTML = classStudents().map(st => {
@@ -4171,7 +4155,7 @@ return r('./index');})();
         <td></td>
       </tr>`;
     } else {
-      bHead.innerHTML = `<tr><th>Matières</th><th class="text-center">Cours (/20)</th><th class="text-center">Compo (/20)</th><th class="text-center">Moyenne (/20)</th><th class="text-center">Coef</th><th class="text-center">Moy. Pondérée</th><th>Appréciation</th></tr>`;
+      bHead.innerHTML = `<tr><th>Matières</th><th class="text-center">Cours (/20)</th><th class="text-center">${esc(compoLabel())} (/20)</th><th class="text-center">Moyenne (/20)</th><th class="text-center">Coef</th><th class="text-center">Moy. Pondérée</th><th>Appréciation</th></tr>`;
       bBody.innerHTML = bul.rows.map(r => `<tr>
         <td><strong>${r.nom}</strong></td>
         <td class="text-center">${r.noC ? '—' : r.cours.toFixed(3)}</td>
@@ -5647,8 +5631,9 @@ return r('./index');})();
   function notesImpCols() {
     const cyc = appState.cycle, pid = appState.periode;
     if (cyc === 'PRIMAIRE') return { keys: ['n10'], heads: ['Note'] };
+    if (noCoursClass(appState.classe)) return { keys: ['compo'], heads: [compoLabel()] };
     const mi = SEM_MOIS[pid] || SEM_MOIS.S1;
-    return { keys: ['m1', 'm2', 'm3', 'compo'], heads: [MOIS[mi[0]], MOIS[mi[1]], MOIS[mi[2]], 'Compo'] };
+    return { keys: ['m1', 'm2', 'm3', 'compo'], heads: [MOIS[mi[0]], MOIS[mi[1]], MOIS[mi[2]], compoLabel()] };
   }
   function importNotesRows(rows) {
     const msg = document.getElementById('notesImpMsg'), pid = appState.periode, cyc = appState.cycle;
@@ -5692,6 +5677,12 @@ return r('./index');})();
   document.getElementById('btnGoNotesImp').addEventListener('click', () => {
     setTab('NOTES');
     setTimeout(() => { const bx = document.getElementById('notesImportBox'); if (bx) { bx.scrollIntoView({ block: 'center' }); bx.style.outline = '2px solid var(--primary)'; setTimeout(() => bx.style.outline = '', 2500); } }, 150);
+  });
+  document.getElementById('compoTitleSel').addEventListener('change', (e) => {
+    appState.compoTitle = appState.compoTitle || {};
+    (appState.compoTitle[appState.classe] = appState.compoTitle[appState.classe] || {})[appState.periode] = e.target.value;
+    saveState(false); renderNotes();
+    if (typeof renderBulletin === 'function' && currentTab === 'BULLETIN') renderBulletin();
   });
   document.getElementById('btnNotesImp').addEventListener('click', () => document.getElementById('notesImpFile').click());
   document.getElementById('notesImpFile').addEventListener('change', async (ev) => {
@@ -7776,7 +7767,7 @@ let pendingPhoto = null;
 
   // ===== Synchronisation Firebase (hors ligne / en ligne) =====
   const SYNC_CFG_KEY = 'erp_sync_cfg', SYNC_META_KEY = 'erp_sync_meta';
-  const SYNC_KEYS = ['classes', 'subjects', 'fees', 'direction', 'presenceCfg', 'employes', 'edt', 'rolePerms', 'profsPublic', 'anneeDebut'];
+  const SYNC_KEYS = ['classes', 'subjects', 'fees', 'direction', 'presenceCfg', 'employes', 'edt', 'rolePerms', 'profsPublic', 'anneeDebut', 'compoTitle'];
   const SYNC_DICTS = { presence: 'pres', paie: 'paie', depenses: 'dep', gouv: 'gov', satisf: 'sat', dipl: 'dip', sigs: 'sig' };
   const SDK = 'https://www.gstatic.com/firebasejs/9.23.0/';
   const sync = { cfg: null, db: null, remote: new Map(), meta: {}, lct: {}, unsub: null, timer: null, running: false, again: false, mode: null, applying: false, pendingRender: false, state: 'off' };
