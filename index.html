@@ -2698,11 +2698,10 @@ return r('./index');})();
   const INITIAL_DATA = {
     anciens: [],
     cycle: 'COLLEGE',
-    classe: '10ème Année A',
+    classe: '10ème A',
     periode: 'S1',
     classes: [
-      { nom: '10ème Année A', cycle: 'COLLEGE' },
-      { nom: 'CM2', cycle: 'PRIMAIRE' },
+      { nom: '10ème A', cycle: 'COLLEGE' },
       { nom: 'Petite Section', cycle: 'PRIMAIRE', niveau: 'PRESCOLAIRE' },
       { nom: 'Moyenne Section', cycle: 'PRIMAIRE', niveau: 'PRESCOLAIRE' },
       { nom: 'Grande Section', cycle: 'PRIMAIRE', niveau: 'PRESCOLAIRE' }
@@ -2783,9 +2782,9 @@ return r('./index');})();
   const DEFAULT_USERS = [
     { id: 'u1', username: 'admin@ecole.gn',         nom: 'Administrateur',             role: 'ADMIN',     pwd: hashPwd('admin123'),     statut: 'actif', affect: [], eleves: [] },
     { id: 'u2', username: 'direction@ecole.gn',     nom: 'La Direction',               role: 'DIRECTION', pwd: hashPwd('direction123'), statut: 'actif', affect: [], eleves: [] },
-    { id: 'u3', username: 'soumah@ecole.gn',        nom: 'M. Soumah',                  role: 'PROF',      pwd: hashPwd('prof123'),      statut: 'actif', affect: [{ classe: '10ème Année A', subId: 'c1' }], eleves: [] },
-    { id: 'u4', username: 'toure@ecole.gn',         nom: 'M. Touré',                   role: 'PROF',      pwd: hashPwd('prof123'),      statut: 'actif', affect: [{ classe: '10ème Année A', subId: 'c2' }], eleves: [] },
-    { id: 'u5', username: 'barry@ecole.gn',         nom: 'Mme Barry',                  role: 'PROF',      pwd: hashPwd('prof123'),      statut: 'actif', affect: [{ classe: 'CM2', subId: 'p1' }, { classe: 'CM2', subId: 'p2' }, { classe: 'CM2', subId: 'p3' }, { classe: 'CM2', subId: 'p4' }], eleves: [] },
+    { id: 'u3', username: 'soumah@ecole.gn',        nom: 'M. Soumah',                  role: 'PROF',      pwd: hashPwd('prof123'),      statut: 'actif', affect: [], eleves: [] },
+    { id: 'u4', username: 'toure@ecole.gn',         nom: 'M. Touré',                   role: 'PROF',      pwd: hashPwd('prof123'),      statut: 'actif', affect: [], eleves: [] },
+    { id: 'u5', username: 'barry@ecole.gn',         nom: 'Mme Barry',                  role: 'PROF',      pwd: hashPwd('prof123'),      statut: 'actif', affect: [], eleves: [] },
     { id: 'u6', username: 'mamadou@ecole.gn',       nom: 'Diallo Mamadou',             role: 'ELEVE',     pwd: hashPwd('eleve123'),     statut: 'actif', affect: [], eleves: [1] },
     { id: 'u7', username: 'parent.camara@ecole.gn', nom: 'Parent de Camara Fatoumata', role: 'PARENT',    pwd: hashPwd('parent123'),    statut: 'actif', affect: [], eleves: [2] }
   ];
@@ -2888,9 +2887,9 @@ return r('./index');})();
     appState.rolePerms.ADMIN = Object.keys(PERM_LABELS); // l'administrateur garde toujours tous les droits
 
     if (!Array.isArray(appState.classes) || !appState.classes.length) {
-      const cur = appState.classe || '10ème Année A';
+      const cur = appState.classe || '10ème A';
       appState.classes = [{ nom: cur, cycle: appState.cycle || 'COLLEGE' }];
-      const other = appState.classes[0].cycle === 'PRIMAIRE' ? { nom: '10ème Année A', cycle: 'COLLEGE' } : { nom: 'CM2', cycle: 'PRIMAIRE' };
+      const other = appState.classes[0].cycle === 'PRIMAIRE' ? { nom: '10ème A', cycle: 'COLLEGE' } : { nom: '6ème A', cycle: 'PRIMAIRE' };
       if (other.nom !== cur) appState.classes.push(other);
     }
     appState.students.forEach(st => { if (!st.classe) st.classe = appState.classes[0].nom; });
@@ -2919,6 +2918,18 @@ return r('./index');})();
     }
     appState.classes.forEach(c => { if (!Array.isArray(appState.subjects[c.nom])) appState.subjects[c.nom] = []; });
 
+    // Suppression (une seule fois) des classes d'exemple vides : « 10ème Année A » et « CM2 »
+    if (!appState.demoClassV1) {
+      appState.demoClassV1 = true;
+      ['10ème Année A', 'CM2'].forEach(nm => {
+        if (appState.students.some(x => x.classe === nm) || appState.classes.length < 2) return;
+        appState.classes = appState.classes.filter(c => c.nom !== nm);
+        [appState.subjects, appState.fees].forEach(o => { if (o) delete o[nm]; });
+        (appState.users || []).forEach(u => { if (Array.isArray(u.affect)) u.affect = u.affect.filter(a => a.classe !== nm); });
+        if (appState.classe === nm) { const nx = appState.classes.find(c => appState.students.some(x => x.classe === c.nom)) || appState.classes.find(c => !c.niveau) || appState.classes[0]; appState.classe = nx ? nx.nom : ''; }
+      });
+      const cc = appState.classes.find(c => c.nom === appState.classe); if (cc) appState.cycle = cc.cycle;
+    }
     // Suppression (une seule fois) des élèves et matières d'exemple fournis par défaut
     if (!appState.demoPurgeV1) {
       appState.demoPurgeV1 = true;
@@ -5907,8 +5918,10 @@ return r('./index');})();
     if (isPresco(classe)) return 'Préscolaire';
     if (c && c.cycle === 'PRIMAIRE') return 'Primaire';
     const n = parseInt((String(classe).match(/\d+/) || [0])[0]);
-    if (/^\s*t(erm|le)/i.test(classe) || n >= 11) return 'Lycée';
-    return n >= 7 ? 'Collège' : 'Secondaire';
+    if (/^\s*(t(erm|le)|second|premi)/i.test(classe) || n >= 11) return 'Lycée';
+    if (n >= 7) return 'Collège';
+    if (n >= 1) return 'Primaire';   // 1ère à 6ème année
+    return c && c.cycle === 'COLLEGE' ? 'Collège' : 'Primaire';
   }
   // ===== Tableau d'honneur =====
   // Appréciations selon la moyenne (sur 20) ; 19 et plus = la plus élogieuse, 10 et moins = la plus sobre
@@ -6047,7 +6060,7 @@ return r('./index');})();
         <div><label for="satPhoto">Photo ${ph ? '(déjà enregistrée)' : '(à ajouter)'}</label><input type="file" id="satPhoto" accept="image/*" ${edit ? '' : 'disabled'} /></div>
         <div><label for="satMotifSel">Motif (modèle)</label><select id="satMotifSel">${SAT_MOTIFS.map(m => `<option>${esc(m)}</option>`).join('')}</select></div>
         <div><label for="satDate">Date</label><input type="date" id="satDate" value="${todayISO()}" /></div>
-        <div><label for="satClasses">Classe(s) tenue(s)</label><input type="text" id="satClasses" value="${esc(cur ? empTeaching(cur).classes.join(', ') : '')}" placeholder="ex. 10ème Année A, 11ème Année B" /></div>
+        <div><label for="satClasses">Classe(s) tenue(s)</label><input type="text" id="satClasses" value="${esc(cur ? empTeaching(cur).classes.join(', ') : '')}" placeholder="ex. 10ème A, 11ème Année B" /></div>
         <div><label for="satMat">Matière(s) enseignée(s)</label><input type="text" id="satMat" value="${esc(cur ? empTeaching(cur).matieres.join(', ') : '')}" placeholder="ex. Mathématiques" /></div>
       </div>
       <div style="margin-top:8px;"><label for="satMotif">Motif (modifiable)</label><textarea id="satMotif" rows="2" style="width:100%;">${esc(SAT_MOTIFS[0])}</textarea></div>
