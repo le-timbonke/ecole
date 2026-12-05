@@ -3897,7 +3897,7 @@ return r('./index');})();
   // Titre de la note de composition (10ème A et 6ème A) : Composition / Test du mois de … / Composition du 1er ou 2ème semestre
   // « Test du mois de … » (10ème A et 6ème A) : périodes M0..M6 dans la même liste que les semestres
   const isTestPid = pid => /^M\d$/.test(String(pid || ''));
-  const TEST_PIDS = [0, 1, 2, 4, 5, 6].map(i => ({ id: 'M' + i, label: 'Composition du mois de ' + MOIS[i] }));
+  const TEST_PIDS = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => ({ id: 'M' + i, label: 'Composition du mois de ' + MOIS[i] }));
   const compoTitleOn = c => /^(10|6)(è|e)me\s*A$/i.test(String(c || '').trim());
   const compoTitleOptions = () => ['Composition'].concat(MOIS.map(m => 'Test du mois de ' + m), ['Composition du 1er semestre', 'Composition du 2ème semestre']);
   function compoLabel(classe, pid) {
