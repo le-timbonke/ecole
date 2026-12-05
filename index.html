@@ -870,7 +870,7 @@
       <h2 style="font-size: 1.05rem; margin-bottom: 1rem;">Classes &amp; frais de scolarité (GNF)</h2>
       <form id="formAddClass" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem;">
         <input type="text" id="newClassName" placeholder="Nom de la classe (ex. 6ème B)..." style="flex: 1; min-width: 180px;" required />
-        <select id="newClassCycle" style="width: 220px;"><option value="COLLEGE">Collège / Lycée (/20)</option><option value="PRIMAIRE">Primaire (/10)</option><option value="PRESCOLAIRE">Préscolaire (Petite / Moyenne / Grande Section)</option></select>
+        <select id="newClassCycle" style="width: 220px;"><option value="PRESCOLAIRE">Préscolaire (Crèche, Petite, Moyenne, Grande Section)</option><option value="PRIMAIRE">Primaire (1ère A à 6ème A, /10)</option><option value="COLLEGE">Collège (7ème A à 10ème A, /20)</option><option value="LYCEE">Lycée (11ème A à Terminale, /20)</option></select>
         <select id="newClassCopy" style="width: 240px;" title="Matières de la nouvelle classe"></select>
         <button type="submit" class="btn btn-dark">+ Créer la classe</button>
       </form>
@@ -2736,6 +2736,7 @@ return r('./index');})();
     periode: 'S1',
     classes: [
       { nom: '10ème A', cycle: 'COLLEGE' },
+      { nom: 'Crèche', cycle: 'PRIMAIRE', niveau: 'PRESCOLAIRE' },
       { nom: 'Petite Section', cycle: 'PRIMAIRE', niveau: 'PRESCOLAIRE' },
       { nom: 'Moyenne Section', cycle: 'PRIMAIRE', niveau: 'PRESCOLAIRE' },
       { nom: 'Grande Section', cycle: 'PRIMAIRE', niveau: 'PRESCOLAIRE' }
@@ -5935,12 +5936,12 @@ return r('./index');})();
   document.getElementById('dashTiles').addEventListener('click', (e) => { const t = e.target.closest('[data-go]'); if (t) setTab(t.dataset.go); });
   function isPresco(nom) {
     const c = appState.classes.find(x => x.nom === nom);
-    return c ? c.niveau === 'PRESCOLAIRE' : /section\s*$|^\s*(petite|moyenne|grande)\s+section/i.test(String(nom));
+    return (c && c.niveau === 'PRESCOLAIRE') || /section\s*$|^\s*(petite|moyenne|grande)\s+section|^\s*cr[èe]che/i.test(String(nom));
   }
   function classSub(nom) {
     const t = String(nom).toLowerCase();
     let m;
-    if (/petite/.test(t)) return 1; if (/moyenne/.test(t)) return 2; if (/grande/.test(t)) return 3;
+    if (/^\s*cr[èe]che/.test(t)) return 0; if (/petite/.test(t)) return 1; if (/moyenne/.test(t)) return 2; if (/grande/.test(t)) return 3;
     if ((m = t.match(/^\s*(cp|ce|cm)\s*(\d)?/))) return ({ cp: 10, ce: 20, cm: 30 })[m[1]] + (parseInt(m[2]) || 0);
     if (/^\s*t(erm|le)/.test(t)) return 13;
     m = t.match(/\d+/); return m ? parseInt(m[0]) : 99;
@@ -5952,14 +5953,14 @@ return r('./index');})();
     const sorted = arr.slice().sort((a, b) => (LEVEL_RANK[levelOf(a.nom)] - LEVEL_RANK[levelOf(b.nom)]) || (classSub(a.nom) - classSub(b.nom)) || a.nom.localeCompare(b.nom, 'fr', { numeric: true }));
     if (sorted.map(c => c.nom).join('|') !== before) sorted.forEach((c, i) => { arr[i] = c; });
   }
+  // Niveaux : Préscolaire (Crèche, Petite, Moyenne, Grande Section) • Primaire (1ère à 6ème) • Collège (7ème à 10ème) • Lycée (11ème à Terminale)
   function levelOf(classe) {
     const c = appState.classes.find(x => x.nom === classe);
     if (isPresco(classe)) return 'Préscolaire';
-    if (c && c.cycle === 'PRIMAIRE') return 'Primaire';
     const n = parseInt((String(classe).match(/\d+/) || [0])[0]);
-    if (/^\s*(t(erm|le)|second|premi)/i.test(classe) || n >= 11) return 'Lycée';
+    if (/termin/i.test(classe) || /^\s*(second|premi)/i.test(classe) || n >= 11) return 'Lycée';
     if (n >= 7) return 'Collège';
-    if (n >= 1) return 'Primaire';   // 1ère à 6ème année
+    if (n >= 1) return 'Primaire';
     return c && c.cycle === 'COLLEGE' ? 'Collège' : 'Primaire';
   }
   // ===== Tableau d'honneur =====
@@ -6670,7 +6671,10 @@ return r('./index');})();
     if (d.length === 9) d = '224' + d;
     return 'sms:+' + d + (/iP(hone|ad|od)/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(msg);
   }
-  function openSms(url) { const a = document.createElement('a'); a.href = url; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); }
+  // Le message est aussi copié dans le presse-papiers : si l'application SMS n'affiche pas le texte, il suffit de le coller
+  function copyBody(url) { try { const m = /[?&]body=(.*)$/.exec(url); if (m && navigator.clipboard) navigator.clipboard.writeText(decodeURIComponent(m[1])).catch(() => {}); } catch (e) {} }
+  document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href^="sms:"]'); if (a) copyBody(a.getAttribute('href')); });
+  function openSms(url) { copyBody(url); const a = document.createElement('a'); a.href = url; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); }
   let smsQ = 0, smsPQ = 0;
   // Écran « SMS un par un » : un grand bouton, le destinataire et le message affichés, compteur
   function smsQueue(items) {
@@ -6678,19 +6682,20 @@ return r('./index');})();
     let i = 0;
     const ov = document.createElement('div');
     ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:14px;';
-    ov.innerHTML = '<div style="background:#fff;color:#1a2b24;border-radius:16px;max-width:460px;width:100%;max-height:92vh;overflow:auto;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.4);"><div id="sqCount" style="font-weight:800;font-size:1.05rem;"></div><div id="sqWho" style="margin:8px 0 2px;font-weight:700;font-size:1.1rem;"></div><div id="sqTel" style="color:#5b6b64;font-size:.9rem;"></div><div id="sqMsg" style="white-space:pre-wrap;background:#f2f7f5;border-radius:10px;padding:10px;margin:10px 0;font-size:.85rem;max-height:30vh;overflow:auto;"></div><button type="button" id="sqGo" class="btn btn-primary" style="width:100%;padding:16px;font-size:1.1rem;">📱 Ouvrir le SMS</button><div style="display:flex;gap:8px;margin-top:10px;"><button type="button" id="sqPrev" class="btn btn-outline" style="flex:1;">◀ Précédent</button><button type="button" id="sqSkip" class="btn btn-outline" style="flex:1;">Passer ▶</button><button type="button" id="sqClose" class="btn btn-outline" style="flex:1;">Fermer</button></div><p style="font-size:.78rem;color:#5b6b64;margin-top:8px;">Dans l\'application SMS, appuyez sur « Envoyer », puis revenez ici : le parent suivant est déjà prêt.</p></div>';
+    ov.innerHTML = '<div style="background:#fff;color:#1a2b24;border-radius:16px;max-width:460px;width:100%;max-height:92vh;overflow:auto;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.4);"><div id="sqCount" style="font-weight:800;font-size:1.05rem;"></div><div id="sqWho" style="margin:8px 0 2px;font-weight:700;font-size:1.1rem;"></div><div id="sqTel" style="color:#5b6b64;font-size:.9rem;"></div><div id="sqMsg" style="white-space:pre-wrap;background:#f2f7f5;border-radius:10px;padding:10px;margin:10px 0;font-size:.85rem;max-height:30vh;overflow:auto;"></div><button type="button" id="sqGo" class="btn btn-primary" style="width:100%;padding:16px;font-size:1.1rem;">📱 Ouvrir le SMS</button><div style="display:flex;gap:8px;margin-top:10px;"><button type="button" id="sqPrev" class="btn btn-outline" style="flex:1;">◀ Précédent</button><button type="button" id="sqSkip" class="btn btn-outline" style="flex:1;">Passer ▶</button><button type="button" id="sqClose" class="btn btn-outline" style="flex:1;">Fermer</button></div><button type="button" id="sqAlt" class="btn btn-outline" style="width:100%;margin-top:8px;">Le message n\'apparaît pas ? Autre méthode</button><p style="font-size:.78rem;color:#5b6b64;margin-top:8px;">Dans l\'application SMS, appuyez sur « Envoyer », puis revenez ici : le parent suivant est déjà prêt. Le message est aussi copié automatiquement : si le champ est vide, maintenez le doigt dans le champ et choisissez « Coller ».</p></div>';
     document.body.appendChild(ov);
     const q = id => ov.querySelector('#' + id);
     function show() {
-      if (i >= items.length) { q('sqCount').textContent = '✔ Terminé'; q('sqWho').textContent = items.length + ' SMS ouvert(s)'; q('sqTel').textContent = ''; q('sqMsg').textContent = ''; q('sqGo').style.display = 'none'; q('sqSkip').style.display = 'none'; return; }
+      if (i >= items.length) { q('sqCount').textContent = '✔ Terminé'; q('sqWho').textContent = items.length + ' SMS ouvert(s)'; q('sqTel').textContent = ''; q('sqMsg').textContent = ''; q('sqGo').style.display = 'none'; q('sqSkip').style.display = 'none'; q('sqAlt').style.display = 'none'; return; }
       const it = items[i];
       q('sqCount').textContent = `SMS ${i + 1} sur ${items.length}`; q('sqWho').textContent = it.nom; q('sqTel').textContent = it.tel || ''; q('sqMsg').textContent = it.text;
-      q('sqGo').style.display = ''; q('sqSkip').style.display = '';
+      q('sqGo').style.display = ''; q('sqSkip').style.display = ''; q('sqAlt').style.display = '';
       q('sqGo').textContent = i + 1 < items.length ? '📱 Ouvrir le SMS puis passer au suivant' : '📱 Ouvrir le dernier SMS';
     }
     q('sqGo').onclick = () => { const it = items[i]; i++; openSms(it.url); setTimeout(show, 300); };
+    q('sqAlt').onclick = () => { const it = items[i]; if (!it) return; i++; openSms(it.url.replace(/^sms:/, 'smsto:')); setTimeout(show, 300); };
     q('sqSkip').onclick = () => { i++; show(); };
-    q('sqPrev').onclick = () => { if (i > 0) i--; q('sqGo').style.display = ''; q('sqSkip').style.display = ''; show(); };
+    q('sqPrev').onclick = () => { if (i > 0) i--; show(); };
     q('sqClose').onclick = () => ov.remove();
     show();
   }
@@ -7281,7 +7286,7 @@ return r('./index');})();
     if (!can('config')) return;
     const nom = document.getElementById('newClassName').value.trim();
     let cycle = document.getElementById('newClassCycle').value;
-    const presco = cycle === 'PRESCOLAIRE'; if (presco) cycle = 'PRIMAIRE';
+    const presco = cycle === 'PRESCOLAIRE'; if (presco) cycle = 'PRIMAIRE'; if (cycle === 'LYCEE') cycle = 'COLLEGE';
     if (!nom) return;
     if (appState.classes.some(c => c.nom.toLowerCase() === nom.toLowerCase())) return alert('Cette classe existe déjà.');
     const copyFrom = document.getElementById('newClassCopy').value;
