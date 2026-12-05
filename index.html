@@ -6933,7 +6933,7 @@ return r('./index');})();
         // Le profil est écrit tout de suite dans Firebase (et non plus seulement à la prochaine synchronisation) pour qu'il ne soit jamais perdu
         if (!sync.db) throw new Error('Connexion au serveur absente : réessayez dans un instant.');
         try { await sync.db.collection('profils').doc(uid).set(rec); }
-        catch (e5) { throw new Error("le compte de connexion existe mais le profil n'a pas pu être enregistré (" + ((e5 && e5.message) || 'erreur') + "). Vérifiez les règles Firestore, puis recommencez avec la même adresse et le même mot de passe."); }
+        catch (e5) { throw new Error(/permission|insufficient/i.test((e5 && (e5.code + ' ' + e5.message)) || '') ? "le compte de connexion a bien été créé, mais la règle Firestore « profils » refuse que l'administrateur crée le profil d'un autre utilisateur. Publiez le fichier de règles fourni (firestore.rules), puis recommencez avec la même adresse et le même mot de passe." : "le compte de connexion existe mais le profil n'a pas pu être enregistré (" + ((e5 && e5.message) || 'erreur') + "). Réessayez avec la même adresse et le même mot de passe."); }
         if (!appState.users.some(u => u.id === uid)) appState.users.push({ id: uid, ...rec });
         saveState(false);
         document.getElementById('formAddUser').reset();
