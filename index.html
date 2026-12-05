@@ -3704,7 +3704,7 @@ return r('./index');})();
   }
   function syncPeriodSelect() {
     const list = PERIODS[appState.cycle] || PERIODS.COLLEGE;
-    const monthly = compoTitleOn(appState.classe) && appState.cycle !== 'PRIMAIRE';
+    const monthly = compoTitleOn(appState.classe);
     const opts = (monthly ? TEST_PIDS : list).concat([ANNUEL]);
     if (!opts.some(p => p.id === appState.periode)) appState.periode = opts[0].id;
     const sel = document.getElementById('periodeSelect');
@@ -3926,7 +3926,7 @@ return r('./index');})();
     const pid = pidArg || appState.periode;
     if (pid === 'AN') {
       const sb = (appState.subjects[student.classe] || []).find(x => x.id === subId);
-      const plist = (compoTitleOn(student.classe) && cycle !== 'PRIMAIRE') ? TEST_PIDS : (PERIODS[cycle] || []);
+      const plist = compoTitleOn(student.classe) ? TEST_PIDS : (PERIODS[cycle] || []);
       const list = plist.map(p => ({ n: rawNote(student, p.id, subId), p })).filter(x => x.n).map(x => calcNote(x.n, cycle, cmFor(sb, x.p.id), noCoursClass(student.classe, x.p.id)));
       const avg = k => list.length ? list.reduce((a, x) => a + x[k], 0) / list.length : 0;
       return cycle === 'PRIMAIRE' ? { moy: avg('moy') } : { cours: avg('cours'), compo: avg('compo'), moy: avg('moy'), noC: noCoursClass(student.classe, 'AN') || (compoTitleOn(student.classe) && cycle !== 'PRIMAIRE') };
@@ -4006,7 +4006,7 @@ return r('./index');})();
 
     if (appState.periode === 'AN') { renderNotesAnnual(sub, cycle, head, body); return; }
     if (cycle === 'PRIMAIRE') {
-      head.innerHTML = `<tr><th>Matricule</th><th>Élève</th><th class="text-center">Note (/10)</th><th class="text-center">Coef</th><th class="text-right highlight-amber">Points Pondérés</th></tr>`;
+      head.innerHTML = `<tr><th>Matricule</th><th>Élève</th><th class="text-center">${compoTitleOn(appState.classe) && appState.periode !== 'AN' ? esc(compoLabel()) : 'Note'} (/10)</th><th class="text-center">Coef</th><th class="text-right highlight-amber">Points Pondérés</th></tr>`;
     } else {
       const mi = SEM_MOIS[appState.periode] || SEM_MOIS.S1, cmv = cmFor(sub, appState.periode), coefEd = editable && !(currentUser && currentUser.role === 'PROF');
       if (noCoursClass(appState.classe)) head.innerHTML = `<tr><th>Matricule</th><th>Élève</th><th class="text-center">${esc(compoLabel())} (/20)</th><th class="text-center highlight-green">Moy. Matière</th><th class="text-center">Coef</th><th class="text-right highlight-amber">Points Pondérés</th></tr>`;
