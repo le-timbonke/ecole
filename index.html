@@ -145,6 +145,12 @@
     .logo.has-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .dash-logo { height: 64px; max-width: 90px; object-fit: contain; background: #fff; border-radius: 12px; padding: 4px; margin-right: 14px; }
     .login-card .logo { width: 52px; height: 52px; font-size: 1.4rem; }
+    .pw-wrap { position: relative; display: block; }
+    .pw-wrap > input { width: 100%; padding-right: 44px !important; box-sizing: border-box; }
+    .pw-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); background: none; border: 0; cursor: pointer; font-size: 1.15rem; line-height: 1; padding: 6px 8px; color: var(--muted); }
+    .pw-wrap { position: relative; display: block; }
+    .pw-wrap > input { width: 100%; padding-right: 44px !important; box-sizing: border-box; }
+    .pw-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); background: none; border: 0; cursor: pointer; font-size: 1.15rem; line-height: 1; padding: 6px 8px; color: var(--muted); }
     .login-error { background: var(--danger-bg); color: var(--danger); padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; margin-bottom: 12px; }
     .demo-accounts { margin-top: 1.25rem; font-size: 0.8rem; color: var(--muted); }
     .demo-accounts summary { cursor: pointer; font-weight: 600; }
@@ -490,6 +496,7 @@
         <div style="margin-bottom: 12px;"><label for="loginPass">Mot de passe</label><input id="loginPass" type="password" autocomplete="current-password" required /></div>
         <div id="loginError" class="login-error hidden"></div>
         <button type="submit" class="btn btn-primary" style="width: 100%; padding: 10px;">Se connecter</button>
+        <p class="login-switch" style="margin-top:8px;"><a href="#" id="linkForgot">Mot de passe oublié ?</a></p>
       </form>
       <p class="login-switch">Pas encore de compte ? <a href="#" id="linkToRegister">Créer un compte</a></p>
       <p class="login-switch hidden" id="firstInstallP" style="margin-top:6px;"><a href="#" id="linkFirstInstall">Première installation : créer l'administrateur</a></p>
@@ -1109,7 +1116,7 @@
   <section id="sec_MSG" class="hidden">
     <div class="card no-print" id="msgPCard">
       <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Message personnalisé</h2>
-      <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;">Écrivez une information, cochez un, deux, trois… ou tous les destinataires, puis envoyez en un clic par WhatsApp. Vous pouvez utiliser <code>{nom}</code>, <code>{classe}</code> et <code>{matricule}</code> : ils seront remplacés pour chaque élève.</p>
+      <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;">Écrivez une information, cochez un, deux, trois… ou tous les destinataires, puis envoyez en un clic par WhatsApp, ou par SMS depuis le téléphone (bouton « SMS au suivant » : l'application SMS s'ouvre avec le numéro et le message, il reste à appuyer sur Envoyer). Vous pouvez utiliser <code>{nom}</code>, <code>{classe}</code> et <code>{matricule}</code> : ils seront remplacés pour chaque élève.</p>
       <div class="form-grid">
         <div><label for="msgPDest">S'adresser aux</label><select id="msgPDest"><option value="parent">Parents</option><option value="eleve">Élèves</option></select></div>
         <div><label for="msgPClasse">Classe</label><select id="msgPClasse"></select></div>
@@ -1126,6 +1133,7 @@
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn btn-primary" id="btnPSend">Envoyer aux cochés (un clic)</button>
         <button type="button" class="btn btn-outline" id="btnPNext">Envoyer au suivant</button>
+        <button type="button" class="btn btn-outline" id="btnPSms">📱 SMS au suivant</button>
         <button type="button" class="btn btn-outline" id="btnPCopy">Copier les messages</button>
       </div>
     </div>
@@ -1139,6 +1147,7 @@
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn btn-primary" id="btnMsgAll">Envoyer à tous (un clic)</button>
         <button type="button" class="btn btn-outline" id="btnMsgNext">Envoyer au suivant</button>
+        <button type="button" class="btn btn-outline" id="btnMsgSmsNext">📱 SMS au suivant</button>
         <button type="button" class="btn btn-outline" id="btnMsgCsv">Télécharger (Excel/SMS en masse)</button>
         <button type="button" class="btn btn-outline" id="btnMsgCopy">Copier tous les messages</button>
       </div>
@@ -6557,6 +6566,32 @@ return r('./index');})();
       <div style="flex: 2; text-align: center;"><h2 style="font-size: 1.25rem; color: var(--primary-dark); margin-top: 2px;">${esc(schoolName())}</h2><p style="font-size: 0.8rem;">${esc(d.ville || 'Conakry')} • Année Scolaire ${START_YEAR} - ${START_YEAR + 1}</p><p style="font-size: 0.8rem;">Tél : ${esc(d.telephone || '—')} • E-mail : ${esc(d.email || '—')}</p></div>
       ${logo}<div class="text-right" style="flex: 1;"><p style="font-weight: 800; font-size: 0.85rem;">REPUBLIQUE DE GUINEE</p><p style="font-weight: 800; font-size: 0.78rem;"><span style="color:#ce1126;">Travail</span>-<span style="color:#e6b800;">Justice</span>-<span style="color:#009460;">Solidarité</span></p>${rightHtml || ''}</div></div>`;
   }
+  // Œil afficher / masquer sur tous les champs de mot de passe
+  document.querySelectorAll('input[type="password"]').forEach(inp => {
+    if (inp.parentNode.classList.contains('pw-wrap')) return;
+    const w = document.createElement('span'); w.className = 'pw-wrap';
+    inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pw-eye'; b.textContent = '👁'; b.title = 'Afficher / masquer le mot de passe'; b.setAttribute('aria-label', 'Afficher ou masquer le mot de passe');
+    b.addEventListener('click', () => { const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; b.textContent = show ? '🙈' : '👁'; });
+    w.appendChild(b);
+  });
+  // Mot de passe oublié : e-mail de réinitialisation Firebase
+  document.getElementById('linkForgot').addEventListener('click', async (e) => {
+    e.preventDefault();
+    const err = document.getElementById('loginError');
+    const show = (t, ok) => { err.textContent = t; err.classList.remove('hidden'); err.style.background = ok ? '#e6f6ec' : ''; err.style.color = ok ? '#1b7a3d' : ''; };
+    let email = document.getElementById('loginUser').value.trim();
+    if (!isEmail(email)) email = (prompt("Mot de passe oublié.\nSaisissez votre adresse e-mail :", email) || '').trim();
+    if (!email) return;
+    if (!isEmail(email)) return show("Adresse e-mail invalide.", false);
+    try {
+      await ensureFirebase();
+      await firebase.auth().sendPasswordResetEmail(email);
+      show("Un e-mail de réinitialisation a été envoyé à " + email + ". Cliquez sur le lien reçu (vérifiez aussi les courriers indésirables), choisissez un nouveau mot de passe, puis connectez-vous.", true);
+    } catch (e2) {
+      show(/user-not-found/.test((e2 && e2.code) || '') ? "Aucun compte n'existe avec cette adresse e-mail." : /network/.test((e2 && e2.code) || '') ? "Connexion Internet requise pour réinitialiser le mot de passe." : "Envoi impossible : demandez à l'administrateur de réinitialiser votre mot de passe.", false);
+    }
+  });
   // ===== Messages aux parents (WhatsApp depuis l'ordinateur) =====
   function arrieres(st) {
     const idx = moisIndexNow(), mois = [], noms = []; let reste = 0;
@@ -6603,6 +6638,15 @@ return r('./index');})();
     return 'https://wa.me/' + d + '?text=' + encodeURIComponent(msg);
   }
   function waLink(st) { return waUrl(st, buildParentMessage(st)); }
+  // SMS : ouvre l'application SMS du téléphone avec le numéro et le message prêts (il reste à appuyer sur « Envoyer »)
+  function smsUrl(st, msg) {
+    let d = String(st.contact || '').replace(/[^\d]/g, '');
+    if (!d) return '';
+    if (d.length === 9) d = '224' + d;
+    return 'sms:+' + d + (/iP(hone|ad|od)/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(msg);
+  }
+  function openSms(url) { const a = document.createElement('a'); a.href = url; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); }
+  let smsQ = 0, smsPQ = 0;
   let msgQueue = 0;
   function msgList() {
     const cl = document.getElementById('msgClasse').value, f = document.getElementById('msgFiltre').value;
@@ -6647,7 +6691,7 @@ return r('./index');})();
     if (id === 'btnPShown') { msgPShown().forEach(x => msgSel.add(String(x.id))); renderMsgPick(); }
     else if (id === 'btnPAll') { appState.students.forEach(x => msgSel.add(String(x.id))); renderMsgPick(); }
     else if (id === 'btnPNone') { msgSel.clear(); renderMsgPick(); }
-    else if (id === 'btnPSend' || id === 'btnPNext' || id === 'btnPCopy') {
+    else if (id === 'btnPSend' || id === 'btnPNext' || id === 'btnPCopy' || id === 'btnPSms') {
       if (!document.getElementById('msgPText').value.trim()) return alert('Écrivez d\'abord votre message.');
       const pk = msgPPicked(); if (!pk.length) return alert('Cochez au moins un destinataire.');
       const ok = pk.filter(x => waUrl(x, 'x'));
@@ -6655,7 +6699,11 @@ return r('./index');})();
         const txt = pk.map(st => `${st.nom} — ${st.contact || 'sans numéro'}\n${msgPText(st)}`).join('\n\n----------\n\n');
         (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => showAlert('Messages copiés.')).catch(() => alert('Copie impossible.'));
       } else if (!ok.length) return alert('Aucun des destinataires cochés n\'a un numéro valide.');
-      else if (id === 'btnPSend') {
+      else if (id === 'btnPSms') {
+        const st = ok[smsPQ % ok.length]; smsPQ = (smsPQ + 1) % ok.length;
+        showAlert(`SMS ${smsPQ || ok.length}/${ok.length} : appuyez sur « Envoyer » dans l'application SMS, puis revenez ici.`);
+        openSms(smsUrl(st, msgPText(st)));
+      } else if (id === 'btnPSend') {
         if (!confirm(`Ouvrir ${ok.length} conversation(s) WhatsApp ? Si le navigateur bloque les fenêtres, autorisez les pop-up pour cette page, puis recommencez (ou utilisez « Envoyer au suivant »).`)) return;
         ok.forEach(st => window.open(waUrl(st, msgPText(st)), '_blank'));
       } else { window.open(waUrl(ok[msgPQueue % ok.length], msgPText(ok[msgPQueue % ok.length])), '_blank'); msgPQueue = (msgPQueue + 1) % ok.length; showAlert(`Message ${msgPQueue || ok.length}/${ok.length} ouvert.`); }
@@ -6676,7 +6724,7 @@ return r('./index');})();
       return `<tr><td><strong>${esc(st.nom)}</strong><br><small style="color:var(--muted)">${esc(st.classe)} • ${esc(st.matricule)}</small></td><td>${esc(st.contact || '—')}</td>
         <td><span class="badge ${ar.reste === 0 ? 'badge-ok' : 'badge-warn'}">${ar.reste === 0 ? 'À jour' : ar.mois.length + ' mois • ' + formatGNF(ar.reste)}</span></td>
         <td style="white-space:pre-wrap; font-size:0.78rem; max-width:420px;">${esc(buildParentMessage(st))}</td>
-        <td class="text-right">${url ? `<a href="${url}" target="_blank" rel="noopener" class="btn btn-primary" style="padding:4px 10px; font-size:0.75rem; text-decoration:none; display:inline-block;">WhatsApp</a>` : '<small style="color:var(--danger)">Pas de numéro</small>'}</td></tr>`;
+        <td class="text-right">${url ? `<a href="${url}" target="_blank" rel="noopener" class="btn btn-primary" style="padding:4px 10px; font-size:0.75rem; text-decoration:none; display:inline-block;">WhatsApp</a> <a href="${smsUrl(st, buildParentMessage(st))}" class="btn btn-outline" style="padding:4px 10px; font-size:0.75rem; text-decoration:none; display:inline-block;">SMS</a>` : '<small style="color:var(--danger)">Pas de numéro</small>'}</td></tr>`;
     }).join('') || '<tr><td colspan="5" style="color:var(--muted);">Aucun élève.</td></tr>';
   }
   const secMsg = document.getElementById('sec_MSG');
@@ -6684,7 +6732,12 @@ return r('./index');})();
   secMsg.addEventListener('click', (e) => {
     const id = e.target.id; if (!id || id.indexOf('btnMsg') !== 0) return;
     const list = msgList(), withTel = list.filter(x => waLink(x));
-    if (id === 'btnMsgAll') {
+    if (id === 'btnMsgSmsNext') {
+      if (!withTel.length) return alert('Aucun parent avec un numéro valide.');
+      const st = withTel[smsQ % withTel.length]; smsQ = (smsQ + 1) % withTel.length;
+      showAlert(`SMS ${smsQ || withTel.length}/${withTel.length} : appuyez sur « Envoyer » dans l'application SMS, puis revenez ici.`);
+      openSms(smsUrl(st, buildParentMessage(st)));
+    } else if (id === 'btnMsgAll') {
       if (!withTel.length) return alert('Aucun parent avec un numéro valide.');
       if (!confirm(`Ouvrir ${withTel.length} conversation(s) WhatsApp ? Si le navigateur bloque les fenêtres, autorisez les pop-up pour cette page, puis recommencez (ou utilisez « Envoyer au suivant »).`)) return;
       withTel.forEach(st => window.open(waLink(st), '_blank'));
