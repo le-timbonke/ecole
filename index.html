@@ -6661,6 +6661,28 @@ return r('./index');})();
   }
   function openSms(url) { const a = document.createElement('a'); a.href = url; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); }
   let smsQ = 0, smsPQ = 0;
+  // Écran « SMS un par un » : un grand bouton, le destinataire et le message affichés, compteur
+  function smsQueue(items) {
+    if (!items.length) return alert('Aucun destinataire avec un numéro valide.');
+    let i = 0;
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:14px;';
+    ov.innerHTML = '<div style="background:#fff;color:#1a2b24;border-radius:16px;max-width:460px;width:100%;max-height:92vh;overflow:auto;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.4);"><div id="sqCount" style="font-weight:800;font-size:1.05rem;"></div><div id="sqWho" style="margin:8px 0 2px;font-weight:700;font-size:1.1rem;"></div><div id="sqTel" style="color:#5b6b64;font-size:.9rem;"></div><div id="sqMsg" style="white-space:pre-wrap;background:#f2f7f5;border-radius:10px;padding:10px;margin:10px 0;font-size:.85rem;max-height:30vh;overflow:auto;"></div><button type="button" id="sqGo" class="btn btn-primary" style="width:100%;padding:16px;font-size:1.1rem;">📱 Ouvrir le SMS</button><div style="display:flex;gap:8px;margin-top:10px;"><button type="button" id="sqPrev" class="btn btn-outline" style="flex:1;">◀ Précédent</button><button type="button" id="sqSkip" class="btn btn-outline" style="flex:1;">Passer ▶</button><button type="button" id="sqClose" class="btn btn-outline" style="flex:1;">Fermer</button></div><p style="font-size:.78rem;color:#5b6b64;margin-top:8px;">Dans l\'application SMS, appuyez sur « Envoyer », puis revenez ici : le parent suivant est déjà prêt.</p></div>';
+    document.body.appendChild(ov);
+    const q = id => ov.querySelector('#' + id);
+    function show() {
+      if (i >= items.length) { q('sqCount').textContent = '✔ Terminé'; q('sqWho').textContent = items.length + ' SMS ouvert(s)'; q('sqTel').textContent = ''; q('sqMsg').textContent = ''; q('sqGo').style.display = 'none'; q('sqSkip').style.display = 'none'; return; }
+      const it = items[i];
+      q('sqCount').textContent = `SMS ${i + 1} sur ${items.length}`; q('sqWho').textContent = it.nom; q('sqTel').textContent = it.tel || ''; q('sqMsg').textContent = it.text;
+      q('sqGo').style.display = ''; q('sqSkip').style.display = '';
+      q('sqGo').textContent = i + 1 < items.length ? '📱 Ouvrir le SMS puis passer au suivant' : '📱 Ouvrir le dernier SMS';
+    }
+    q('sqGo').onclick = () => { const it = items[i]; i++; openSms(it.url); setTimeout(show, 300); };
+    q('sqSkip').onclick = () => { i++; show(); };
+    q('sqPrev').onclick = () => { if (i > 0) i--; q('sqGo').style.display = ''; q('sqSkip').style.display = ''; show(); };
+    q('sqClose').onclick = () => ov.remove();
+    show();
+  }
   // Passerelle SMS (SMS Gateway for Android) : enregistrée sur cet appareil uniquement
   const GW_KEY = 'erp_sms_gw', GW_DEF = 'https://api.sms-gate.app/3rdparty/v1/messages';
   const gwGet = () => { try { return JSON.parse(localStorage.getItem(GW_KEY) || '{}'); } catch (e) { return {}; } };
@@ -6755,9 +6777,7 @@ return r('./index');})();
         const nums = ok.map(x => smsUrl(x, '').replace(/^sms:/, '').replace(/[?&]body=.*$/, ''));
         openSms('sms:' + nums.join(',') + (/iP(hone|ad|od)/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(`${schoolName()} : ${body}`));
       } else if (id === 'btnPSms') {
-        const st = ok[smsPQ % ok.length]; smsPQ = (smsPQ + 1) % ok.length;
-        showAlert(`SMS ${smsPQ || ok.length}/${ok.length} : appuyez sur « Envoyer » dans l'application SMS, puis revenez ici.`);
-        openSms(smsUrl(st, msgPText(st)));
+        smsQueue(ok.map(st => ({ nom: st.nom + ' (' + st.classe + ')', tel: st.contact, text: msgPText(st), url: smsUrl(st, msgPText(st)) })));
       } else if (id === 'btnPSend') {
         if (!confirm(`Ouvrir ${ok.length} conversation(s) WhatsApp ? Si le navigateur bloque les fenêtres, autorisez les pop-up pour cette page, puis recommencez (ou utilisez « Envoyer au suivant »).`)) return;
         ok.forEach(st => window.open(waUrl(st, msgPText(st)), '_blank'));
@@ -6791,9 +6811,7 @@ return r('./index');})();
       gwBatch(withTel.map(st => ({ tel: st.contact, text: buildParentMessage(st) })), document.getElementById('msgInfo'));
     } else if (id === 'btnMsgSmsNext') {
       if (!withTel.length) return alert('Aucun parent avec un numéro valide.');
-      const st = withTel[smsQ % withTel.length]; smsQ = (smsQ + 1) % withTel.length;
-      showAlert(`SMS ${smsQ || withTel.length}/${withTel.length} : appuyez sur « Envoyer » dans l'application SMS, puis revenez ici.`);
-      openSms(smsUrl(st, buildParentMessage(st)));
+      smsQueue(withTel.map(st => ({ nom: st.nom + ' (' + st.classe + ')', tel: st.contact, text: buildParentMessage(st), url: smsUrl(st, buildParentMessage(st)) })));
     } else if (id === 'btnMsgAll') {
       if (!withTel.length) return alert('Aucun parent avec un numéro valide.');
       if (!confirm(`Ouvrir ${withTel.length} conversation(s) WhatsApp ? Si le navigateur bloque les fenêtres, autorisez les pop-up pour cette page, puis recommencez (ou utilisez « Envoyer au suivant »).`)) return;
@@ -6862,9 +6880,7 @@ return r('./index');})();
     if (onlyDue) l = l.filter(x => arrieres(x).reste > 0);
     l = l.filter(x => smsUrl(x, 'x'));
     if (!l.length) return alert('Aucun parent avec un numéro valide pour cette sélection.');
-    const st = l[recouvSmsQ % l.length]; recouvSmsQ = (recouvSmsQ + 1) % l.length;
-    showAlert(`SMS ${recouvSmsQ || l.length}/${l.length} : appuyez sur « Envoyer » dans l'application SMS, puis revenez ici et cliquez de nouveau pour le suivant.`);
-    openSms(smsUrl(st, buildParentMessage(st)));
+    smsQueue(l.map(st => ({ nom: st.nom + ' (' + st.classe + ')', tel: st.contact, text: buildParentMessage(st), url: smsUrl(st, buildParentMessage(st)) })));
   });
   document.getElementById('btnRecouvWaAll').addEventListener('click', () => {
     const cl = document.getElementById('recouvClasse').value, onlyDue = document.getElementById('recouvStatut').value === 'due';
