@@ -500,6 +500,7 @@
       </form>
       <p class="login-switch">Pas encore de compte ? <a href="#" id="linkToRegister">Créer un compte</a></p>
       <p class="login-switch hidden" id="firstInstallP" style="margin-top:6px;"><a href="#" id="linkFirstInstall">Première installation : créer l'administrateur</a></p>
+      <button type="button" class="btn btn-outline" id="btnShareLogin" style="width:100%; margin-top:10px;">🔗 Partager l'application</button>
       <button type="button" class="btn btn-outline hidden" id="btnInstallLogin" style="width:100%; margin-top:10px;">📲 Installer l'application</button>
       <p class="login-switch hidden" id="iosInstallHint" style="font-size:0.78rem;">Sur iPhone / iPad : touchez <strong>Partager</strong> puis <strong>Sur l'écran d'accueil</strong>.</p>
       <details class="demo-accounts" id="demoAccounts">
@@ -557,6 +558,7 @@
     <div class="user-box">
       <div class="user-info"><strong id="userName"></strong><span id="userRole"></span></div>
       <button type="button" class="btn btn-light hidden" id="btnChatBell" aria-label="Messages non lus" style="position:relative; padding:6px 10px;">✉️<span id="chatBellCount" style="position:absolute; top:-6px; right:-6px; background:#dc2626; color:#fff; border-radius:999px; min-width:18px; height:18px; font-size:0.7rem; line-height:18px; text-align:center; font-weight:700; padding:0 4px;"></span></button>
+      <button type="button" class="btn btn-light" id="btnShareApp" title="Partager le lien de l'application">🔗 Partager</button>
       <button type="button" class="btn btn-light hidden" id="btnInstallApp">📲 Installer</button>
       <button type="button" class="btn btn-light" id="btnMySig" title="Ajouter ma signature">✍ Ma signature</button><input type="file" id="mySigFile" accept="image/*" class="hidden" />
       <button type="button" class="btn btn-light ui-btn" id="btnZoomOut" title="Réduire la taille du texte">A−</button><button type="button" class="btn btn-light ui-btn" id="btnZoomIn" title="Agrandir la taille du texte">A+</button><button type="button" class="btn btn-light ui-btn" id="btnTheme" title="Mode sombre / clair">🌙</button>
@@ -6580,6 +6582,15 @@ return r('./index');})();
       <div style="flex: 2; text-align: center;"><h2 style="font-size: 1.25rem; color: var(--primary-dark); margin-top: 2px;">${esc(schoolName())}</h2><p style="font-size: 0.8rem;">${esc(d.ville || 'Conakry')} • Année Scolaire ${START_YEAR} - ${START_YEAR + 1}</p><p style="font-size: 0.8rem;">Tél : ${esc(d.telephone || '—')} • E-mail : ${esc(d.email || '—')}</p></div>
       ${logo}<div class="text-right" style="flex: 1;"><p style="font-weight: 800; font-size: 0.85rem;">REPUBLIQUE DE GUINEE</p><p style="font-weight: 800; font-size: 0.78rem;"><span style="color:#ce1126;">Travail</span>-<span style="color:#e6b800;">Justice</span>-<span style="color:#009460;">Solidarité</span></p>${rightHtml || ''}</div></div>`;
   }
+  // Partager le lien de l'application (feuille de partage du téléphone, sinon copie du lien)
+  async function shareApp() {
+    const url = location.origin + location.pathname.replace(/index\.html$/, '');
+    const text = `Application de gestion scolaire de ${schoolName()} : ${url}`;
+    try { if (navigator.share) { await navigator.share({ title: schoolName(), text: 'Application de gestion scolaire', url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); showAlert('Lien copié : collez-le dans WhatsApp, un SMS ou un e-mail.'); }
+    catch (e) { prompt("Copiez ce lien :", url); }
+  }
+  ['btnShareApp', 'btnShareLogin'].forEach(id => document.getElementById(id).addEventListener('click', shareApp));
   // Œil afficher / masquer sur tous les champs de mot de passe
   document.querySelectorAll('input[type="password"]').forEach(inp => {
     if (inp.parentNode.classList.contains('pw-wrap')) return;
