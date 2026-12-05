@@ -985,7 +985,7 @@
           <div><label for="recouvClasse">Classe</label><select id="recouvClasse"></select></div>
           <div><label for="recouvStatut">Afficher</label><select id="recouvStatut"><option value="all">Tous les élèves</option><option value="due">Impayés seulement</option></select></div>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="btn btn-primary" id="btnRecouvWaAll">Message à tous les parents (WhatsApp)</button><button type="button" class="btn btn-primary" id="btnPrintRecouv">Imprimer la liste de recouvrement</button></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="btn btn-primary" id="btnRecouvWaAll">Message à tous les parents (WhatsApp)</button><button type="button" class="btn btn-primary" id="btnRecouvSms">📱 Message aux parents (SMS, un par un)</button><button type="button" class="btn btn-primary" id="btnPrintRecouv">Imprimer la liste de recouvrement</button></div>
       </div>
       <div id="recouvArea"></div>
     </div>
@@ -1114,6 +1114,17 @@
   </section>
   <!-- MESSAGES AUX PARENTS -->
   <section id="sec_MSG" class="hidden">
+    <details class="card no-print" id="smsGwCard">
+      <summary style="cursor:pointer; font-weight:700;">📡 Passerelle SMS automatique (téléphone Android de l'école)</summary>
+      <p style="font-size:0.82rem; color:var(--muted); margin:8px 0;">Installez sur un téléphone Android l'application gratuite « SMS Gateway for Android » (sms-gate.app), activez le mode « Cloud server » et recopiez ci-dessous l'identifiant et le mot de passe affichés dans l'onglet Accueil de l'application. Les SMS partent ensuite automatiquement avec la carte SIM de ce téléphone (il doit rester allumé et connecté à Internet). Ces informations restent uniquement sur cet appareil.</p>
+      <div class="form-grid">
+        <div style="grid-column:1/-1;"><label for="gwUrl">Adresse de la passerelle</label><input id="gwUrl" type="url" placeholder="https://api.sms-gate.app/3rdparty/v1/messages" /></div>
+        <div><label for="gwUser">Identifiant</label><input id="gwUser" autocomplete="off" autocapitalize="none" /></div>
+        <div><label for="gwPass">Mot de passe</label><input id="gwPass" type="password" autocomplete="new-password" /></div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;"><button type="button" class="btn btn-primary" id="btnGwSave">Enregistrer</button><button type="button" class="btn btn-outline" id="btnGwTest">Envoyer un SMS d'essai</button></div>
+      <p id="gwMsg" style="font-size:0.82rem; margin-top:8px;"></p>
+    </details>
     <div class="card no-print" id="msgPCard">
       <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Message personnalisé</h2>
       <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;">Écrivez une information, cochez un, deux, trois… ou tous les destinataires, puis envoyez en un clic par WhatsApp, ou par SMS depuis le téléphone (bouton « SMS au suivant » : l'application SMS s'ouvre avec le numéro et le message, il reste à appuyer sur Envoyer). Vous pouvez utiliser <code>{nom}</code>, <code>{classe}</code> et <code>{matricule}</code> : ils seront remplacés pour chaque élève.</p>
@@ -1134,6 +1145,8 @@
         <button type="button" class="btn btn-primary" id="btnPSend">Envoyer aux cochés (un clic)</button>
         <button type="button" class="btn btn-outline" id="btnPNext">Envoyer au suivant</button>
         <button type="button" class="btn btn-outline" id="btnPSms">📱 SMS au suivant</button>
+        <button type="button" class="btn btn-primary" id="btnPSmsAll">📱 SMS à tous les cochés (un clic)</button>
+        <button type="button" class="btn btn-primary" id="btnPGw">📤 Envoi automatique (chacun son message)</button>
         <button type="button" class="btn btn-outline" id="btnPCopy">Copier les messages</button>
       </div>
     </div>
@@ -1148,6 +1161,7 @@
         <button type="button" class="btn btn-primary" id="btnMsgAll">Envoyer à tous (un clic)</button>
         <button type="button" class="btn btn-outline" id="btnMsgNext">Envoyer au suivant</button>
         <button type="button" class="btn btn-outline" id="btnMsgSmsNext">📱 SMS au suivant</button>
+        <button type="button" class="btn btn-primary" id="btnMsgGw">📤 SMS automatique à toute la liste</button>
         <button type="button" class="btn btn-outline" id="btnMsgCsv">Télécharger (Excel/SMS en masse)</button>
         <button type="button" class="btn btn-outline" id="btnMsgCopy">Copier tous les messages</button>
       </div>
@@ -6647,6 +6661,40 @@ return r('./index');})();
   }
   function openSms(url) { const a = document.createElement('a'); a.href = url; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); }
   let smsQ = 0, smsPQ = 0;
+  // Passerelle SMS (SMS Gateway for Android) : enregistrée sur cet appareil uniquement
+  const GW_KEY = 'erp_sms_gw', GW_DEF = 'https://api.sms-gate.app/3rdparty/v1/messages';
+  const gwGet = () => { try { return JSON.parse(localStorage.getItem(GW_KEY) || '{}'); } catch (e) { return {}; } };
+  function gwLoad() { const g = gwGet(); document.getElementById('gwUrl').value = g.url || ''; document.getElementById('gwUser').value = g.user || ''; document.getElementById('gwPass').value = g.pass || ''; }
+  async function gwSend(tel, text) {
+    const g = gwGet();
+    if (!g.user || !g.pass) throw new Error('Passerelle non configurée (ouvrez « Passerelle SMS automatique »).');
+    let d = String(tel || '').replace(/[^\d]/g, ''); if (d.length === 9) d = '224' + d;
+    const r = await fetch(g.url || GW_DEF, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Basic ' + btoa(unescape(encodeURIComponent(g.user + ':' + g.pass))) }, body: JSON.stringify({ textMessage: { text }, phoneNumbers: ['+' + d] }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return true;
+  }
+  async function gwBatch(items, info) {
+    if (!items.length) return alert('Aucun destinataire avec un numéro valide.');
+    const g = gwGet(); if (!g.user || !g.pass) { document.getElementById('smsGwCard').open = true; document.getElementById('smsGwCard').scrollIntoView({ block: 'center' }); return alert("Configurez d'abord la passerelle SMS (identifiant et mot de passe)."); }
+    if (!confirm(`Envoyer ${items.length} SMS automatiquement, chacun avec son message, depuis le téléphone de la passerelle ?`)) return;
+    let ok = 0, ko = 0, last = '';
+    for (let i = 0; i < items.length; i++) {
+      info.textContent = `Envoi ${i + 1}/${items.length}…`;
+      try { await gwSend(items[i].tel, items[i].text); ok++; } catch (e) { ko++; last = (e && e.message) || ''; if (/Failed to fetch|NetworkError|Load failed/i.test(last)) { last = "le navigateur n'a pas pu joindre la passerelle (connexion, adresse, ou accès refusé)"; break; } }
+    }
+    info.innerHTML = `<strong>${ok}</strong> SMS transmis à la passerelle${ko ? `, <span style="color:var(--danger);">${ko} échec(s) : ${esc(last)}</span>` : ''}.`;
+  }
+  document.getElementById('btnGwSave').addEventListener('click', () => {
+    try { localStorage.setItem(GW_KEY, JSON.stringify({ url: document.getElementById('gwUrl').value.trim(), user: document.getElementById('gwUser').value.trim(), pass: document.getElementById('gwPass').value })); document.getElementById('gwMsg').textContent = 'Enregistré sur cet appareil.'; } catch (e) { document.getElementById('gwMsg').textContent = 'Enregistrement impossible.'; }
+  });
+  document.getElementById('btnGwTest').addEventListener('click', async () => {
+    document.getElementById('btnGwSave').click();
+    const tel = prompt("Numéro qui recevra le SMS d'essai :", ''); if (!tel) return;
+    const m = document.getElementById('gwMsg'); m.textContent = 'Envoi…';
+    try { await gwSend(tel, `Essai : la passerelle SMS de ${schoolName()} fonctionne.`); m.innerHTML = '<span style="color:var(--ok,green);">SMS transmis à la passerelle : vérifiez la réception.</span>'; }
+    catch (e) { m.innerHTML = '<span style="color:var(--danger);">Échec : ' + esc((e && e.message) || '') + '. Vérifiez l\'adresse, l\'identifiant, le mot de passe et que le téléphone est connecté à Internet.</span>'; }
+  });
+  gwLoad();
   let msgQueue = 0;
   function msgList() {
     const cl = document.getElementById('msgClasse').value, f = document.getElementById('msgFiltre').value;
@@ -6691,7 +6739,7 @@ return r('./index');})();
     if (id === 'btnPShown') { msgPShown().forEach(x => msgSel.add(String(x.id))); renderMsgPick(); }
     else if (id === 'btnPAll') { appState.students.forEach(x => msgSel.add(String(x.id))); renderMsgPick(); }
     else if (id === 'btnPNone') { msgSel.clear(); renderMsgPick(); }
-    else if (id === 'btnPSend' || id === 'btnPNext' || id === 'btnPCopy' || id === 'btnPSms') {
+    else if (id === 'btnPSend' || id === 'btnPNext' || id === 'btnPCopy' || id === 'btnPSms' || id === 'btnPSmsAll' || id === 'btnPGw') {
       if (!document.getElementById('msgPText').value.trim()) return alert('Écrivez d\'abord votre message.');
       const pk = msgPPicked(); if (!pk.length) return alert('Cochez au moins un destinataire.');
       const ok = pk.filter(x => waUrl(x, 'x'));
@@ -6699,7 +6747,14 @@ return r('./index');})();
         const txt = pk.map(st => `${st.nom} — ${st.contact || 'sans numéro'}\n${msgPText(st)}`).join('\n\n----------\n\n');
         (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => showAlert('Messages copiés.')).catch(() => alert('Copie impossible.'));
       } else if (!ok.length) return alert('Aucun des destinataires cochés n\'a un numéro valide.');
-      else if (id === 'btnPSms') {
+      else if (id === 'btnPGw') {
+        gwBatch(ok.map(st => ({ tel: st.contact, text: msgPText(st) })), document.getElementById('msgPInfo'));
+      } else if (id === 'btnPSmsAll') {
+        if (!confirm(`Ouvrir UN SMS adressé aux ${ok.length} destinataire(s) cochés ?\n\nLe même message part à tous (sans le nom de chaque élève). Sur certains téléphones, les destinataires apparaissent dans un message de groupe : si vous voulez des envois séparés, activez « Envoyer en messages individuels » dans les réglages de l'application SMS.`)) return;
+        const body = document.getElementById('msgPText').value.trim().replace(/\{nom\}/gi, 'votre enfant').replace(/\{classe\}/gi, [...new Set(ok.map(x => x.classe))].join(', ')).replace(/\{matricule\}/gi, '');
+        const nums = ok.map(x => smsUrl(x, '').replace(/^sms:/, '').replace(/[?&]body=.*$/, ''));
+        openSms('sms:' + nums.join(',') + (/iP(hone|ad|od)/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(`${schoolName()} : ${body}`));
+      } else if (id === 'btnPSms') {
         const st = ok[smsPQ % ok.length]; smsPQ = (smsPQ + 1) % ok.length;
         showAlert(`SMS ${smsPQ || ok.length}/${ok.length} : appuyez sur « Envoyer » dans l'application SMS, puis revenez ici.`);
         openSms(smsUrl(st, msgPText(st)));
@@ -6732,7 +6787,9 @@ return r('./index');})();
   secMsg.addEventListener('click', (e) => {
     const id = e.target.id; if (!id || id.indexOf('btnMsg') !== 0) return;
     const list = msgList(), withTel = list.filter(x => waLink(x));
-    if (id === 'btnMsgSmsNext') {
+    if (id === 'btnMsgGw') {
+      gwBatch(withTel.map(st => ({ tel: st.contact, text: buildParentMessage(st) })), document.getElementById('msgInfo'));
+    } else if (id === 'btnMsgSmsNext') {
       if (!withTel.length) return alert('Aucun parent avec un numéro valide.');
       const st = withTel[smsQ % withTel.length]; smsQ = (smsQ + 1) % withTel.length;
       showAlert(`SMS ${smsQ || withTel.length}/${withTel.length} : appuyez sur « Envoyer » dans l'application SMS, puis revenez ici.`);
@@ -6798,6 +6855,17 @@ return r('./index');})();
   }
   document.getElementById('recouvCard').addEventListener('change', renderRecouv);
   document.getElementById('btnPrintRecouv').addEventListener('click', () => printPaie('print-recouv'));
+  let recouvSmsQ = 0;
+  document.getElementById('btnRecouvSms').addEventListener('click', () => {
+    const cl = document.getElementById('recouvClasse').value, onlyDue = document.getElementById('recouvStatut').value === 'due';
+    let l = cl ? appState.students.filter(x => x.classe === cl) : appState.students;
+    if (onlyDue) l = l.filter(x => arrieres(x).reste > 0);
+    l = l.filter(x => smsUrl(x, 'x'));
+    if (!l.length) return alert('Aucun parent avec un numéro valide pour cette sélection.');
+    const st = l[recouvSmsQ % l.length]; recouvSmsQ = (recouvSmsQ + 1) % l.length;
+    showAlert(`SMS ${recouvSmsQ || l.length}/${l.length} : appuyez sur « Envoyer » dans l'application SMS, puis revenez ici et cliquez de nouveau pour le suivant.`);
+    openSms(smsUrl(st, buildParentMessage(st)));
+  });
   document.getElementById('btnRecouvWaAll').addEventListener('click', () => {
     const cl = document.getElementById('recouvClasse').value, onlyDue = document.getElementById('recouvStatut').value === 'due';
     let l = cl ? appState.students.filter(x => x.classe === cl) : appState.students;
@@ -7803,7 +7871,10 @@ let pendingPhoto = null;
     const paysRecu = (st.paiements || []).filter(p => p.recu === recu);
     if (confirm('Paiement enregistré. Imprimer le reçu ' + recu + ' ?')) printReceipt(st, recu);
     const turl = waUrl(st, thanksMessage(st, paysRecu));
-    if (turl && confirm('Envoyer un message de remerciement aux parents par WhatsApp ?')) window.open(turl, '_blank');
+    if (turl) {
+      if (confirm('Envoyer un message de remerciement aux parents par WhatsApp ?')) window.open(turl, '_blank');
+      else if (confirm('Envoyer plutôt ce message de remerciement par SMS ?')) openSms(smsUrl(st, thanksMessage(st, paysRecu)));
+    }
   });
 
   document.getElementById('sec_FINANCES').addEventListener('click', (e) => {
