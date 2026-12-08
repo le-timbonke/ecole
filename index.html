@@ -4699,7 +4699,7 @@ return r('./index');})();
         document.getElementById('resSigB').innerHTML = `<div class="flex-between" style="align-items: flex-start;"><div style="text-align:center; flex:1;"><strong>${titreTit(cl2, cycle)}</strong><div class="sigbox">${sigImg(sigKeyClass(appState.classe), cl2.titulaire)}</div><span>${esc(cl2.titulaire || '')}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur des Études</strong><div class="sigbox">${sigImg('etudes', dd.etudes)}</div><span>${esc(dd.etudes || '')}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div class="sigbox big">${sigImg('general', dd.general)}</div><span>${esc(dd.general || '')}</span></div></div>`; }
       document.getElementById('resMeritFoot').innerHTML = ''; }
 
-    // Statistiques (F = filles, G = garçons)
+    // Statistiques (T = total, F = filles)
     const composed = r => curIdx >= 0 ? r.per[curIdx] !== null : r.per.some(x => x !== null);
     const cnt = pred => { const o = { F: 0, G: 0 }; rows.forEach(r => { if (pred(r)) o[r.st.sexe === 'F' ? 'F' : 'G']++; }); return o; };
     const eff = cnt(() => true), comp = cnt(composed), non = cnt(r => !composed(r));
@@ -4708,9 +4708,9 @@ return r('./index');})();
     const totComp = comp.F + comp.G, totMoy = moy.F + moy.G, pTot = totComp ? totMoy / totComp * 100 : 0;
     const obs = !totComp ? '—' : pTot >= 75 ? 'Très bon résultat' : pTot >= 50 ? 'Résultat satisfaisant' : pTot >= 30 ? 'Résultat passable' : 'Résultat insuffisant';
     const groups = ['Effectif inscrit', 'Ont composé', "N'ont pas composé", 'Ont la moyenne', "N'ont pas la moyenne", '% des moyennants', '% des non moyennants'];
-    document.getElementById('resStatsHead').innerHTML = `<tr>${groups.map(g => `<th colspan="2">${g}</th>`).join('')}<th rowspan="2">Observation</th></tr><tr>${groups.map(() => '<th>F</th><th>G</th>').join('')}</tr>`;
-    const two = (o) => `<td>${o.F}</td><td>${o.G}</td>`;
-    document.getElementById('resStatsBody').innerHTML = `<tr>${two(eff)}${two(comp)}${two(non)}${two(moy)}${two(sans)}<td>${pc(moy.F, comp.F)}</td><td>${pc(moy.G, comp.G)}</td><td>${pc(sans.F, comp.F)}</td><td>${pc(sans.G, comp.G)}</td><td><strong>${obs}</strong></td></tr>`;
+    document.getElementById('resStatsHead').innerHTML = `<tr>${groups.map(g => `<th colspan="2">${g}</th>`).join('')}<th rowspan="2">Observation</th></tr><tr>${groups.map(() => '<th>T</th><th>F</th>').join('')}</tr>`;
+    const two = (o) => `<td>${o.F + o.G}</td><td>${o.F}</td>`;
+    document.getElementById('resStatsBody').innerHTML = `<tr>${two(eff)}${two(comp)}${two(non)}${two(moy)}${two(sans)}<td>${pc(moy.F + moy.G, comp.F + comp.G)}</td><td>${pc(moy.F, comp.F)}</td><td>${pc(sans.F + sans.G, comp.F + comp.G)}</td><td>${pc(sans.F, comp.F)}</td><td><strong>${obs}</strong></td></tr>`;
 
     document.getElementById('resStatsHead2').innerHTML = document.getElementById('resStatsHead').innerHTML;
     document.getElementById('resStatsBody2').innerHTML = document.getElementById('resStatsBody').innerHTML;
