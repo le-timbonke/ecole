@@ -4700,7 +4700,10 @@ return r('./index');})();
       document.getElementById('resMeritFoot').innerHTML = ''; }
 
     // Statistiques (T = total, F = filles)
-    const composed = r => curIdx >= 0 ? r.per[curIdx] !== null : r.per.some(x => x !== null);
+    // « A composé » = au moins une vraie note de composition saisie (les cases vides, les 0 et les notes de cours seules ne comptent pas : 0 partout = non composé)
+    const filled = v => v !== undefined && v !== null && String(v).trim() !== '' && parseFloat(String(v).replace(',', '.')) > 0;
+    const hasCompo = (st, pid) => { const rec = st.periodes && st.periodes[pid]; return !!rec && Object.keys(rec).some(sid => { const n = rec[sid]; return n && filled(cycle === 'PRIMAIRE' ? n.n10 : n.compo); }); };
+    const composed = r => curIdx >= 0 ? hasCompo(r.st, periods[curIdx].id) : periods.some(p => hasCompo(r.st, p.id));
     const cnt = pred => { const o = { F: 0, G: 0 }; rows.forEach(r => { if (pred(r)) o[r.st.sexe === 'F' ? 'F' : 'G']++; }); return o; };
     const eff = cnt(() => true), comp = cnt(composed), non = cnt(r => !composed(r));
     const moy = cnt(r => composed(r) && r.cur >= seuil), sans = cnt(r => composed(r) && r.cur < seuil);
