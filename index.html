@@ -9095,7 +9095,7 @@ let pendingPhoto = null;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.body.classList.toggle('is-rtl', lang === 'ar');
     busy = true; try { walk(document.body); } finally { busy = false; } mo.takeRecords();
-    var s = document.getElementById('langSel'); if (s) s.value = lang;
+    document.querySelectorAll('select.lang-sel').forEach(function (x) { x.value = lang; });
     try { if (window.__applyName) window.__applyName(); } catch (e) {}
   }
   function setLang(l) {
@@ -9105,14 +9105,17 @@ let pendingPhoto = null;
   }
   function init() {
     var css = document.createElement('style');
-    css.textContent = '#langBox{position:fixed;bottom:10px;inset-inline-start:10px;z-index:9999;background:#fff;border:1px solid #cbd5e1;border-radius:20px;padding:2px 8px;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:.85rem;display:flex;align-items:center;gap:4px}#langBox select{border:0;background:transparent;font-size:.85rem;padding:4px 2px;cursor:pointer;width:auto;min-width:0}@media print{#langBox{display:none!important}}.is-rtl{text-align:right}.is-rtl table th,.is-rtl table td{text-align:right}.is-rtl .text-center,.is-rtl th.text-center,.is-rtl td.text-center{text-align:center}';
+    css.textContent = 'select.lang-sel{width:auto;min-width:112px;max-width:140px;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.18);color:#fff;font-size:.85rem;font-weight:600;cursor:pointer}select.lang-sel option{color:#111;background:#fff}.theme-float select.lang-sel{background:#fff;color:#111;border-color:#cbd5e1}@media print{select.lang-sel{display:none!important}}.is-rtl{text-align:right}.is-rtl table th,.is-rtl table td{text-align:right}.is-rtl .text-center,.is-rtl th.text-center,.is-rtl td.text-center{text-align:center}';
     document.head.appendChild(css);
-    var box = document.createElement('div'); box.id = 'langBox'; box.className = 'no-print';
-    box.innerHTML = '<span aria-hidden="true">🌐</span><select id="langSel" aria-label="Language"></select>';
-    var sel = box.querySelector('select');
-    Object.keys(LANGS).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = LANGS[k]; sel.appendChild(o); });
-    sel.addEventListener('change', function () { setLang(sel.value); });
-    document.body.appendChild(box);
+    function mkSel(id) {
+      var sel = document.createElement('select'); sel.className = 'lang-sel'; if (id) sel.id = id; sel.setAttribute('aria-label', 'Language'); sel.title = '🌐';
+      Object.keys(LANGS).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = LANGS[k]; sel.appendChild(o); });
+      sel.addEventListener('change', function () { setLang(sel.value); });
+      return sel;
+    }
+    var hb = document.getElementById('btnLogout'), tf = document.querySelector('.theme-float');
+    if (hb && hb.parentNode) hb.parentNode.insertBefore(mkSel('langSel'), hb);
+    if (tf) tf.appendChild(mkSel('langSel2')); else document.body.appendChild(mkSel('langSel2'));
     mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTR });
     apply();
   }
