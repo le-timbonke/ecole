@@ -295,6 +295,8 @@
     .hon-card.first { border: 2px solid #e6b800; background: #fffbea; }
     .hon-photo { width: 84px; height: 104px; object-fit: cover; border-radius: 8px; border: 2px solid #e6b800; background: #f1f5f9; display: block; margin: 6px auto; }
     .hon-ph { display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 800; color: var(--primary-dark); }
+    #honPage .sigbox { height:56px; }
+    #honPage .sigbox .sig-img { max-height:70px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     .hon-title { text-align:center; text-transform:uppercase; letter-spacing:.06em; color:var(--primary-dark); margin:8px 0 2px; }
     .hon-podium { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; align-items:end; margin:10px 0; }
     .hon-p { border:3px solid #b8c2cc; border-radius:14px; padding:8px; text-align:center; background:#fff; color:#111; }
@@ -6355,7 +6357,7 @@ return r('./index');})();
     document.getElementById('honSub').textContent = 'Les 3 meilleurs élèves du niveau • cliquez sur un commentaire pour le modifier';
     document.getElementById('honArea').innerHTML = `<div class="no-print" style="display:flex; gap:8px; margin-bottom:10px;"><select id="honNiv">${levels.map(l => opt(l, l, honNiv)).join('')}</select><select id="honPer">${pers.map(p => opt(p.id, p.label, per)).join('')}</select></div>`
       + `<div id="honPage">${docHeaderHtml('')}<h2 class="hon-title">🏆 Tableau d'honneur — ${esc(honNiv)} 🏆</h2><div style="text-align:center;">${esc(label)} • Année scolaire ${START_YEAR} - ${START_YEAR + 1}</div>`
-      + (top.length ? `<div class="hon-podium">${cards}</div><div class="hon-compare"><b>Meilleur de chaque classe :</b>${compare}</div><p style="text-align:center; font-style:italic; margin:6px 0;">Félicitations aux lauréats et encouragements à tous les élèves : chaque effort compte et prépare la réussite de demain.</p><div style="display:flex; justify-content:space-between; padding:0 40px 34px;"><b>Le Directeur des études</b><b>Le Directeur général</b></div>` : '<p style="text-align:center; margin:2rem;">Aucune composition saisie pour cette période.</p>') + '</div>';
+      + (top.length ? `<div class="hon-podium">${cards}</div><div class="hon-compare"><b>Meilleur de chaque classe :</b>${compare}</div><p style="text-align:center; font-style:italic; margin:6px 0;">Félicitations aux lauréats et encouragements à tous les élèves : chaque effort compte et prépare la réussite de demain.</p><div style="display:flex; justify-content:space-between; padding:0 40px;">${[['etudes', 'Le Directeur des Études', ''], ['general', 'Le Directeur Général', ' big']].map(([k, titre, big]) => { const nom = (appState.direction || {})[k] || ''; return `<div style="text-align:center; min-width:240px;"><strong>${titre}</strong><div class="sigbox${big}">${sigImg(k, nom)}</div><span>${esc(nom)}</span></div>`; }).join('')}</div>` : '<p style="text-align:center; margin:2rem;">Aucune composition saisie pour cette période.</p>') + '</div>';
     document.getElementById('honNiv').onchange = e => { honNiv = e.target.value; honPer = ''; renderHonneur(); };
     document.getElementById('honPer').onchange = e => { honPer = e.target.value; renderHonneur(); };
   }
