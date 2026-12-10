@@ -310,7 +310,7 @@
       body.print-hon #honArea { border:0; box-shadow:none; padding:0; margin:0; }
       .hon-p { -webkit-print-color-adjust:exact; print-color-adjust:exact; break-inside:avoid; }
     }
-    @media (min-width:760px), print { .hon-p:nth-child(1) { order:2; } .hon-p:nth-child(2) { order:1; } .hon-p:nth-child(3) { order:3; } }
+    @media (min-width:760px), print { .hon-p:nth-child(1) { order:2; } .hon-p:nth-child(2) { order:1; } .hon-p:nth-child(3) { order:3; } .hon-podium { align-items:start !important; } .hon-p:nth-child(2), .hon-p:nth-child(3) { margin-top:70px; } }
     .hon-com { font-size: 0.78rem; font-style: italic; margin-top: 6px; padding: 3px; border-radius: 6px; min-height: 2.4em; }
     .hon-com:focus { outline: 2px solid var(--primary); background: #fff; }
     .tbl-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 8px; }
