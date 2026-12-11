@@ -6435,37 +6435,36 @@ return r('./index');})();
 
   const CATS = [['pg', 'Primaire — Série Garçons'], ['pf', 'Primaire — Série Filles'], ['sg', 'Collège / Lycée — Série Garçons'], ['sf', 'Collège / Lycée — Série Filles']];
   const catDe = m => m.cat || 'pg', catNom = m => CATS.find(c => c[0] === catDe(m))[1];
-  const signataires = () => { const b = orgaData().bureau, de = id => (b.find(p => p.id === id) || {}).nom || ''; return [['act_p0', 'Le Président de la commission', de('p0')], ['act_p3', 'Le Chargé du sport', de('p3')]]; };
+  const signataires = () => { const b = orgaData().bureau, de = id => (b.find(p => p.id === id) || {}).nom || ''; return [['act_p0', 'Le Président de la commission', de('p0')], ['act_p3', 'Le Chargé du sport', de('p3')], ['act_p2', 'Le Secrétaire', de('p2')]]; };
+  // Compte choisi : son nom et sa signature (« Ma signature ») sont repris automatiquement
+  function signataireAuto(k, nomOrga) {
+    const x = infoData(), id = (x.gerants || {})[k], u = id && appState.users.find(a => a.id === id);
+    const brut = id ? ((u && u.nom) || (x.gerantNoms || {})[k] || '') : '';
+    const img = id ? (sigData(sigNameKey(brut)) || sigData('u_' + id)) : (sigData(sigNameKey(nomOrga)) || sigData(k));
+    return { nom: brut ? prenomNom(brut) : nomOrga, img };
+  }
   function signaturesMatchHtml() {
     const d = appState.direction || {};
-    return [...signataires().reverse(), ['etudes', 'Le Directeur des Études', d.etudes || ''], ['general', 'Le Directeur Général', d.general || '']].map(([k, titre, nom]) => `<div style="text-align:center; flex:1;"><strong>${titre}</strong><div class="sigbox">${sigImg(k, nom)}</div><span>${esc(nom)}</span></div>`).join('');
+    const [president, sport, secretaire] = signataires();
+    return [sport, president, secretaire, ['general', 'Le Directeur Général', d.general || '']].map(([k, titre, nom]) => { const s = k === 'general' ? { nom, img: sigData(sigNameKey(nom)) || sigData(k) } : signataireAuto(k, nom); return `<div style="text-align:center; flex:1;"><strong>${titre}</strong><div class="sigbox">${s.img ? `<img class="sig-img" src="${s.img}" alt="" />` : ''}</div><span>${esc(s.nom)}</span></div>`; }).join('');
   }
-  // Signature (image) du président et du chargé du sport, enregistrée avec les autres signatures
-  document.getElementById('infoArea').addEventListener('change', e => {
-    const k = e.target.dataset.asig, file = k && e.target.files[0]; if (!file || !can('config')) return;
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement('canvas'), z = Math.min(1, 400 / img.width, 160 / img.height);
-      c.width = Math.round(img.width * z); c.height = Math.round(img.height * z); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      appState.sigs = { ...(appState.sigs || {}), [k]: { img: c.toDataURL('image/png') } }; URL.revokeObjectURL(img.src); saveState(false); renderInfo();
-    };
-    img.onerror = () => showAlert('Image illisible.');
-    img.src = URL.createObjectURL(file);
-  });
   function gerantsHtml() {
     const g = infoData().gerants || {}, staff = appState.users.filter(u => u.statut === 'actif' && u.role !== 'ELEVE' && u.role !== 'PARENT');
-    return `<div class="no-print" style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:12px; font-size:.85rem;"><b style="width:100%; text-align:center;">Comptes autorisés à gérer les matchs, scores et sanctions</b>${[...signataires(), ['act_p2', 'Le Secrétaire']].map(([k, titre]) => `<label>${titre} <select data-gerant="${k}"><option value="">— Aucun —</option>${staff.map(u => `<option value="${esc(u.id)}" ${g[k] === u.id ? 'selected' : ''}>${esc(u.nom)}</option>`).join('')}</select></label>`).join('')}</div>`;
+    return `<div class="no-print" style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:12px; font-size:.85rem;"><b style="width:100%; text-align:center;">Comptes autorisés à gérer les matchs, scores et sanctions</b>${signataires().map(([k, titre]) => `<label>${titre} <select data-gerant="${k}"><option value="">— Aucun —</option>${staff.map(u => `<option value="${esc(u.id)}" ${g[k] === u.id ? 'selected' : ''}>${esc(u.nom)}</option>`).join('')}</select></label>`).join('')}</div>`;
   }
   document.getElementById('infoArea').addEventListener('change', e => {
     const k = e.target.dataset.gerant; if (!k || !can('config')) return;
-    const x = infoData(); appState.infos = { ...x, gerants: { ...(x.gerants || {}), [k]: e.target.value } }; saveState(false);
+    const x = infoData(); const u = appState.users.find(a => a.id === e.target.value), o = orgaData(), poste = k.slice(4);
+    appState.infos = { ...x, gerants: { ...(x.gerants || {}), [k]: e.target.value }, gerantNoms: { ...(x.gerantNoms || {}), [k]: u ? u.nom : '' },
+      orga: u ? { ...o, bureau: o.bureau.map(p => p.id === poste ? { ...p, nom: prenomNom(u.nom) } : p) } : x.orga };
+    saveState(false); renderInfo();
   });
   function matchHtml() {
     const edit = canAct(), l = [...(infoData().matchs || [])].sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
     const cell = 'border:1px solid #bbb; padding:4px 6px; text-align:center;';
     return `<div id="matchBox"><div class="m-print">${docHeaderHtml('')}</div><div class="part-cal"><h3 style="text-align:center; margin:18px 0 8px;">📅 Calendrier du tournoi de football</h3><div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse;"><tr>${['Date', 'Heure', 'Catégorie', 'Rencontre', 'Lieu', 'Score'].map(h => `<th style="${cell}">${h}</th>`).join('')}</tr>`
       + (l.map(m => `<tr><td style="${cell}">${esc(m.date.split('-').reverse().join('/'))}</td><td style="${cell}">${esc(m.heure)}</td><td style="${cell}">${catNom(m)}</td><td style="${cell}"><b>${esc(m.a)}</b> — <b>${esc(m.b)}</b></td><td style="${cell}">${esc(m.lieu)}</td><td style="${cell}">${edit ? `<input type="text" placeholder="2-1" data-mscore="${esc(m.id)}" value="${esc(m.score)}" maxlength="20" style="width:70px; text-align:center; border:0;" />` : esc(m.score) || '—'}${edit ? ` <button type="button" class="no-print" data-mdel="${esc(m.id)}" aria-label="Supprimer">✖</button>` : ''}</td></tr>`).join('') || `<tr><td colspan="5" style="${cell}">Aucun match programmé.</td></tr>`)
-      + `</table></div></div><div class="part-rank"><h3 class="m-print" style="text-align:center;">Classement des équipes — Année scolaire ${START_YEAR} - ${START_YEAR + 1}</h3>${CATS.map(([k, n]) => { const c = classementHtml(l.filter(m => catDe(m) === k)); return c ? c.replace('Classement des équipes', 'Classement — ' + n) : ''; }).join('')}</div><div class="m-print"><div style="display:flex; gap:12px; margin-top:24px; break-inside:avoid;">${signaturesMatchHtml()}</div></div><div class="no-print">${sanctionsHtml(l)}${edit ? `<div class="no-print" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:6px; margin:10px 0;"><select id="mCat">${CATS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select><input type="date" id="mDate" /><input type="time" id="mHeure" /><input type="text" id="mA" placeholder="Équipe 1" maxlength="40" /><input type="text" id="mB" placeholder="Équipe 2" maxlength="40" /><input type="text" id="mLieu" placeholder="Lieu" maxlength="60" /><button type="button" class="btn btn-primary" id="mAdd">Ajouter le match</button></div>` : ''}<div class="no-print" style="text-align:center;"><button type="button" class="btn btn-outline" id="mPrint">🖨️ Imprimer le calendrier</button> <button type="button" class="btn btn-outline" id="rPrint">🖨️ Imprimer le classement</button></div>${can('config') ? gerantsHtml() : ''}${can('config') ? `<div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:10px; font-size:.8rem;">${signataires().map(([k, titre]) => `<label>Signature : ${titre} <input type="file" accept="image/*" data-asig="${k}" />${sigImg(k, '') ? ' ✅' : ''}</label>`).join('')}</div>` : ''}</div></div>`;
+      + `</table></div></div><div class="part-rank"><h3 class="m-print" style="text-align:center;">Classement des équipes — Année scolaire ${START_YEAR} - ${START_YEAR + 1}</h3>${CATS.map(([k, n]) => { const c = classementHtml(l.filter(m => catDe(m) === k)); return c ? c.replace('Classement des équipes', 'Classement — ' + n) : ''; }).join('')}</div><div class="m-print"><div style="display:flex; gap:12px; margin-top:24px; break-inside:avoid;">${signaturesMatchHtml()}</div></div><div class="no-print">${sanctionsHtml(l)}${edit ? `<div class="no-print" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:6px; margin:10px 0;"><select id="mCat">${CATS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select><input type="date" id="mDate" /><input type="time" id="mHeure" /><input type="text" id="mA" placeholder="Équipe 1" maxlength="40" /><input type="text" id="mB" placeholder="Équipe 2" maxlength="40" /><input type="text" id="mLieu" placeholder="Lieu" maxlength="60" /><button type="button" class="btn btn-primary" id="mAdd">Ajouter le match</button></div>` : ''}<div class="no-print" style="text-align:center;"><button type="button" class="btn btn-outline" id="mPrint">🖨️ Imprimer le calendrier</button> <button type="button" class="btn btn-outline" id="rPrint">🖨️ Imprimer le classement</button></div>${can('config') ? gerantsHtml() : ''}</div></div>`;
   }
   const saveMatchs = l => { appState.infos = { ...infoData(), matchs: l }; saveState(false); };
   document.getElementById('infoArea').addEventListener('click', e => {
