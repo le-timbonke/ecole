@@ -5084,7 +5084,7 @@ return r('./index');})();
       <td><span class="role-pill warn">${ROLES[u.roleDemande || u.role] ? ROLES[u.roleDemande || u.role].label : esc(u.role)}</span></td>
       <td style="font-size:0.8rem;">${esc(u.note || '—')}</td>
       <td class="text-right"><button type="button" class="btn btn-primary" data-action="edit" data-uid="${u.id}" style="padding:4px 10px; font-size:0.78rem;">Examiner</button></td>
-    </tr>`).join('') || '<tr><td colspan="5" style="color: var(--muted); padding: 1rem;">Aucune demande en attente.</td></tr>';
+    </tr>`).join('') || '<tr><td colspan="6" style="color: var(--muted); padding: 1rem;">Aucune demande en attente.</td></tr>';
 
     document.getElementById('usersBody').innerHTML = appState.users.filter(u => u.statut !== 'attente').map(u => `<tr>
       <td><strong>${esc(prenomNom(u.nom))}</strong></td>
@@ -6329,13 +6329,15 @@ return r('./index');})();
       + INFO_PRES.map(([k, t]) => { const v = x.pres[k] || ''; return edit || v ? `<div class="${v ? '' : 'no-print'}"><h3 style="margin:14px 0 6px;">${t}</h3>${edit ? `<textarea class="no-print" data-ipres="${k}" rows="4" maxlength="4000" style="width:100%;">${esc(v)}</textarea><div class="info-print" style="white-space:pre-wrap;">${esc(v)}</div>` : `<div style="white-space:pre-wrap;">${esc(v)}</div>`}</div>` : ''; }).join('');
   }
   const ORGA_DEF = () => ({ pres: '', coord: '', branches: [['⚽ Football'], ['🎤 Concours et débats'], ['🎪 Kermesse'], ['🎭 Culture (théâtre, danse, chant)']].map((b, i) => ({ id: 'b' + i, titre: b[0], resp: '', adj: '', membres: '' })) });
-  const orgaData = () => infoData().orga || ORGA_DEF();
+  const POSTES = ['Président de la commission culturelle et sportive', 'Vice-président', 'Secrétaire', 'Chargé du sport', 'Trésorier', 'Chargé de la culture', 'Chargé de la communication'];
+  const orgaData = () => { const o = infoData().orga || ORGA_DEF(); return { ...o, bureau: o.bureau || POSTES.map((role, i) => ({ id: 'p' + i, role, nom: i ? '' : o.pres || '' })) }; };
   function orgaHtml() {
     const o = orgaData(), edit = can('config');
     const f = (path, v) => edit ? `<div class="orga-f" contenteditable="true" data-o="${path}">${esc(v)}</div>` : `<div class="orga-f">${esc(v) || '—'}</div>`;
-    const node = (titre, path, v) => `<div class="orga-n orga-top"><strong>${titre}</strong>${f(path, v)}</div><div class="orga-line"></div>`;
-    return `<div id="orgaBox"><h3 style="text-align:center; margin:18px 0 8px;">🏅 Organigramme des activités sportives et culturelles</h3>
-      ${node('Direction (Président d\'honneur)', 'pres', o.pres)}${node('Coordinateur des activités', 'coord', o.coord)}
+    const poste = (p, i) => `<div class="orga-n${i ? '' : ' orga-top'}">${edit ? f('u.' + i + '.role', p.role) : `<strong>${esc(p.role)}</strong>`}${f('u.' + i + '.nom', p.nom)}${edit && i ? `<button type="button" class="btn btn-outline no-print" data-pdel="${esc(p.id)}" style="padding:1px 6px; font-size:.7rem;">Retirer</button>` : ''}</div>`;
+    return `<div id="orgaBox"><h3 style="text-align:center; margin:18px 0 8px;">🏅 Organigramme de la commission culturelle et sportive</h3>
+      ${o.bureau.slice(0, 1).map(poste).join('')}<div class="orga-line"></div><div class="orga-row">${o.bureau.slice(1).map((p, i) => poste(p, i + 1)).join('')}</div>
+      ${edit ? '<div class="no-print" style="text-align:center; margin:8px 0;"><button type="button" class="btn btn-outline" id="pAdd">+ Ajouter un poste</button></div>' : ''}<h4 style="text-align:center; margin:12px 0 6px;">Activités</h4>
       <div class="orga-row">${o.branches.map((b, i) => `<div class="orga-n">${edit ? f(i + '.titre', b.titre) : `<strong>${esc(b.titre)}</strong>`}<small>Responsable</small>${f(i + '.resp', b.resp)}<small>Adjoint</small>${f(i + '.adj', b.adj)}<small>Membres et programme</small>${f(i + '.membres', b.membres)}${edit ? `<button type="button" class="btn btn-outline no-print" data-odel="${esc(b.id)}" style="padding:1px 6px; font-size:.7rem; margin-top:6px;">Retirer</button>` : ''}</div>`).join('')}</div>
       <div class="no-print" style="display:flex; gap:8px; justify-content:center; margin:10px 0;">${edit ? '<button type="button" class="btn btn-outline" id="oAdd">+ Ajouter une activité</button>' : ''}<button type="button" class="btn btn-outline" id="oPrint">🖨️ Imprimer l'organigramme</button></div></div>`;
   }
@@ -6343,13 +6345,15 @@ return r('./index');})();
   document.getElementById('infoArea').addEventListener('click', e => {
     if (e.target.id === 'oPrint') { printPaie('print-orga'); return; }
     if (!can('config')) return;
-    const o = orgaData(), del = e.target.dataset.odel;
+    const o = orgaData(), del = e.target.dataset.odel, pdel = e.target.dataset.pdel;
+    if (e.target.id === 'pAdd') { saveOrga({ ...o, bureau: o.bureau.concat({ id: 'p' + Date.now(), role: 'Nouveau poste', nom: '' }) }); renderInfo(); }
+    if (pdel && confirm('Retirer ce poste ?')) { saveOrga({ ...o, bureau: o.bureau.filter(p => p.id !== pdel) }); renderInfo(); }
     if (e.target.id === 'oAdd') { saveOrga({ ...o, branches: o.branches.concat({ id: 'b' + Date.now(), titre: 'Nouvelle activité', resp: '', adj: '', membres: '' }) }); renderInfo(); }
     else if (del && confirm('Retirer cette activité ?')) { saveOrga({ ...o, branches: o.branches.filter(b => b.id !== del) }); renderInfo(); }
   });
   document.getElementById('infoArea').addEventListener('focusout', e => {
     const k = e.target.dataset && e.target.dataset.o; if (!k || !can('config')) return;
-    const o = JSON.parse(JSON.stringify(orgaData())), [i, champ] = k.split('.'), cible = champ ? o.branches[i] : o, cle = champ || i, v = e.target.innerText.trim().slice(0, 300);
+    const o = JSON.parse(JSON.stringify(orgaData())), parts = k.split('.'), cible = parts[0] === 'u' ? o.bureau[parts[1]] : o.branches[parts[0]], cle = parts[parts.length - 1], v = e.target.innerText.trim().slice(0, 300);
     if (cible && cible[cle] !== v) { cible[cle] = v; saveOrga(o); }
   });
 
@@ -6394,18 +6398,19 @@ return r('./index');})();
   function sanctionsHtml(matchs) {
     const edit = can('config'), cell = 'border:1px solid #bbb; padding:3px 5px; text-align:center;';
     const ids = new Set(matchs.map(m => m.id)), S = (infoData().sanctions || []).filter(s => ids.has(s.m));
-    const low = x => String(x).trim().toLowerCase(), rencontre = m => `${m.date.split('-').reverse().join('/')} ${m.a} — ${m.b}`;
-    const joueurs = {}; S.forEach(s => { const k = low(s.joueur) + '|' + low(s.equipe); (joueurs[k] = joueurs[k] || []).push(s); });
+    const low = x => String(x).trim().toLowerCase(), rencontre = m => `${catNom(m)} : ${m.date.split('-').reverse().join('/')} ${m.a} — ${m.b}`;
+    const joueurs = {}; S.forEach(s => { const k = low(s.joueur) + '|' + low(s.equipe) + '|' + catDe(matchs.find(m => m.id === s.m)); (joueurs[k] = joueurs[k] || []).push(s); });
     const bilan = Object.values(joueurs).map(l => {
       let j = 0, r = 0, cumul = 0, dernier = null;
-      matchs.forEach(m => {
+      const cat = catDe(matchs.find(m => m.id === l[0].m)), serie = matchs.filter(m => catDe(m) === cat);
+      serie.forEach(m => {
         const x = l.filter(s => s.m === m.id); if (!x.length) return;
         const jaunes = x.filter(s => s.type === 'J').length, rouge = x.some(s => s.type === 'R'); j += jaunes;
         if (rouge || jaunes >= 2) { r++; dernier = m; } else if (jaunes === 1 && ++cumul % 2 === 0) dernier = m;
       });
-      const purgee = dernier && matchs.slice(matchs.indexOf(dernier) + 1).some(m => (low(m.a) === low(l[0].equipe) || low(m.b) === low(l[0].equipe)) && SCORE_RE.test(m.score || ''));
+      const purgee = dernier && serie.slice(serie.indexOf(dernier) + 1).some(m => (low(m.a) === low(l[0].equipe) || low(m.b) === low(l[0].equipe)) && SCORE_RE.test(m.score || ''));
       const etat = !dernier ? (cumul % 2 ? '⚠️ Menacé de suspension' : '—') : purgee ? 'Suspension purgée' : '⛔ Suspendu au prochain match';
-      return `<tr>${[esc(l[0].joueur), esc(l[0].equipe), j, r, etat].map(v => `<td style="${cell}">${v}</td>`).join('')}</tr>`;
+      return `<tr>${[esc(l[0].joueur), esc(l[0].equipe) + '<br><small>' + catNom(serie[0]) + '</small>', j, r, etat].map(v => `<td style="${cell}">${v}</td>`).join('')}</tr>`;
     }).join('');
     const table = (titres, lignes) => `<div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse;"><tr>${titres.map(h => `<th style="${cell}">${h}</th>`).join('')}</tr>${lignes}</table></div>`;
     const journal = S.map(s => { const m = matchs.find(x => x.id === s.m); return `<tr>${[esc(rencontre(m)), esc(s.minute) + (s.minute ? '’' : ''), esc(s.joueur) + ' (' + esc(s.equipe) + ')', SANCT[s.type], esc(s.motif) + (edit ? ` <button type="button" class="no-print" data-sdel="${esc(s.id)}" aria-label="Supprimer">✖</button>` : '')].map(v => `<td style="${cell}">${v}</td>`).join('')}</tr>`; }).join('');
@@ -6425,12 +6430,14 @@ return r('./index');})();
     save(l.concat({ id: 's' + Date.now(), m, equipe: eq.join('|'), joueur: v('sJoueur'), minute: v('sMin'), type: v('sType'), motif: v('sMotif') }));
   });
 
+  const CATS = [['pg', 'Primaire — Série Garçons'], ['pf', 'Primaire — Série Filles'], ['sg', 'Collège / Lycée — Série Garçons'], ['sf', 'Collège / Lycée — Série Filles']];
+  const catDe = m => m.cat || 'pg', catNom = m => CATS.find(c => c[0] === catDe(m))[1];
   function matchHtml() {
     const edit = can('config'), l = [...(infoData().matchs || [])].sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
     const cell = 'border:1px solid #bbb; padding:4px 6px; text-align:center;';
-    return `<div id="matchBox"><h3 style="text-align:center; margin:18px 0 8px;">📅 Calendrier des matchs</h3><div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse;"><tr>${['Date', 'Heure', 'Rencontre', 'Lieu', 'Score'].map(h => `<th style="${cell}">${h}</th>`).join('')}</tr>`
-      + (l.map(m => `<tr><td style="${cell}">${esc(m.date.split('-').reverse().join('/'))}</td><td style="${cell}">${esc(m.heure)}</td><td style="${cell}"><b>${esc(m.a)}</b> — <b>${esc(m.b)}</b></td><td style="${cell}">${esc(m.lieu)}</td><td style="${cell}">${edit ? `<input type="text" placeholder="2-1" data-mscore="${esc(m.id)}" value="${esc(m.score)}" maxlength="20" style="width:70px; text-align:center; border:0;" />` : esc(m.score) || '—'}${edit ? ` <button type="button" class="no-print" data-mdel="${esc(m.id)}" aria-label="Supprimer">✖</button>` : ''}</td></tr>`).join('') || `<tr><td colspan="5" style="${cell}">Aucun match programmé.</td></tr>`)
-      + `</table></div>${classementHtml(l)}${sanctionsHtml(l)}${edit ? `<div class="no-print" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:6px; margin:10px 0;"><input type="date" id="mDate" /><input type="time" id="mHeure" /><input type="text" id="mA" placeholder="Équipe 1" maxlength="40" /><input type="text" id="mB" placeholder="Équipe 2" maxlength="40" /><input type="text" id="mLieu" placeholder="Lieu" maxlength="60" /><button type="button" class="btn btn-primary" id="mAdd">Ajouter le match</button></div>` : ''}<div class="no-print" style="text-align:center;"><button type="button" class="btn btn-outline" id="mPrint">🖨️ Imprimer le calendrier</button></div></div>`;
+    return `<div id="matchBox"><h3 style="text-align:center; margin:18px 0 8px;">📅 Calendrier des matchs</h3><div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse;"><tr>${['Date', 'Heure', 'Catégorie', 'Rencontre', 'Lieu', 'Score'].map(h => `<th style="${cell}">${h}</th>`).join('')}</tr>`
+      + (l.map(m => `<tr><td style="${cell}">${esc(m.date.split('-').reverse().join('/'))}</td><td style="${cell}">${esc(m.heure)}</td><td style="${cell}">${catNom(m)}</td><td style="${cell}"><b>${esc(m.a)}</b> — <b>${esc(m.b)}</b></td><td style="${cell}">${esc(m.lieu)}</td><td style="${cell}">${edit ? `<input type="text" placeholder="2-1" data-mscore="${esc(m.id)}" value="${esc(m.score)}" maxlength="20" style="width:70px; text-align:center; border:0;" />` : esc(m.score) || '—'}${edit ? ` <button type="button" class="no-print" data-mdel="${esc(m.id)}" aria-label="Supprimer">✖</button>` : ''}</td></tr>`).join('') || `<tr><td colspan="5" style="${cell}">Aucun match programmé.</td></tr>`)
+      + `</table></div>${CATS.map(([k, n]) => { const c = classementHtml(l.filter(m => catDe(m) === k)); return c ? c.replace('Classement des équipes', 'Classement — ' + n) : ''; }).join('')}${sanctionsHtml(l)}${edit ? `<div class="no-print" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:6px; margin:10px 0;"><select id="mCat">${CATS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select><input type="date" id="mDate" /><input type="time" id="mHeure" /><input type="text" id="mA" placeholder="Équipe 1" maxlength="40" /><input type="text" id="mB" placeholder="Équipe 2" maxlength="40" /><input type="text" id="mLieu" placeholder="Lieu" maxlength="60" /><button type="button" class="btn btn-primary" id="mAdd">Ajouter le match</button></div>` : ''}<div class="no-print" style="text-align:center;"><button type="button" class="btn btn-outline" id="mPrint">🖨️ Imprimer le calendrier</button></div></div>`;
   }
   const saveMatchs = l => { appState.infos = { ...infoData(), matchs: l }; saveState(false); };
   document.getElementById('infoArea').addEventListener('click', e => {
@@ -6440,7 +6447,7 @@ return r('./index');})();
     if (del && confirm('Supprimer ce match ?')) { saveMatchs(l.filter(m => m.id !== del)); renderInfo(); }
     if (e.target.id !== 'mAdd') return;
     if (!v('mDate') || !v('mA') || !v('mB')) { showAlert('Indiquez la date et les deux équipes.'); return; }
-    saveMatchs(l.concat({ id: 'm' + Date.now(), date: v('mDate'), heure: v('mHeure'), a: v('mA'), b: v('mB'), lieu: v('mLieu'), score: '' })); renderInfo();
+    saveMatchs(l.concat({ id: 'm' + Date.now(), date: v('mDate'), heure: v('mHeure'), a: v('mA'), b: v('mB'), lieu: v('mLieu'), score: '', cat: v('mCat') })); renderInfo();
   });
   document.getElementById('infoArea').addEventListener('change', e => {
     const id = e.target.dataset.mscore; if (!id || !can('config')) return;
