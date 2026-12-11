@@ -2886,7 +2886,6 @@ return r('./index');})();
     users:         'Gérer les comptes et les autorisations',
     presence:      'Faire le contrôle de présence des élèves',
     edt_edit:      'Modifier les emplois du temps',
-    activites:     'Gérer les activités sportives (matchs, scores, sanctions)',
     chat:          'Utiliser la messagerie interne',
     chat_all:      'Messagerie : écrire à tous, aux parents et aux élèves'
   };
@@ -3824,7 +3823,8 @@ return r('./index');})();
 
   const canInsc = () => can('config') || can('inscription');
   const canArch = () => can('config') || can('archivage');
-  const canAct = () => can('config') || can('activites');
+  // Activités sportives : l'administrateur, plus les trois comptes désignés (président de la commission, chargé du sport, secrétaire)
+  const canAct = () => can('config') || (!!currentUser && Object.values((appState.infos || {}).gerants || {}).includes(currentUser.id));
   function can(perm) {
     return !!currentUser && (appState.rolePerms[currentUser.role] || []).includes(perm);
   }
@@ -6452,12 +6452,20 @@ return r('./index');})();
     img.onerror = () => showAlert('Image illisible.');
     img.src = URL.createObjectURL(file);
   });
+  function gerantsHtml() {
+    const g = infoData().gerants || {}, staff = appState.users.filter(u => u.statut === 'actif' && u.role !== 'ELEVE' && u.role !== 'PARENT');
+    return `<div class="no-print" style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:12px; font-size:.85rem;"><b style="width:100%; text-align:center;">Comptes autorisés à gérer les matchs, scores et sanctions</b>${[...signataires(), ['act_p2', 'Le Secrétaire']].map(([k, titre]) => `<label>${titre} <select data-gerant="${k}"><option value="">— Aucun —</option>${staff.map(u => `<option value="${esc(u.id)}" ${g[k] === u.id ? 'selected' : ''}>${esc(u.nom)}</option>`).join('')}</select></label>`).join('')}</div>`;
+  }
+  document.getElementById('infoArea').addEventListener('change', e => {
+    const k = e.target.dataset.gerant; if (!k || !can('config')) return;
+    const x = infoData(); appState.infos = { ...x, gerants: { ...(x.gerants || {}), [k]: e.target.value } }; saveState(false);
+  });
   function matchHtml() {
     const edit = canAct(), l = [...(infoData().matchs || [])].sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
     const cell = 'border:1px solid #bbb; padding:4px 6px; text-align:center;';
     return `<div id="matchBox"><div class="m-print">${docHeaderHtml('')}</div><div class="part-cal"><h3 style="text-align:center; margin:18px 0 8px;">📅 Calendrier du tournoi de football</h3><div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse;"><tr>${['Date', 'Heure', 'Catégorie', 'Rencontre', 'Lieu', 'Score'].map(h => `<th style="${cell}">${h}</th>`).join('')}</tr>`
       + (l.map(m => `<tr><td style="${cell}">${esc(m.date.split('-').reverse().join('/'))}</td><td style="${cell}">${esc(m.heure)}</td><td style="${cell}">${catNom(m)}</td><td style="${cell}"><b>${esc(m.a)}</b> — <b>${esc(m.b)}</b></td><td style="${cell}">${esc(m.lieu)}</td><td style="${cell}">${edit ? `<input type="text" placeholder="2-1" data-mscore="${esc(m.id)}" value="${esc(m.score)}" maxlength="20" style="width:70px; text-align:center; border:0;" />` : esc(m.score) || '—'}${edit ? ` <button type="button" class="no-print" data-mdel="${esc(m.id)}" aria-label="Supprimer">✖</button>` : ''}</td></tr>`).join('') || `<tr><td colspan="5" style="${cell}">Aucun match programmé.</td></tr>`)
-      + `</table></div></div><div class="part-rank"><h3 class="m-print" style="text-align:center;">Classement des équipes — Année scolaire ${START_YEAR} - ${START_YEAR + 1}</h3>${CATS.map(([k, n]) => { const c = classementHtml(l.filter(m => catDe(m) === k)); return c ? c.replace('Classement des équipes', 'Classement — ' + n) : ''; }).join('')}</div><div class="m-print"><div style="display:flex; gap:12px; margin-top:24px; break-inside:avoid;">${signaturesMatchHtml()}</div></div><div class="no-print">${sanctionsHtml(l)}${edit ? `<div class="no-print" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:6px; margin:10px 0;"><select id="mCat">${CATS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select><input type="date" id="mDate" /><input type="time" id="mHeure" /><input type="text" id="mA" placeholder="Équipe 1" maxlength="40" /><input type="text" id="mB" placeholder="Équipe 2" maxlength="40" /><input type="text" id="mLieu" placeholder="Lieu" maxlength="60" /><button type="button" class="btn btn-primary" id="mAdd">Ajouter le match</button></div>` : ''}<div class="no-print" style="text-align:center;"><button type="button" class="btn btn-outline" id="mPrint">🖨️ Imprimer le calendrier</button> <button type="button" class="btn btn-outline" id="rPrint">🖨️ Imprimer le classement</button></div>${can('config') ? `<div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:10px; font-size:.8rem;">${signataires().map(([k, titre]) => `<label>Signature : ${titre} <input type="file" accept="image/*" data-asig="${k}" />${sigImg(k, '') ? ' ✅' : ''}</label>`).join('')}</div>` : ''}</div></div>`;
+      + `</table></div></div><div class="part-rank"><h3 class="m-print" style="text-align:center;">Classement des équipes — Année scolaire ${START_YEAR} - ${START_YEAR + 1}</h3>${CATS.map(([k, n]) => { const c = classementHtml(l.filter(m => catDe(m) === k)); return c ? c.replace('Classement des équipes', 'Classement — ' + n) : ''; }).join('')}</div><div class="m-print"><div style="display:flex; gap:12px; margin-top:24px; break-inside:avoid;">${signaturesMatchHtml()}</div></div><div class="no-print">${sanctionsHtml(l)}${edit ? `<div class="no-print" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:6px; margin:10px 0;"><select id="mCat">${CATS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select><input type="date" id="mDate" /><input type="time" id="mHeure" /><input type="text" id="mA" placeholder="Équipe 1" maxlength="40" /><input type="text" id="mB" placeholder="Équipe 2" maxlength="40" /><input type="text" id="mLieu" placeholder="Lieu" maxlength="60" /><button type="button" class="btn btn-primary" id="mAdd">Ajouter le match</button></div>` : ''}<div class="no-print" style="text-align:center;"><button type="button" class="btn btn-outline" id="mPrint">🖨️ Imprimer le calendrier</button> <button type="button" class="btn btn-outline" id="rPrint">🖨️ Imprimer le classement</button></div>${can('config') ? gerantsHtml() : ''}${can('config') ? `<div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:10px; font-size:.8rem;">${signataires().map(([k, titre]) => `<label>Signature : ${titre} <input type="file" accept="image/*" data-asig="${k}" />${sigImg(k, '') ? ' ✅' : ''}</label>`).join('')}</div>` : ''}</div></div>`;
   }
   const saveMatchs = l => { appState.infos = { ...infoData(), matchs: l }; saveState(false); };
   document.getElementById('infoArea').addEventListener('click', e => {
