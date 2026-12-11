@@ -297,6 +297,16 @@
     .hon-ph { display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 800; color: var(--primary-dark); }
     #honPage .sigbox { height:56px; }
     #honPage .sigbox .sig-img { max-height:70px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .info-print { display:none; }
+    @media print { body.print-match #infoArea > :not(#matchBox) { display:none !important; } body.print-match #sec_INFO .flex-between { display:none !important; } }
+    .orga-n { border:2px solid var(--primary); border-radius:10px; padding:8px; text-align:center; background:#fff; color:#111; overflow-wrap:anywhere; }
+    .orga-top { width:260px; max-width:100%; margin:0 auto; }
+    .orga-line { width:2px; height:18px; margin:0 auto; background:var(--primary); }
+    .orga-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px; border-top:2px solid var(--primary); padding-top:12px; }
+    .orga-f { min-height:1.4em; white-space:pre-wrap; }
+    .orga-f[contenteditable] { border-bottom:1px dashed #aaa; }
+    @media print { body.print-orga #infoArea > :not(#orgaBox) { display:none !important; } body.print-orga #sec_INFO .flex-between { display:none !important; } .orga-f[contenteditable] { border:0; } .orga-n { break-inside:avoid; } }
+    @media print { .info-print { display:block; } }
     .hon-title { text-align:center; text-transform:uppercase; letter-spacing:.06em; color:var(--primary-dark); margin:8px 0 2px; }
     .hon-podium { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; align-items:end; margin:10px 0; }
     .hon-p { border:3px solid #b8c2cc; border-radius:14px; padding:8px; text-align:center; background:#fff; color:#111; }
@@ -586,6 +596,7 @@
     <button type="button" class="nav-tab" id="tab_NOTES">Saisie des notes</button>
     <button type="button" class="nav-tab" id="tab_BULLETIN">Bulletins &amp; classement</button>
     <button type="button" class="nav-tab" id="tab_RESULTS">Résultats par classe</button>
+    <button type="button" class="nav-tab" id="tab_INFO">Informations</button>
     <button type="button" class="nav-tab" id="tab_HONNEUR">Tableau d'honneur</button>
     <button type="button" class="nav-tab" id="tab_COURS">Cours &amp; devoirs</button>
     <button type="button" class="nav-tab" id="tab_DIPLOMES">Diplômes préscolaire</button>
@@ -1344,6 +1355,12 @@
       <p id="rechCount" style="font-size:0.82rem; color:var(--muted); margin:10px 0 4px;"></p>
       <div style="overflow-x:auto;"><table><thead id="rechHead"></thead><tbody id="rechBody"></tbody></table></div>
     </div>
+  </section>
+
+  <!-- INFORMATIONS -->
+  <section id="sec_INFO" class="hidden">
+    <div class="flex-between no-print" style="margin-bottom:1rem;"><h2>Informations</h2><button type="button" class="btn btn-outline" id="btnPrintInfo">🖨️ Imprimer</button></div>
+    <div class="card" id="infoArea"></div>
   </section>
 
   <!-- TABLEAU D'HONNEUR -->
@@ -3775,9 +3792,10 @@ return r('./index');})();
     else if (e.target.id === 'crFiles') { const fl = Array.from(e.target.files); e.target.value = ''; crsAddFiles(fl); }
   });
 
-  const TAB_ORDER = ['DASH', 'COURS', 'NOTES', 'BULLETIN', 'RESULTS', 'HONNEUR', 'DIPLOMES', 'SATISF', 'GOUV', 'PRESENCE', 'EDT', 'CARTES', 'CONFIG', 'FINANCES', 'PAIE', 'BILAN', 'RECH', 'RELEVE', 'MSG', 'CHAT', 'ARCHIVES', 'USERS'];
+  const TAB_ORDER = ['DASH', 'INFO', 'COURS', 'NOTES', 'BULLETIN', 'RESULTS', 'HONNEUR', 'DIPLOMES', 'SATISF', 'GOUV', 'PRESENCE', 'EDT', 'CARTES', 'CONFIG', 'FINANCES', 'PAIE', 'BILAN', 'RECH', 'RELEVE', 'MSG', 'CHAT', 'ARCHIVES', 'USERS'];
   const TABS = {
     DASH:     { label: () => 'Tableau de bord', allowed: () => can('dashboard') },
+    INFO:     { label: () => 'Informations', allowed: () => !!currentUser },
     COURS:    { label: () => 'Cours & devoirs', allowed: () => !!currentUser },
     NOTES:    { label: () => can('notes_edit') ? 'Saisie des notes' : 'Consultation des notes', allowed: () => can('notes_view') || can('notes_edit') },
     BULLETIN: { label: () => 'Bulletins & classement', allowed: () => can('bulletin_all') || can('bulletin_own') },
@@ -5514,7 +5532,7 @@ return r('./index');})();
   function printPaie(cls) {
     document.body.classList.add(cls);
     let pst = null;
-    if (cls === 'print-recouv' || cls === 'print-resB' || cls === 'print-dipl' || cls === 'print-cert' || cls === 'print-hon') { pst = document.createElement('style'); pst.textContent = '@page { size: A4 landscape; margin: 8mm; }'; document.head.appendChild(pst); }
+    if (cls === 'print-recouv' || cls === 'print-resB' || cls === 'print-dipl' || cls === 'print-cert' || cls === 'print-hon' || cls === 'print-orga' || cls === 'print-match') { pst = document.createElement('style'); pst.textContent = '@page { size: A4 landscape; margin: 8mm; }'; document.head.appendChild(pst); }
     const done = () => { document.body.classList.remove(cls); if (pst) pst.remove(); window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
     window.print();
@@ -6240,7 +6258,7 @@ return r('./index');})();
     ['Matières, classes et emplois du temps', [['CONFIG', '⚙️', 'Matières et classes'], ['EDT', '🗓️', 'Emplois du temps'], ['PRESENCE', '✅', 'Contrôle de présence']]],
     ['Saisie des notes et bulletins', [['NOTES', '📝', 'Saisie des notes'], ['BULLETIN', '📄', 'Bulletins de notes'], ['RESULTS', '🏆', 'Résultats par classe'], ['HONNEUR', '🏅', "Tableau d'honneur"], ['DIPLOMES', '🎓', 'Diplômes préscolaire'], ['SATISF', '🌟', 'Satisfecit professionnels'], ['GOUV', '🏛️', 'Gouvernement des élèves']]],
     ['Scolarité et paie', [['FINANCES', '💰', 'Scolarité et recouvrement'], ['RELEVE', '🧾', 'Relevé de scolarité'], ['MSG', '💬', 'Messages aux parents'], ['PAIE', '👨‍🏫', 'Paie du personnel'], ['BILAN', '📊', 'Revenu annuel et dépenses'], ['RECH', '🔎', 'Recherche élève']]],
-    ['Communication', [['CHAT', '✉️', 'Messagerie']]],
+    ['Communication', [['INFO', '📢', 'Informations'], ['CHAT', '✉️', 'Messagerie']]],
     ['Administration', [['USERS', '🔐', 'Comptes et accès'], ['ARCHIVES', '🗄️', 'Archives']]]
   ];
   function renderTiles() {
@@ -6295,6 +6313,159 @@ return r('./index');})();
   // index de départ : 19+ → 0, 18 → 1, … 11 → 8, 10 et moins → 9
   const honIdx = m20 => Math.min(9, Math.max(0, 19 - Math.floor(m20 + 1e-9)));
   // Attribue à chaque élève du podium une appréciation différente des autres
+  // ===== Informations de l'école =====
+  const INFO_PRES = [['pres', '🏫 Présentation de l\'école'], ['horaires', '🕗 Horaires'], ['reglement', '📘 Règlement intérieur'], ['contacts', '📞 Contacts utiles'], ['autres', 'ℹ️ Autres informations']];
+  const INFO_TYPES = ['Réunion', 'Congé', 'Examen', 'Événement', 'Paiement', 'Autre'];
+  const infoData = () => ({ annonces: [], pres: {}, ...(appState.infos || {}) });
+  function renderInfo() {
+    const box = document.getElementById('infoArea'), x = infoData(), edit = can('config'), d = appState.direction || {};
+    const day = s => s ? s.split('-').reverse().join('/') : '';
+    const ann = [...x.annonces].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    const coord = [d.adresse, d.ville, d.telephone && 'Tél : ' + d.telephone, d.email].filter(Boolean).map(esc).join(' • ');
+    box.innerHTML = `<div style="text-align:center;"><h2>${esc(schoolName())}</h2><div>${coord}</div></div>
+      ${orgaHtml()}${matchHtml()}<h3 style="margin:14px 0 6px;">📢 Annonces</h3>`
+      + (ann.map(a => `<div style="border-left:5px solid var(--primary); padding:6px 10px; margin:8px 0;"><strong>${esc(a.type)} — ${esc(a.titre)}</strong> <small>${esc(day(a.date))}</small><div style="white-space:pre-wrap;">${esc(a.texte)}</div>${edit ? `<button type="button" class="btn btn-outline no-print" data-idel="${esc(a.id)}" style="padding:2px 8px; font-size:.72rem;">Supprimer</button>` : ''}</div>`).join('') || '<p>Aucune annonce pour le moment.</p>')
+      + (edit ? `<div class="no-print" style="display:grid; gap:6px; margin:10px 0;"><select id="iType">${INFO_TYPES.map(t => `<option>${t}</option>`).join('')}</select><input type="date" id="iDate" /><input type="text" id="iTitre" maxlength="100" placeholder="Titre de l'annonce" /><textarea id="iTexte" rows="3" maxlength="1000" placeholder="Message"></textarea><button type="button" class="btn btn-primary" id="iAdd">Publier l'annonce</button></div>` : '')
+      + INFO_PRES.map(([k, t]) => { const v = x.pres[k] || ''; return edit || v ? `<div class="${v ? '' : 'no-print'}"><h3 style="margin:14px 0 6px;">${t}</h3>${edit ? `<textarea class="no-print" data-ipres="${k}" rows="4" maxlength="4000" style="width:100%;">${esc(v)}</textarea><div class="info-print" style="white-space:pre-wrap;">${esc(v)}</div>` : `<div style="white-space:pre-wrap;">${esc(v)}</div>`}</div>` : ''; }).join('');
+  }
+  const ORGA_DEF = () => ({ pres: '', coord: '', branches: [['⚽ Football'], ['🎤 Concours et débats'], ['🎪 Kermesse'], ['🎭 Culture (théâtre, danse, chant)']].map((b, i) => ({ id: 'b' + i, titre: b[0], resp: '', adj: '', membres: '' })) });
+  const orgaData = () => infoData().orga || ORGA_DEF();
+  function orgaHtml() {
+    const o = orgaData(), edit = can('config');
+    const f = (path, v) => edit ? `<div class="orga-f" contenteditable="true" data-o="${path}">${esc(v)}</div>` : `<div class="orga-f">${esc(v) || '—'}</div>`;
+    const node = (titre, path, v) => `<div class="orga-n orga-top"><strong>${titre}</strong>${f(path, v)}</div><div class="orga-line"></div>`;
+    return `<div id="orgaBox"><h3 style="text-align:center; margin:18px 0 8px;">🏅 Organigramme des activités sportives et culturelles</h3>
+      ${node('Direction (Président d\'honneur)', 'pres', o.pres)}${node('Coordinateur des activités', 'coord', o.coord)}
+      <div class="orga-row">${o.branches.map((b, i) => `<div class="orga-n">${edit ? f(i + '.titre', b.titre) : `<strong>${esc(b.titre)}</strong>`}<small>Responsable</small>${f(i + '.resp', b.resp)}<small>Adjoint</small>${f(i + '.adj', b.adj)}<small>Membres et programme</small>${f(i + '.membres', b.membres)}${edit ? `<button type="button" class="btn btn-outline no-print" data-odel="${esc(b.id)}" style="padding:1px 6px; font-size:.7rem; margin-top:6px;">Retirer</button>` : ''}</div>`).join('')}</div>
+      <div class="no-print" style="display:flex; gap:8px; justify-content:center; margin:10px 0;">${edit ? '<button type="button" class="btn btn-outline" id="oAdd">+ Ajouter une activité</button>' : ''}<button type="button" class="btn btn-outline" id="oPrint">🖨️ Imprimer l'organigramme</button></div></div>`;
+  }
+  const saveOrga = o => { appState.infos = { ...infoData(), orga: o }; saveState(false); };
+  document.getElementById('infoArea').addEventListener('click', e => {
+    if (e.target.id === 'oPrint') { printPaie('print-orga'); return; }
+    if (!can('config')) return;
+    const o = orgaData(), del = e.target.dataset.odel;
+    if (e.target.id === 'oAdd') { saveOrga({ ...o, branches: o.branches.concat({ id: 'b' + Date.now(), titre: 'Nouvelle activité', resp: '', adj: '', membres: '' }) }); renderInfo(); }
+    else if (del && confirm('Retirer cette activité ?')) { saveOrga({ ...o, branches: o.branches.filter(b => b.id !== del) }); renderInfo(); }
+  });
+  document.getElementById('infoArea').addEventListener('focusout', e => {
+    const k = e.target.dataset && e.target.dataset.o; if (!k || !can('config')) return;
+    const o = JSON.parse(JSON.stringify(orgaData())), [i, champ] = k.split('.'), cible = champ ? o.branches[i] : o, cle = champ || i, v = e.target.innerText.trim().slice(0, 300);
+    if (cible && cible[cle] !== v) { cible[cle] = v; saveOrga(o); }
+  });
+
+  const SCORE_RE = /^\s*(\d{1,3})\s*[-–:]\s*(\d{1,3})\s*$/;
+  // Règles du football : victoire 3 pts, nul 1, défaite 0 ; départage par différence de buts puis buts marqués
+  function classementHtml(matchs) {
+    const T = {}, eq = n => T[n.trim().toLowerCase()] || (T[n.trim().toLowerCase()] = { nom: n.trim(), j: 0, g: 0, n: 0, p: 0, bp: 0, bc: 0, pts: 0 });
+    matchs.forEach(m => {
+      const a = eq(m.a), b = eq(m.b), s = SCORE_RE.exec(m.score || ''); if (!s || a === b) return;
+      [[a, +s[1], +s[2]], [b, +s[2], +s[1]]].forEach(([t, pour, contre]) => { t.j++; t.bp += pour; t.bc += contre; if (pour > contre) { t.g++; t.pts += 3; } else if (pour === contre) { t.n++; t.pts += 1; } else t.p++; });
+    });
+    // Pénalités de cartons (barème fair-play) : jaune 1, exclusion pour 2 jaunes 3, rouge direct 4, jaune + rouge direct 5
+    const cartes = {};
+    (infoData().sanctions || []).forEach(s => { if (!matchs.some(m => m.id === s.m)) return; const k = [s.m, s.equipe.trim().toLowerCase(), s.joueur.trim().toLowerCase()].join('|'); const c = cartes[k] || (cartes[k] = { eq: s.equipe.trim().toLowerCase(), J: 0, R: 0 }); c[s.type]++; });
+    Object.values(T).forEach(t => t.cart = 0);
+    Object.values(cartes).forEach(c => { if (T[c.eq]) T[c.eq].cart += c.R ? (c.J ? 5 : 4) : c.J >= 2 ? 3 : c.J; });
+    // Ordre FIFA 2026 : points, puis confrontation directe (points, différence, buts), puis différence et buts généraux, puis fair-play
+    const departage = groupe => {
+      if (groupe.length < 2) return groupe.map(x => [x]);
+      const noms = new Set(groupe.map(x => x.nom.toLowerCase())), h = new Map(groupe.map(x => [x.nom.toLowerCase(), [0, 0, 0]]));
+      matchs.forEach(m => {
+        const a = m.a.trim().toLowerCase(), b = m.b.trim().toLowerCase(), s = SCORE_RE.exec(m.score || ''); if (!s || a === b || !noms.has(a) || !noms.has(b)) return;
+        [[a, +s[1], +s[2]], [b, +s[2], +s[1]]].forEach(([n, pour, contre]) => { const v = h.get(n); v[0] += pour > contre ? 3 : pour === contre ? 1 : 0; v[1] += pour - contre; v[2] += pour; });
+      });
+      const hv = x => h.get(x.nom.toLowerCase()), cmp = (x, y) => hv(y)[0] - hv(x)[0] || hv(y)[1] - hv(x)[1] || hv(y)[2] - hv(x)[2];
+      const sous = []; [...groupe].sort(cmp).forEach(x => { const d = sous[sous.length - 1]; if (d && !cmp(d[0], x)) d.push(x); else sous.push([x]); });
+      if (sous.length > 1) return sous.flatMap(departage); // on recommence entre les seules équipes encore à égalité
+      const gen = (x, y) => (y.bp - y.bc) - (x.bp - x.bc) || y.bp - x.bp || x.cart - y.cart;
+      const fin = []; [...groupe].sort((x, y) => gen(x, y) || x.nom.localeCompare(y.nom)).forEach(x => { const d = fin[fin.length - 1]; if (d && !gen(d[0], x)) d.push(x); else fin.push([x]); });
+      return fin;
+    };
+    const parPts = {}; Object.values(T).forEach(x => (parPts[x.pts] = parPts[x.pts] || []).push(x));
+    let place = 1; const l = [];
+    Object.keys(parPts).sort((a, b) => b - a).flatMap(k => departage(parPts[k])).forEach(g => { g.forEach(x => { x.rang = place; l.push(x); }); place += g.length; });
+    if (!l.length) return '';
+    const cell = 'border:1px solid #bbb; padding:3px 5px; text-align:center;';
+    return `<h3 style="text-align:center; margin:14px 0 6px;">🏆 Classement des équipes</h3><div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse;"><tr>${['Rang', 'Équipe', 'J', 'G', 'N', 'P', 'BP', 'BC', 'Diff', 'Cartons', 'Pts'].map(h => `<th style="${cell}">${h}</th>`).join('')}</tr>`
+      + l.map(t => `<tr>${[t.rang, esc(t.nom), t.j, t.g, t.n, t.p, t.bp, t.bc, (t.bp > t.bc ? '+' : '') + (t.bp - t.bc), t.cart, '<b>' + t.pts + '</b>'].map(v => `<td style="${cell}">${v}</td>`).join('')}</tr>`).join('') + '</table></div><p style="font-size:.75rem; margin:6px 0;">Départage (ordre FIFA 2026) : points, puis confrontation directe (points, différence de buts, buts marqués), puis différence de buts et buts marqués sur tous les matchs, puis cartons (le moins pénalisé devant). Barème : jaune 1, exclusion pour deux jaunes 3, rouge direct 4, jaune puis rouge direct 5.</p>';
+  }
+  // ===== Sanctions : 2 jaunes dans un match = exclusion ; rouge = 1 match au moins ; 2 jaunes cumulés sur 2 matchs = 1 match =====
+  const SANCT = { J: '🟨 Avertissement', R: '🟥 Exclusion directe' };
+  function sanctionsHtml(matchs) {
+    const edit = can('config'), cell = 'border:1px solid #bbb; padding:3px 5px; text-align:center;';
+    const ids = new Set(matchs.map(m => m.id)), S = (infoData().sanctions || []).filter(s => ids.has(s.m));
+    const low = x => String(x).trim().toLowerCase(), rencontre = m => `${m.date.split('-').reverse().join('/')} ${m.a} — ${m.b}`;
+    const joueurs = {}; S.forEach(s => { const k = low(s.joueur) + '|' + low(s.equipe); (joueurs[k] = joueurs[k] || []).push(s); });
+    const bilan = Object.values(joueurs).map(l => {
+      let j = 0, r = 0, cumul = 0, dernier = null;
+      matchs.forEach(m => {
+        const x = l.filter(s => s.m === m.id); if (!x.length) return;
+        const jaunes = x.filter(s => s.type === 'J').length, rouge = x.some(s => s.type === 'R'); j += jaunes;
+        if (rouge || jaunes >= 2) { r++; dernier = m; } else if (jaunes === 1 && ++cumul % 2 === 0) dernier = m;
+      });
+      const purgee = dernier && matchs.slice(matchs.indexOf(dernier) + 1).some(m => (low(m.a) === low(l[0].equipe) || low(m.b) === low(l[0].equipe)) && SCORE_RE.test(m.score || ''));
+      const etat = !dernier ? (cumul % 2 ? '⚠️ Menacé de suspension' : '—') : purgee ? 'Suspension purgée' : '⛔ Suspendu au prochain match';
+      return `<tr>${[esc(l[0].joueur), esc(l[0].equipe), j, r, etat].map(v => `<td style="${cell}">${v}</td>`).join('')}</tr>`;
+    }).join('');
+    const table = (titres, lignes) => `<div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse;"><tr>${titres.map(h => `<th style="${cell}">${h}</th>`).join('')}</tr>${lignes}</table></div>`;
+    const journal = S.map(s => { const m = matchs.find(x => x.id === s.m); return `<tr>${[esc(rencontre(m)), esc(s.minute) + (s.minute ? '’' : ''), esc(s.joueur) + ' (' + esc(s.equipe) + ')', SANCT[s.type], esc(s.motif) + (edit ? ` <button type="button" class="no-print" data-sdel="${esc(s.id)}" aria-label="Supprimer">✖</button>` : '')].map(v => `<td style="${cell}">${v}</td>`).join('')}</tr>`; }).join('');
+    return `<h3 style="text-align:center; margin:14px 0 6px;">⚖️ Sanctions</h3>`
+      + (S.length ? table(['Match', 'Minute', 'Joueur', 'Sanction', 'Motif'], journal) + '<div style="height:8px;"></div>' + table(['Joueur', 'Équipe', '🟨', 'Exclusions', 'Décision'], bilan) : '<p style="text-align:center;">Aucune sanction enregistrée.</p>')
+      + '<p style="font-size:.75rem; margin:6px 0;">Deux cartons jaunes dans un même match entraînent l’exclusion. Une exclusion entraîne au moins un match de suspension. Règle de cette compétition : deux avertissements cumulés sur des matchs différents entraînent un match de suspension.</p>'
+      + (edit && matchs.length ? `<div class="no-print" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:6px; margin:8px 0;"><select id="sMatch">${matchs.flatMap(m => [m.a, m.b].map(e => `<option value="${esc(m.id + '|' + e)}">${esc(rencontre(m))} • joueur de ${esc(e)}</option>`)).join('')}</select><input type="text" id="sJoueur" placeholder="Nom du joueur" maxlength="60" /><input type="number" id="sMin" placeholder="Minute" min="1" max="130" /><select id="sType">${Object.entries(SANCT).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select><input type="text" id="sMotif" placeholder="Motif" maxlength="80" /><button type="button" class="btn btn-primary" id="sAdd">Enregistrer la sanction</button></div>` : '');
+  }
+  document.getElementById('infoArea').addEventListener('click', e => {
+    if (!can('config')) return;
+    const l = infoData().sanctions || [], del = e.target.dataset.sdel, v = id => document.getElementById(id).value.trim();
+    const save = x => { appState.infos = { ...infoData(), sanctions: x }; saveState(false); renderInfo(); };
+    if (del && confirm('Supprimer cette sanction ?')) save(l.filter(s => s.id !== del));
+    if (e.target.id !== 'sAdd') return;
+    if (!v('sJoueur')) { showAlert('Indiquez le nom du joueur.'); return; }
+    const [m, ...eq] = v('sMatch').split('|');
+    save(l.concat({ id: 's' + Date.now(), m, equipe: eq.join('|'), joueur: v('sJoueur'), minute: v('sMin'), type: v('sType'), motif: v('sMotif') }));
+  });
+
+  function matchHtml() {
+    const edit = can('config'), l = [...(infoData().matchs || [])].sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
+    const cell = 'border:1px solid #bbb; padding:4px 6px; text-align:center;';
+    return `<div id="matchBox"><h3 style="text-align:center; margin:18px 0 8px;">📅 Calendrier des matchs</h3><div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse;"><tr>${['Date', 'Heure', 'Rencontre', 'Lieu', 'Score'].map(h => `<th style="${cell}">${h}</th>`).join('')}</tr>`
+      + (l.map(m => `<tr><td style="${cell}">${esc(m.date.split('-').reverse().join('/'))}</td><td style="${cell}">${esc(m.heure)}</td><td style="${cell}"><b>${esc(m.a)}</b> — <b>${esc(m.b)}</b></td><td style="${cell}">${esc(m.lieu)}</td><td style="${cell}">${edit ? `<input type="text" placeholder="2-1" data-mscore="${esc(m.id)}" value="${esc(m.score)}" maxlength="20" style="width:70px; text-align:center; border:0;" />` : esc(m.score) || '—'}${edit ? ` <button type="button" class="no-print" data-mdel="${esc(m.id)}" aria-label="Supprimer">✖</button>` : ''}</td></tr>`).join('') || `<tr><td colspan="5" style="${cell}">Aucun match programmé.</td></tr>`)
+      + `</table></div>${classementHtml(l)}${sanctionsHtml(l)}${edit ? `<div class="no-print" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:6px; margin:10px 0;"><input type="date" id="mDate" /><input type="time" id="mHeure" /><input type="text" id="mA" placeholder="Équipe 1" maxlength="40" /><input type="text" id="mB" placeholder="Équipe 2" maxlength="40" /><input type="text" id="mLieu" placeholder="Lieu" maxlength="60" /><button type="button" class="btn btn-primary" id="mAdd">Ajouter le match</button></div>` : ''}<div class="no-print" style="text-align:center;"><button type="button" class="btn btn-outline" id="mPrint">🖨️ Imprimer le calendrier</button></div></div>`;
+  }
+  const saveMatchs = l => { appState.infos = { ...infoData(), matchs: l }; saveState(false); };
+  document.getElementById('infoArea').addEventListener('click', e => {
+    if (e.target.id === 'mPrint') { printPaie('print-match'); return; }
+    if (!can('config')) return;
+    const l = infoData().matchs || [], del = e.target.dataset.mdel, v = id => document.getElementById(id).value.trim();
+    if (del && confirm('Supprimer ce match ?')) { saveMatchs(l.filter(m => m.id !== del)); renderInfo(); }
+    if (e.target.id !== 'mAdd') return;
+    if (!v('mDate') || !v('mA') || !v('mB')) { showAlert('Indiquez la date et les deux équipes.'); return; }
+    saveMatchs(l.concat({ id: 'm' + Date.now(), date: v('mDate'), heure: v('mHeure'), a: v('mA'), b: v('mB'), lieu: v('mLieu'), score: '' })); renderInfo();
+  });
+  document.getElementById('infoArea').addEventListener('change', e => {
+    const id = e.target.dataset.mscore; if (!id || !can('config')) return;
+    saveMatchs((infoData().matchs || []).map(m => m.id === id ? { ...m, score: e.target.value.trim() } : m));
+    if (e.target.value.trim() && !SCORE_RE.test(e.target.value)) showAlert('Écrivez le score sous la forme 2-1.');
+    renderInfo();
+  });
+
+  function saveInfo(x) { appState.infos = x; saveState(false); renderInfo(); }
+  document.getElementById('infoArea').addEventListener('click', e => {
+    if (!can('config')) return;
+    const x = infoData(), del = e.target.dataset.idel;
+    if (del) { if (confirm('Supprimer cette annonce ?')) saveInfo({ ...x, annonces: x.annonces.filter(a => a.id !== del) }); return; }
+    if (e.target.id !== 'iAdd') return;
+    const v = id => document.getElementById(id).value.trim();
+    if (!v('iTitre')) { showAlert('Écrivez le titre de l\'annonce.'); return; }
+    saveInfo({ ...x, annonces: x.annonces.concat({ id: 'a' + Date.now(), type: v('iType'), date: v('iDate'), titre: v('iTitre'), texte: v('iTexte') }) });
+  });
+  document.getElementById('infoArea').addEventListener('change', e => {
+    const k = e.target.dataset.ipres; if (!k || !can('config')) return;
+    const x = infoData(); appState.infos = { ...x, pres: { ...x.pres, [k]: e.target.value } }; saveState(false);
+    e.target.nextElementSibling.textContent = e.target.value;
+  });
+  document.getElementById('btnPrintInfo').addEventListener('click', () => window.print());
+
   function honneurAssign(top) {
     const used = new Set();
     top.forEach(d => {
@@ -7379,6 +7550,7 @@ return r('./index');})();
     if (currentTab === 'DASH') renderDash();
     if (currentTab === 'RESULTS') renderResults();
     if (currentTab === 'HONNEUR') renderHonneur();
+    if (currentTab === 'INFO') renderInfo();
     if (currentTab === 'COURS') renderCours();
     if (currentTab === 'DIPLOMES') renderDiplomes();
     if (currentTab === 'SATISF') renderSatisf();
@@ -8558,7 +8730,7 @@ let pendingPhoto = null;
 
   // ===== Synchronisation Firebase (hors ligne / en ligne) =====
   const SYNC_CFG_KEY = 'erp_sync_cfg', SYNC_META_KEY = 'erp_sync_meta';
-  const SYNC_KEYS = ['classes', 'subjects', 'fees', 'direction', 'presenceCfg', 'employes', 'edt', 'rolePerms', 'profsPublic', 'anneeDebut', 'bloquerImpayes', 'periodLock', 'couleurs'];
+  const SYNC_KEYS = ['classes', 'subjects', 'fees', 'direction', 'presenceCfg', 'employes', 'edt', 'rolePerms', 'profsPublic', 'anneeDebut', 'bloquerImpayes', 'periodLock', 'couleurs', 'infos'];
   const SYNC_DICTS = { presence: 'pres', paie: 'paie', depenses: 'dep', gouv: 'gov', satisf: 'sat', dipl: 'dip', sigs: 'sig' };
   const SDK = 'https://www.gstatic.com/firebasejs/9.23.0/';
   const sync = { cfg: null, db: null, remote: new Map(), meta: {}, lct: {}, unsub: null, timer: null, running: false, again: false, mode: null, applying: false, pendingRender: false, state: 'off' };
