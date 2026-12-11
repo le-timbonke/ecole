@@ -2886,6 +2886,7 @@ return r('./index');})();
     users:         'Gérer les comptes et les autorisations',
     presence:      'Faire le contrôle de présence des élèves',
     edt_edit:      'Modifier les emplois du temps',
+    activites:     'Gérer les activités sportives (matchs, scores, sanctions)',
     chat:          'Utiliser la messagerie interne',
     chat_all:      'Messagerie : écrire à tous, aux parents et aux élèves'
   };
@@ -3823,6 +3824,7 @@ return r('./index');})();
 
   const canInsc = () => can('config') || can('inscription');
   const canArch = () => can('config') || can('archivage');
+  const canAct = () => can('config') || can('activites');
   function can(perm) {
     return !!currentUser && (appState.rolePerms[currentUser.role] || []).includes(perm);
   }
@@ -6393,12 +6395,12 @@ return r('./index');})();
     if (!l.length) return '';
     const cell = 'border:1px solid #bbb; padding:3px 5px; text-align:center;';
     return `<h3 style="text-align:center; margin:14px 0 6px;">🏆 Classement des équipes</h3><div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse;"><tr>${['Rang', 'Équipe', 'J', 'G', 'N', 'P', 'BP', 'BC', 'Diff', 'Cartons', 'Pts'].map(h => `<th style="${cell}">${h}</th>`).join('')}</tr>`
-      + l.map(t => `<tr>${[t.rang, esc(t.nom), t.j, t.g, t.n, t.p, t.bp, t.bc, (t.bp > t.bc ? '+' : '') + (t.bp - t.bc), t.cart, '<b>' + t.pts + '</b>'].map(v => `<td style="${cell}">${v}</td>`).join('')}</tr>`).join('') + '</table></div><p style="font-size:.75rem; margin:6px 0;">Départage (ordre FIFA 2026) : points, puis confrontation directe (points, différence de buts, buts marqués), puis différence de buts et buts marqués sur tous les matchs, puis cartons (le moins pénalisé devant). Barème : jaune 1, exclusion pour deux jaunes 3, rouge direct 4, jaune puis rouge direct 5.</p>';
+      + l.map(t => `<tr>${[t.rang, esc(t.nom), t.j, t.g, t.n, t.p, t.bp, t.bc, (t.bp > t.bc ? '+' : '') + (t.bp - t.bc), t.cart, '<b>' + t.pts + '</b>'].map(v => `<td style="${cell}">${v}</td>`).join('')}</tr>`).join('') + '</table></div>';
   }
   // ===== Sanctions : 2 jaunes dans un match = exclusion ; rouge = 1 match au moins ; 2 jaunes cumulés sur 2 matchs = 1 match =====
   const SANCT = { J: '🟨 Avertissement', R: '🟥 Exclusion directe' };
   function sanctionsHtml(matchs) {
-    const edit = can('config'), cell = 'border:1px solid #bbb; padding:3px 5px; text-align:center;';
+    const edit = canAct(), cell = 'border:1px solid #bbb; padding:3px 5px; text-align:center;';
     const ids = new Set(matchs.map(m => m.id)), S = (infoData().sanctions || []).filter(s => ids.has(s.m));
     const low = x => String(x).trim().toLowerCase(), rencontre = m => `${catNom(m)} : ${m.date.split('-').reverse().join('/')} ${m.a} — ${m.b}`;
     const joueurs = {}; S.forEach(s => { const k = low(s.joueur) + '|' + low(s.equipe) + '|' + catDe(matchs.find(m => m.id === s.m)); (joueurs[k] = joueurs[k] || []).push(s); });
@@ -6418,11 +6420,10 @@ return r('./index');})();
     const journal = S.map(s => { const m = matchs.find(x => x.id === s.m); return `<tr>${[esc(rencontre(m)), esc(s.minute) + (s.minute ? '’' : ''), esc(s.joueur) + ' (' + esc(s.equipe) + ')', SANCT[s.type], esc(s.motif) + (edit ? ` <button type="button" class="no-print" data-sdel="${esc(s.id)}" aria-label="Supprimer">✖</button>` : '')].map(v => `<td style="${cell}">${v}</td>`).join('')}</tr>`; }).join('');
     return `<h3 style="text-align:center; margin:14px 0 6px;">⚖️ Sanctions</h3>`
       + (S.length ? table(['Match', 'Minute', 'Joueur', 'Sanction', 'Motif'], journal) + '<div style="height:8px;"></div>' + table(['Joueur', 'Équipe', '🟨', 'Exclusions', 'Décision'], bilan) : '<p style="text-align:center;">Aucune sanction enregistrée.</p>')
-      + '<p style="font-size:.75rem; margin:6px 0;">Deux cartons jaunes dans un même match entraînent l’exclusion. Une exclusion entraîne au moins un match de suspension. Règle de cette compétition : deux avertissements cumulés sur des matchs différents entraînent un match de suspension.</p>'
       + (edit && matchs.length ? `<div class="no-print" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:6px; margin:8px 0;"><select id="sMatch">${matchs.flatMap(m => [m.a, m.b].map(e => `<option value="${esc(m.id + '|' + e)}">${esc(rencontre(m))} • joueur de ${esc(e)}</option>`)).join('')}</select><input type="text" id="sJoueur" placeholder="Nom du joueur" maxlength="60" /><input type="number" id="sMin" placeholder="Minute" min="1" max="130" /><select id="sType">${Object.entries(SANCT).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select><input type="text" id="sMotif" placeholder="Motif" maxlength="80" /><button type="button" class="btn btn-primary" id="sAdd">Enregistrer la sanction</button></div>` : '');
   }
   document.getElementById('infoArea').addEventListener('click', e => {
-    if (!can('config')) return;
+    if (!canAct()) return;
     const l = infoData().sanctions || [], del = e.target.dataset.sdel, v = id => document.getElementById(id).value.trim();
     const save = x => { appState.infos = { ...infoData(), sanctions: x }; saveState(false); renderInfo(); };
     if (del && confirm('Supprimer cette sanction ?')) save(l.filter(s => s.id !== del));
@@ -6452,16 +6453,16 @@ return r('./index');})();
     img.src = URL.createObjectURL(file);
   });
   function matchHtml() {
-    const edit = can('config'), l = [...(infoData().matchs || [])].sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
+    const edit = canAct(), l = [...(infoData().matchs || [])].sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
     const cell = 'border:1px solid #bbb; padding:4px 6px; text-align:center;';
     return `<div id="matchBox"><div class="m-print">${docHeaderHtml('')}</div><div class="part-cal"><h3 style="text-align:center; margin:18px 0 8px;">📅 Calendrier du tournoi de football</h3><div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse;"><tr>${['Date', 'Heure', 'Catégorie', 'Rencontre', 'Lieu', 'Score'].map(h => `<th style="${cell}">${h}</th>`).join('')}</tr>`
       + (l.map(m => `<tr><td style="${cell}">${esc(m.date.split('-').reverse().join('/'))}</td><td style="${cell}">${esc(m.heure)}</td><td style="${cell}">${catNom(m)}</td><td style="${cell}"><b>${esc(m.a)}</b> — <b>${esc(m.b)}</b></td><td style="${cell}">${esc(m.lieu)}</td><td style="${cell}">${edit ? `<input type="text" placeholder="2-1" data-mscore="${esc(m.id)}" value="${esc(m.score)}" maxlength="20" style="width:70px; text-align:center; border:0;" />` : esc(m.score) || '—'}${edit ? ` <button type="button" class="no-print" data-mdel="${esc(m.id)}" aria-label="Supprimer">✖</button>` : ''}</td></tr>`).join('') || `<tr><td colspan="5" style="${cell}">Aucun match programmé.</td></tr>`)
-      + `</table></div></div><div class="part-rank"><h3 class="m-print" style="text-align:center;">Classement des équipes — Année scolaire ${START_YEAR} - ${START_YEAR + 1}</h3>${CATS.map(([k, n]) => { const c = classementHtml(l.filter(m => catDe(m) === k)); return c ? c.replace('Classement des équipes', 'Classement — ' + n) : ''; }).join('')}</div><div class="m-print"><div style="display:flex; gap:12px; margin-top:24px; break-inside:avoid;">${signaturesMatchHtml()}</div></div><div class="no-print">${sanctionsHtml(l)}${edit ? `<div class="no-print" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:6px; margin:10px 0;"><select id="mCat">${CATS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select><input type="date" id="mDate" /><input type="time" id="mHeure" /><input type="text" id="mA" placeholder="Équipe 1" maxlength="40" /><input type="text" id="mB" placeholder="Équipe 2" maxlength="40" /><input type="text" id="mLieu" placeholder="Lieu" maxlength="60" /><button type="button" class="btn btn-primary" id="mAdd">Ajouter le match</button></div>` : ''}<div class="no-print" style="text-align:center;"><button type="button" class="btn btn-outline" id="mPrint">🖨️ Imprimer le calendrier</button> <button type="button" class="btn btn-outline" id="rPrint">🖨️ Imprimer le classement</button></div>${edit ? `<div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:10px; font-size:.8rem;">${signataires().map(([k, titre]) => `<label>Signature : ${titre} <input type="file" accept="image/*" data-asig="${k}" />${sigImg(k, '') ? ' ✅' : ''}</label>`).join('')}</div>` : ''}</div></div>`;
+      + `</table></div></div><div class="part-rank"><h3 class="m-print" style="text-align:center;">Classement des équipes — Année scolaire ${START_YEAR} - ${START_YEAR + 1}</h3>${CATS.map(([k, n]) => { const c = classementHtml(l.filter(m => catDe(m) === k)); return c ? c.replace('Classement des équipes', 'Classement — ' + n) : ''; }).join('')}</div><div class="m-print"><div style="display:flex; gap:12px; margin-top:24px; break-inside:avoid;">${signaturesMatchHtml()}</div></div><div class="no-print">${sanctionsHtml(l)}${edit ? `<div class="no-print" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:6px; margin:10px 0;"><select id="mCat">${CATS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select><input type="date" id="mDate" /><input type="time" id="mHeure" /><input type="text" id="mA" placeholder="Équipe 1" maxlength="40" /><input type="text" id="mB" placeholder="Équipe 2" maxlength="40" /><input type="text" id="mLieu" placeholder="Lieu" maxlength="60" /><button type="button" class="btn btn-primary" id="mAdd">Ajouter le match</button></div>` : ''}<div class="no-print" style="text-align:center;"><button type="button" class="btn btn-outline" id="mPrint">🖨️ Imprimer le calendrier</button> <button type="button" class="btn btn-outline" id="rPrint">🖨️ Imprimer le classement</button></div>${can('config') ? `<div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:10px; font-size:.8rem;">${signataires().map(([k, titre]) => `<label>Signature : ${titre} <input type="file" accept="image/*" data-asig="${k}" />${sigImg(k, '') ? ' ✅' : ''}</label>`).join('')}</div>` : ''}</div></div>`;
   }
   const saveMatchs = l => { appState.infos = { ...infoData(), matchs: l }; saveState(false); };
   document.getElementById('infoArea').addEventListener('click', e => {
     if (e.target.id === 'mPrint' || e.target.id === 'rPrint') { document.getElementById('matchBox').dataset.part = e.target.id === 'mPrint' ? 'cal' : 'rank'; printPaie('print-match'); return; }
-    if (!can('config')) return;
+    if (!canAct()) return;
     const l = infoData().matchs || [], del = e.target.dataset.mdel, v = id => document.getElementById(id).value.trim();
     if (del && confirm('Supprimer ce match ?')) { saveMatchs(l.filter(m => m.id !== del)); renderInfo(); }
     if (e.target.id !== 'mAdd') return;
@@ -6469,7 +6470,7 @@ return r('./index');})();
     saveMatchs(l.concat({ id: 'm' + Date.now(), date: v('mDate'), heure: v('mHeure'), a: v('mA'), b: v('mB'), lieu: v('mLieu'), score: '', cat: v('mCat') })); renderInfo();
   });
   document.getElementById('infoArea').addEventListener('change', e => {
-    const id = e.target.dataset.mscore; if (!id || !can('config')) return;
+    const id = e.target.dataset.mscore; if (!id || !canAct()) return;
     saveMatchs((infoData().matchs || []).map(m => m.id === id ? { ...m, score: e.target.value.trim() } : m));
     if (e.target.value.trim() && !SCORE_RE.test(e.target.value)) showAlert('Écrivez le score sous la forme 2-1.');
     renderInfo();
