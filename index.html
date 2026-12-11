@@ -1444,7 +1444,8 @@
       <div class="flex-between" style="gap:12px; flex-wrap:wrap;">
         <div><label for="cardClasse">Classe</label><select id="cardClasse"></select></div>
         <div><label for="cardSearch">Rechercher un élève</label><input type="search" id="cardSearch" placeholder="Nom ou matricule" /></div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="btn btn-primary" id="btnPrintSel">Imprimer la sélection (<span id="cardSelN">0</span>)</button><button type="button" class="btn btn-outline" id="btnPrintCards">Imprimer toutes les cartes</button></div>
+        <select id="cardType" class="no-print"><option value="el">Cartes scolaires (élèves)</option><option value="emp">Cartes professionnelles (employés)</option></select>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="btn btn-primary" id="btnPrintSel">Imprimer la sélection (<span id="cardSelN">0</span>)</button><button type="button" class="btn btn-outline" id="btnPrintCards">Imprimer toutes les cartes</button></div>
       </div>
       <p style="font-size:0.8rem; color:var(--muted); margin-top:6px;">Pour imprimer une seule carte ou deux : cochez « Choisir » au-dessus de la carte de l'élève (2 au maximum), puis « Imprimer la sélection ».</p>
       <p style="font-size:0.8rem; color:var(--muted); margin-top:6px;">Cartes recto/verso au format carte bancaire (4 élèves, soit 8 cartes, par page). Le nom de l'école, le téléphone, le Directeur Général, la date de validité et le règlement se règlent dans Configuration, carte « Direction de l'école ». La photo vient du dossier « photos » (matricule) ou de la fiche élève.</p>
@@ -5767,6 +5768,24 @@ return r('./index');})();
     const flagList = dirFlags(dir), multi = flagList.length >= 3, sideW = Math.max(logo ? 8 : 0, multi ? 12.6 : flagList.length * 8.8);
     const headL = sideW ? `<div class="id-side" style="width:${sideW}mm">${logo}</div>` : '', headR = sideW ? `<div class="id-side id-flags${multi ? ' multi' : ''}" style="width:${sideW}mm">${flagList.join('')}</div>` : '';
     const contact = [dir.telephone ? 'Tél : ' + dir.telephone : '', dir.email].filter(Boolean).join(' • ');
+    // ===== Cartes professionnelles des employés =====
+    const typeSel = document.getElementById('cardType'), voitEmp = can('config') || can('users') || paieCanEdit();
+    typeSel.classList.toggle('hidden', !voitEmp); if (!voitEmp) typeSel.value = 'el';
+    const empMode = typeSel.value === 'emp'; sel.classList.toggle('hidden', empMode);
+    if (empMode) {
+      const emps = (appState.employes || []).filter(e => !q || (String(e.nom) + ' ' + String(e.matricule)).toLowerCase().includes(q)).slice().sort((a, b) => String(a.nom).localeCompare(String(b.nom), 'fr'));
+      const sig = sigData(sigNameKey(dir.general)) || sigData('general');
+      const head = sous => `<div class="id-head">${headL}<div class="t"><b><span class="school-name">${esc(schoolName())}</span></b><span>${sous}</span></div>${headR}</div>`;
+      const regles = ['Cette carte est personnelle et incessible.', 'Elle doit être présentée à toute demande.', 'En cas de perte, informer immédiatement la direction.', 'Elle est à restituer à la fin des fonctions.'];
+      document.getElementById('cardsGrid').innerHTML = emps.map(e => {
+        const ph = photoOfEmp(e), qr = qrSvg(`${schoolName()}|${e.matricule}|${e.nom}|${e.fonction || ''}|${validite}`);
+        const row = (l, v) => `<div class="r"><i>${l}</i><b>${esc(v || '—')}</b></div>`;
+        const recto = `<div class="id-card">${head(`CARTE PROFESSIONNELLE &bull; ${START_YEAR}-${START_YEAR + 1}`)}<div class="id-body"><div class="id-phwrap"><div class="id-photo">${ph ? `<img src="${ph}" alt="" />` : 'Photo'}</div>${sig ? `<img class="id-sig" src="${sig}" alt="" />` : ''}</div><div class="id-info">${row('Nom', e.nom)}${row('Fonction', e.fonction)}${row('Matricule', e.matricule)}${row('Statut', e.type)}</div></div><div class="id-foot"><span>Directeur Général : ${esc(dir.general || '—')}</span><span>${esc(dir.telephone ? 'Tél : ' + dir.telephone : '')}</span></div></div>`;
+        const verso = `<div class="id-card">${head('CONDITIONS &bull; VALIDITÉ')}<div class="id-back-body"><div class="id-rules"><h4>Conditions d'utilisation</h4><ol>${regles.map(x => `<li>${x}</li>`).join('')}</ol></div><div class="id-qr">${qr}<small>Scanner pour vérifier</small><div class="id-valid">Valable jusqu'au ${fv}</div></div></div><div class="id-foot"><span>${esc(contact || '—')}</span><span>${esc(dir.adresse || '')}</span></div></div>`;
+        return `<div class="card-row${cardPicked.has(e.id) ? ' picked' : ''}" data-sid="${e.id}"><label class="card-pick no-print"><input type="checkbox" data-pick="${e.id}" ${cardPicked.has(e.id) ? 'checked' : ''} />Choisir : ${esc(e.nom)} (${esc(e.fonction || 'Personnel')})</label>${recto}${verso}</div>`;
+      }).join('') || '<p>Aucun employé enregistré.</p>';
+      return;
+    }
     document.getElementById('cardsGrid').innerHTML = list.map(st => {
       const ph = photoOf(st), name = [st.prenom, st.nomFamille].filter(Boolean).join(' ') || st.nom;
       const qr = qrSvg(`${schoolName()}|${st.matricule}|${name}|${st.classe}|${validite}`);
@@ -5799,6 +5818,7 @@ return r('./index');})();
   const cardPicked = new Set();
   document.getElementById('cardClasse').addEventListener('change', renderCartes);
   document.getElementById('cardSearch').addEventListener('input', renderCartes);
+  document.getElementById('cardType').addEventListener('change', () => { cardPicked.clear(); document.getElementById('cardSelN').textContent = 0; document.getElementById('cardSearch').dispatchEvent(new Event('input', { bubbles: true })); });
   document.getElementById('cardsGrid').addEventListener('change', (e) => {
     const id = e.target.dataset.pick; if (id === undefined) return;
     const sid = isNaN(Number(id)) ? id : Number(id);
