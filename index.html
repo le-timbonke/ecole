@@ -235,25 +235,25 @@
     .card-pick { flex-basis: 100%; text-align: left; font-size: 0.82rem; cursor: pointer; padding: 2px 4px; }
     .card-pick input { width: auto; margin-right: 6px; }
     /* Carte professionnelle : modèle noir et or (format carte bancaire) */
-    .id-card.pro { background: radial-gradient(120% 140% at 20% 10%, #16233f, #070d1c 70%); color: var(--ivoire); border: .3mm solid #c9a227; --or: #e2b53a; --ivoire: #f6ead0; --ivoire-clair: #fff8e8; position: relative; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
+    .id-card.pro { background: radial-gradient(120% 140% at 20% 10%, var(--f1), var(--f2) 70%); color: var(--ivoire); border: .3mm solid var(--or); --ivoire-clair: color-mix(in srgb, var(--ivoire) 35%, #fff); position: relative; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
     .id-card.pro > .pro-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
     .id-card.pro > *:not(.pro-bg) { position: relative; z-index: 1; }
     .pro-logo { position: absolute !important; left: 4mm; top: 3mm; width: 14mm; height: 14mm; object-fit: contain; background: var(--ivoire-clair); border-radius: 50%; padding: .6mm; }
     .pro-titre { position: absolute !important; left: 20mm; right: 22mm; top: 2.6mm; text-align: center; }
     .pro-titre b { display: block; white-space: nowrap; font: 700 12pt Georgia, serif; color: var(--or); letter-spacing: .05em; line-height: 1.05; text-transform: uppercase; }
     .pro-titre span { display: block; font: italic 6.4pt Georgia, serif; color: var(--or); margin-top: .8mm; }
-    .pro-drap { position: absolute !important; right: 2.6mm; top: 2.4mm; width: 16mm; text-align: center; font-size: 5.4pt; font-weight: 800; line-height: 1.2; color: #101a33; background: var(--ivoire-clair); border-radius: 1.4mm; padding: 1mm .6mm; box-shadow: 0 0 0 .3mm #c9a227; }
+    .pro-drap { position: absolute !important; right: 2.6mm; top: 2.4mm; width: 16mm; text-align: center; font-size: 5.4pt; font-weight: 800; line-height: 1.2; color: var(--f2); background: var(--ivoire-clair); border-radius: 1.4mm; padding: 1mm .6mm; box-shadow: 0 0 0 .3mm var(--or); }
     .pro-drap .fl, .pro-drap img.fl { width: 9mm; height: 6mm; border-radius: .6mm; margin: 0 auto 1mm; display: block; object-fit: cover; }
-    .pro-photo2 { position: absolute !important; left: 4mm; top: 19mm; width: 21mm; height: 28mm; border: .6mm solid var(--or); border-radius: 2mm; background: #1c2c52; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #8ea0c8; font-size: 6pt; }
+    .pro-photo2 { position: absolute !important; left: 4mm; top: 19mm; width: 21mm; height: 28mm; border: .6mm solid var(--or); border-radius: 2mm; background: var(--f1); overflow: hidden; display: flex; align-items: center; justify-content: center; color: #8ea0c8; font-size: 6pt; }
     .pro-photo2 img { width: 100%; height: 100%; object-fit: cover; }
     .pro-corps { position: absolute !important; left: 28mm; right: 4mm; top: 19mm; }
     .pro-corps .nom { font: 700 9.6pt Arial, sans-serif; text-align: center; line-height: 1.1; max-height: 8mm; overflow: hidden; }
-    .pro-corps .fn { margin: 1.2mm 0; background: linear-gradient(#f2cb59, #c9a227); color: #101a33; font-weight: 800; font-size: 6.6pt; text-align: center; padding: .8mm 1mm; border-radius: 1.2mm; line-height: 1.1; }
+    .pro-corps .fn { margin: 1.2mm 0; background: linear-gradient(color-mix(in srgb, var(--or) 78%, #fff), color-mix(in srgb, var(--or) 80%, #000)); color: var(--f2); font-weight: 800; font-size: 6.6pt; text-align: center; padding: .8mm 1mm; border-radius: 1.2mm; line-height: 1.1; }
     .pro-corps .l { font-size: 6.2pt; line-height: 1.55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pro-corps .l.etab { white-space: normal; line-height: 1.2; margin: .4mm 0; }
     .pro-corps .l em { font-style: normal; color: var(--or); margin-right: 1.2mm; }
     .pro-devise { position: absolute !important; left: 28mm; bottom: 3mm; font: italic 7pt Georgia, serif; color: #fff; max-width: 38mm; line-height: 1.1; }
-    .pro-sig2 { position: absolute !important; right: 4mm; bottom: 1.6mm; width: 26mm; text-align: center; font-size: 4.8pt; font-weight: 700; color: #101a33; background: #f4d36b; border-radius: 1mm; padding: .5mm; }
+    .pro-sig2 { position: absolute !important; right: 4mm; bottom: 1.6mm; width: 26mm; text-align: center; font-size: 4.8pt; font-weight: 700; color: var(--f2); background: color-mix(in srgb, var(--or) 55%, #fff); border-radius: 1mm; padding: .5mm; }
     .pro-sig2 img { display: block; height: 7mm; max-width: 24mm; object-fit: contain; margin: 0 auto; }
     .pro-v-t { position: absolute !important; left: 4mm; right: 4mm; top: 2.4mm; white-space: nowrap; }
     .pro-v-t b { line-height: 1.05; white-space: nowrap; }
@@ -261,12 +261,12 @@
     .pro-v-t span { font: italic 8.4pt Georgia, serif; color: var(--ivoire); }
     .pro-v-l { position: absolute !important; left: 4mm; top: 17mm; width: 37mm; font-size: 5.4pt; line-height: 1.6; overflow-wrap: anywhere; }
     .pro-v-l em { font-style: normal; margin-right: 1.4mm; }
-    .pro-qr { position: absolute !important; right: 6mm; top: 12.6mm; width: 19mm; background: var(--ivoire-clair); border: .6mm solid var(--or); border-radius: 1.4mm; padding: .8mm; text-align: center; color: #101a33; font-size: 4.8pt; font-weight: 700; }
+    .pro-qr { position: absolute !important; right: 6mm; top: 12.6mm; width: 19mm; background: var(--ivoire-clair); border: .6mm solid var(--or); border-radius: 1.4mm; padding: .8mm; text-align: center; color: var(--f2); font-size: 4.8pt; font-weight: 700; }
     .pro-qr svg { width: 16.5mm; height: 16.5mm; display: block; margin: 0 auto; }
     .pro-cachet { position: absolute !important; right: 3mm; top: 15mm; width: 19mm; height: 19mm; border: .5mm solid #2a63c4; border-radius: 50%; background: var(--ivoire-clair); color: #2a63c4; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 4.6pt; font-weight: 800; line-height: 1.1; padding: 1.4mm; box-shadow: inset 0 0 0 .5mm var(--ivoire-clair), inset 0 0 0 .9mm #2a63c4; }
     .pro-cachet img { width: 8mm; height: 8mm; object-fit: contain; margin: .4mm 0; }
-    .pro-bas { position: absolute !important; left: 0; right: 0; bottom: 0; height: 17mm; display: flex; align-items: center; justify-content: space-between; padding: 0 4mm; color: #101a33; font-weight: 700; font-size: 5.6pt; line-height: 1.3; }
-    .pro-bas .dir { text-align: center; color: #101a33; font-size: 6pt; font-weight: 800; }
+    .pro-bas { position: absolute !important; left: 0; right: 0; bottom: 0; height: 17mm; display: flex; align-items: center; justify-content: space-between; padding: 0 4mm; color: var(--f2); font-weight: 700; font-size: 5.6pt; line-height: 1.3; }
+    .pro-bas .dir { text-align: center; color: var(--f2); font-size: 6pt; font-weight: 800; }
     .pro-bas .sigdir { background: var(--ivoire-clair); border-radius: 1.2mm; padding: .4mm 1.6mm; margin: .6mm auto; min-height: 8mm; }
     .pro-bas .dir img { display: block; height: 9mm; max-width: 28mm; object-fit: contain; margin: 0 auto; }
     .id-card { position: relative; width: 85.6mm; height: 54mm; border-radius: 3.2mm; overflow: hidden; background: var(--card-bg); display: flex; flex-direction: column; font-size: 6.4pt; line-height: 1.25; color: var(--card-txt); box-shadow: 0 2px 10px rgba(7,59,48,.25); border: .3mm solid #0b5d4b; -webkit-print-color-adjust: exact; print-color-adjust: exact; background-image: radial-gradient(circle at 92% 108%, rgba(217,162,27,.14) 0 22mm, transparent 22.5mm), radial-gradient(circle at 100% 100%, rgba(11,93,75,.08) 0 34mm, transparent 34.5mm); }
@@ -925,6 +925,11 @@
         <div><label for="dirMepu">Sigle (ex. MEPU-A)</label><input type="text" id="dirMepu" data-action="direction" data-key="mepu" placeholder="MEPU-A" /></div>
         <div><label for="dirVille">Ville</label><input type="text" id="dirVille" data-action="direction" data-key="ville" placeholder="Conakry" /></div>
         <div><label for="dirAdresse">Adresse de l'établissement</label><input type="text" id="dirAdresse" data-action="direction" data-key="adresse" placeholder="Quartier, commune" /></div>
+        <div style="grid-column:1/-1;"><label>Couleurs de la carte professionnelle</label><div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;"><select id="proPreset"></select>
+            <label style="font-size:.75rem;">Fond <input type="color" id="proF1" data-action="direction" data-key="pro_f1" /></label>
+            <label style="font-size:.75rem;">Fond foncé <input type="color" id="proF2" data-action="direction" data-key="pro_f2" /></label>
+            <label style="font-size:.75rem;">Accent (doré) <input type="color" id="proOr" data-action="direction" data-key="pro_or" /></label>
+            <label style="font-size:.75rem;">Texte <input type="color" id="proTxt" data-action="direction" data-key="pro_txt" /></label></div></div>
         <div><label for="dirDevise">Devise de l'établissement</label><input type="text" id="dirDevise" data-action="direction" data-key="devise" placeholder="Savoir • Réussir • Bâtir l'avenir" /></div>
           <div><label for="dirLogo">Logo (bulletin de paie)</label><input type="file" id="dirLogo" accept="image/*" /><div id="dirLogoPrev" style="margin-top:4px;"></div></div>
         <div style="grid-column: 1 / -1;"><label>Drapeaux sur la carte scolaire (1 à 4)</label><div id="dirFlagsBox"></div></div>
@@ -4429,6 +4434,9 @@ return r('./index');})();
     document.getElementById('dirDce').value = (appState.direction || {}).dce || '';
     document.getElementById('dirDsee').value = (appState.direction || {}).dsee || '';
     document.getElementById('dirNom').value = (appState.direction || {}).nom || '';
+    { const d = appState.direction || {}, n = PRO_COULEURS.noir, ps = document.getElementById('proPreset');
+      if (!ps.options.length) ps.innerHTML = '<option value="">Modèles de couleurs…</option>' + Object.entries(PRO_COULEURS).map(([k, v]) => `<option value="${k}">${v.n}</option>`).join('');
+      [['proF1', 'f1'], ['proF2', 'f2'], ['proOr', 'or'], ['proTxt', 'txt']].forEach(([id, k]) => { document.getElementById(id).value = /^#[0-9a-f]{6}$/i.test(d['pro_' + k] || '') ? d['pro_' + k] : n[k]; }); }
     document.getElementById('dirTelAdmin').value = (appState.direction || {}).telAdmin || '';
     document.getElementById('dirTelDir').value = (appState.direction || {}).telDir || '';
     document.getElementById('dirValide').value = (appState.direction || {}).validite || '';
@@ -5816,12 +5824,13 @@ return r('./index');})();
       document.getElementById('cardsGrid').innerHTML = emps.map(e => {
         const ph = photoOfEmp(e), qr = qrSvg(`${schoolName()}|${e.matricule}|${e.nom}|${e.fonction || ''}|${validite}`);
         const row = (l, v) => `<div class="r"><i>${l}</i><b>${esc(v || '—')}</b></div>`;
+        const cp = Object.assign({}, PRO_COULEURS.noir, ['f1', 'f2', 'or', 'txt'].reduce((o, k) => (/^#[0-9a-f]{6}$/i.test(dir['pro_' + k] || '') ? { ...o, [k]: dir['pro_' + k] } : o), {})), styleCarte = `--f1:${cp.f1};--f2:${cp.f2};--or:${cp.or};--ivoire:${cp.txt}`;
         const nomEc = schoolName(), lignes = Math.max(...schoolNameParts(nomEc).map(x => x.length)), taille = larg => Math.max(5.4, Math.min(12, larg / (lignes * 0.29))), ville = [dir.ville, 'Guinée'].filter(Boolean).join(' – '), devise = dir.devise || '';
         const sigTit = sigData(sigNameKey(e.nom)) || (e.userId ? sigData('u_' + e.userId) : ''), delivre = new Date().toLocaleDateString('fr-FR');
-        const fond = `<svg class="pro-bg" viewBox="0 0 856 540" preserveAspectRatio="none"><defs><linearGradient id="gd${esc(e.id)}" x1="0" x2="1"><stop offset="0" stop-color="#8a6a12"/><stop offset=".5" stop-color="#f4d36b"/><stop offset="1" stop-color="#b8891b"/></linearGradient></defs><path d="M640 0 H856 V300 C790 220 760 120 640 0Z" fill="url(#gd${esc(e.id)})"/><path d="M0 330 C120 470 260 520 420 540 H0Z" fill="url(#gd${esc(e.id)})"/><path d="M540 540 C700 470 800 400 856 390 V540Z" fill="url(#gd${esc(e.id)})"/></svg>`;
-        const fondV = `<svg class="pro-bg" viewBox="0 0 856 540" preserveAspectRatio="none"><defs><linearGradient id="gv${esc(e.id)}" x1="0" x2="1"><stop offset="0" stop-color="#b8891b"/><stop offset=".45" stop-color="#f4d36b"/><stop offset="1" stop-color="#9a7414"/></linearGradient></defs><path d="M0 370 H600 C700 370 770 345 856 335 V540 H0Z" fill="url(#gv${esc(e.id)})"/><path d="M0 0 H856 V8 H0Z" fill="#c9a227" opacity=".0"/></svg>`;
-        const recto = `<div class="id-card pro">${fond}${logo ? `<img class="pro-logo" src="${dir.logo}" alt="" />` : ''}<div class="pro-titre"><b style="font-size:${taille(44)}pt">${schoolNameHtml(nomEc)}</b><span>${esc(devise)}</span></div><div class="pro-drap">${dirFlags(dir).slice(0, 1).join('')}Travail<br>Justice<br>Solidarité</div><div class="pro-photo2">${ph ? `<img src="${ph}" alt="" />` : 'Photo'}</div><div class="pro-corps"><div class="nom">${esc(e.nom)}</div><div class="fn">${esc(e.fonction || 'Personnel')}</div><div class="l"><em>📍</em>${esc(ville)}</div><div class="l"><em>🪪</em>N° Professionnel : ${esc(e.matricule)}</div></div><div class="pro-sig2">Signature du Titulaire${sigTit ? `<img src="${sigTit}" alt="" />` : ''}</div></div>`;
-        const verso = `<div class="id-card pro">${fondV}<div class="pro-v-t"><b style="font-size:${taille(76)}pt">${schoolNameHtml(nomEc)}</b><span>Carte Professionnelle</span></div><div class="pro-v-l"><div><em>📞</em>Tél. : ${esc(dir.telephone || '—')}</div><div><em>✉️</em>E-mail : ${esc(dir.email || '—')}</div><div><em>📍</em>Adresse : ${esc([dir.adresse, dir.ville].filter(Boolean).join(', ') || '—')}</div><div><em>📅</em>Délivrée le : ${delivre}</div><div><em>⏳</em>Expire le : ${fv}</div></div><div class="pro-qr">${qr}Vérifiez cette carte</div><div class="pro-bas"><span style="max-width:50mm;">Cette carte reste la propriété de l'établissement. En cas de perte, veuillez la retourner à l'établissement.</span><span class="dir">Le Directeur<div class="sigdir">${sig ? `<img src="${sig}" alt="" />` : ''}</div>${esc(dir.general || '')}</span></div></div>`;
+        const fond = `<svg class="pro-bg" viewBox="0 0 856 540" preserveAspectRatio="none"><defs><linearGradient id="gd${esc(e.id)}" x1="0" x2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--or) 55%,#000)"/><stop offset=".5" style="stop-color:color-mix(in srgb,var(--or) 55%,#fff)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--or) 80%,#000)"/></linearGradient></defs><path d="M640 0 H856 V300 C790 220 760 120 640 0Z" fill="url(#gd${esc(e.id)})"/><path d="M0 330 C120 470 260 520 420 540 H0Z" fill="url(#gd${esc(e.id)})"/><path d="M540 540 C700 470 800 400 856 390 V540Z" fill="url(#gd${esc(e.id)})"/></svg>`;
+        const fondV = `<svg class="pro-bg" viewBox="0 0 856 540" preserveAspectRatio="none"><defs><linearGradient id="gv${esc(e.id)}" x1="0" x2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--or) 80%,#000)"/><stop offset=".45" style="stop-color:color-mix(in srgb,var(--or) 55%,#fff)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--or) 60%,#000)"/></linearGradient></defs><path d="M0 370 H600 C700 370 770 345 856 335 V540 H0Z" fill="url(#gv${esc(e.id)})"/><path d="M0 0 H856 V8 H0Z" fill="#c9a227" opacity=".0"/></svg>`;
+        const recto = `<div class="id-card pro" style="${styleCarte}">${fond}${logo ? `<img class="pro-logo" src="${dir.logo}" alt="" />` : ''}<div class="pro-titre"><b style="font-size:${taille(44)}pt">${schoolNameHtml(nomEc)}</b><span>${esc(devise)}</span></div><div class="pro-drap">${dirFlags(dir).slice(0, 1).join('')}Travail<br>Justice<br>Solidarité</div><div class="pro-photo2">${ph ? `<img src="${ph}" alt="" />` : 'Photo'}</div><div class="pro-corps"><div class="nom">${esc(e.nom)}</div><div class="fn">${esc(e.fonction || 'Personnel')}</div><div class="l"><em>📍</em>${esc(ville)}</div><div class="l"><em>🪪</em>N° Professionnel : ${esc(e.matricule)}</div></div><div class="pro-sig2">Signature du Titulaire${sigTit ? `<img src="${sigTit}" alt="" />` : ''}</div></div>`;
+        const verso = `<div class="id-card pro" style="${styleCarte}">${fondV}<div class="pro-v-t"><b style="font-size:${taille(76)}pt">${schoolNameHtml(nomEc)}</b><span>Carte Professionnelle</span></div><div class="pro-v-l"><div><em>📞</em>Tél. : ${esc(dir.telephone || '—')}</div><div><em>✉️</em>E-mail : ${esc(dir.email || '—')}</div><div><em>📍</em>Adresse : ${esc([dir.adresse, dir.ville].filter(Boolean).join(', ') || '—')}</div><div><em>📅</em>Délivrée le : ${delivre}</div><div><em>⏳</em>Expire le : ${fv}</div></div><div class="pro-qr">${qr}Vérifiez cette carte</div><div class="pro-bas"><span style="max-width:50mm;">Cette carte reste la propriété de l'établissement. En cas de perte, veuillez la retourner à l'établissement.</span><span class="dir">Le Directeur<div class="sigdir">${sig ? `<img src="${sig}" alt="" />` : ''}</div>${esc(dir.general || '')}</span></div></div>`;
         return `<div class="card-row${cardPicked.has(e.id) ? ' picked' : ''}" data-sid="${e.id}"><label class="card-pick no-print"><input type="checkbox" data-pick="${e.id}" ${cardPicked.has(e.id) ? 'checked' : ''} />Choisir : ${esc(e.nom)} (${esc(e.fonction || 'Personnel')})</label>${recto}${verso}</div>`;
       }).join('') || '<p>Aucun employé enregistré.</p>';
       return;
@@ -6421,6 +6430,18 @@ return r('./index');})();
     if (cible && cible[cle] !== v) { cible[cle] = v; saveOrga(o); }
   });
 
+  const PRO_COULEURS = {
+    noir: { n: 'Noir et or', f1: '#16233f', f2: '#070d1c', or: '#e2b53a', txt: '#f6ead0' },
+    bleu: { n: 'Bleu et argent', f1: '#1d4e89', f2: '#0b2545', or: '#c0c8d6', txt: '#f1f5fb' },
+    vert: { n: 'Vert et or', f1: '#14532d', f2: '#052e16', or: '#e2b53a', txt: '#f6ead0' },
+    bordeaux: { n: 'Bordeaux et or', f1: '#6b1d2a', f2: '#2b0a10', or: '#e2b53a', txt: '#fbeede' },
+    clair: { n: 'Blanc et bleu', f1: '#ffffff', f2: '#e8eef8', or: '#1d4e89', txt: '#0b2545' }
+  };
+  document.getElementById('proPreset').addEventListener('change', e => {
+    const c = PRO_COULEURS[e.target.value]; if (!c || !can('config')) return;
+    appState.direction = { ...(appState.direction || {}), pro_f1: c.f1, pro_f2: c.f2, pro_or: c.or, pro_txt: c.txt };
+    saveState(false); renderConfig(); showAlert('Couleurs de la carte enregistrées');
+  });
   const SCORE_RE = /^\s*(\d{1,3})\s*[-–:]\s*(\d{1,3})\s*$/;
   // Règles du football : victoire 3 pts, nul 1, défaite 0 ; départage par différence de buts puis buts marqués
   function classementHtml(matchs) {
