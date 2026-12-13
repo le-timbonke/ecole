@@ -4109,7 +4109,7 @@ return r('./index');})();
 
   function updateContextBar() {
     const viewer = isViewerOnly();
-    const show = !!currentTab && currentTab !== 'USERS' && currentTab !== 'PRESENCE' && currentTab !== 'PAIE' && currentTab !== 'CARTES' && currentTab !== 'EDT' && currentTab !== 'RELEVE' && currentTab !== 'MSG' && currentTab !== 'COURS' && currentTab !== 'CHAT' && currentTab !== 'ARCHIVES' && !(viewer && currentTab === 'FINANCES');
+    const show = !!currentTab && currentTab !== 'USERS' && currentTab !== 'PRESENCE' && currentTab !== 'PAIE' && currentTab !== 'CARTES' && currentTab !== 'EDT' && currentTab !== 'RELEVE' && currentTab !== 'MSG' && currentTab !== 'COURS' && currentTab !== 'CHAT' && currentTab !== 'ARCHIVES' && !['INFO', 'HONNEUR', 'FINANCES', 'BILAN', 'GOUV', 'SATISF'].includes(currentTab) && !(viewer && currentTab === 'FINANCES');
     document.getElementById('contextBar').classList.toggle('hidden', !show);
     document.getElementById('classeBox').classList.toggle('hidden', viewer);
     document.getElementById('cycleBox').classList.toggle('hidden', viewer);
@@ -6496,24 +6496,30 @@ return r('./index');})();
     const def = { tit: v.or, nom: v.txt, fnbg: v.or, fntxt: v.f2, bas: v.f2, pill: hexMix(v.txt, .35), pilltxt: v.f2 };
     const col = ([k, nom]) => `<label style="font-size:.75rem;">${nom} <input type="color" data-action="direction" data-key="pro_${k}" value="${ok(k) ? d['pro_' + k] : (v[k] || def[k])}" /></label>`;
     const sel = (k, nom, opts) => `<label style="font-size:.75rem;">${nom} <select data-action="direction" data-key="pro_${k}">${opts.map(([val, lab]) => `<option value="${val}" ${(d['pro_' + k] || opts[0][0]) === val ? 'selected' : ''}>${lab}</option>`).join('')}</select></label>`;
-    const oui = [['1', 'Affiché'], ['0', 'Masqué']];
+    const chk = (k, nom) => `<label style="font-size:.75rem; display:flex; align-items:center; gap:6px; text-transform:none;"><input type="checkbox" data-tog="pro_${k}" ${d['pro_' + k] !== '0' ? 'checked' : ''} style="width:auto;" /> ${nom}</label>`;
     box.innerHTML = `<label>Carte professionnelle : couleurs</label><div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:8px;">
         <select id="proPreset"><option value="">Modèles de couleurs…</option>${Object.entries(PRO_COULEURS).map(([k, c]) => `<option value="${k}">${c.n}</option>`).join('')}</select>
         <button type="button" class="btn btn-outline" id="proReset">Tout rétablir</button></div>
       <div style="display:flex; flex-wrap:wrap; gap:10px 16px;">${[['f1', 'Fond'], ['f2', 'Fond foncé'], ['or', 'Accent (courbes, bordures)'], ['txt', 'Texte'], ['tit', 'Titre de l\'école'], ['nom', 'Nom de l\'employé'], ['fnbg', 'Bandeau de la fonction'], ['fntxt', 'Texte de la fonction'], ['pill', 'Pastilles (drapeau, signatures)'], ['pilltxt', 'Texte des pastilles'], ['bas', 'Texte de la bande du bas']].map(col).join('')}</div>
       <label style="margin-top:10px; display:block;">Carte professionnelle : disposition</label><div style="display:flex; flex-wrap:wrap; gap:10px 16px;">
-        ${sel('orient', 'Orientation', [['paysage', 'Paysage (horizontal)'], ['portrait', 'Portrait (vertical)']])}${sel('photo', 'Photo', [['gauche', 'À gauche'], ['droite', 'À droite (paysage)']])}${sel('ech', 'Taille du texte', [['1', 'Normale'], ['0.9', 'Petite'], ['1.1', 'Grande'], ['1.2', 'Très grande']])}
-        ${sel('logo', 'Logo', oui)}${sel('drap', 'Drapeau', oui)}${sel('devise', 'Devise', oui)}${sel('sig', 'Signature du titulaire', oui)}${sel('qr', 'Code QR', oui)}${sel('decor', 'Courbes dorées', oui)}</div>`;
+        ${sel('orient', 'Orientation', [['paysage', 'Paysage (horizontal)'], ['portrait', 'Portrait (vertical)']])}${d.pro_orient === 'portrait' ? '' : sel('photo', 'Photo', [['gauche', 'À gauche'], ['droite', 'À droite']])}${sel('ech', 'Taille du texte', [['1', 'Normale'], ['0.9', 'Petite'], ['1.1', 'Grande'], ['1.2', 'Très grande']])}</div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:8px;">${chk('logo', 'Logo')}${chk('drap', 'Drapeau')}${chk('devise', 'Devise')}${chk('sig', 'Signature du titulaire')}${chk('qr', 'Code QR')}${chk('decor', 'Courbes dorées')}</div>`;
   }
+  document.addEventListener('change', e => {
+    const k = e.target.dataset && e.target.dataset.tog;
+    if (k && can('config')) { appState.direction = { ...(appState.direction || {}), [k]: e.target.checked ? '1' : '0' }; saveState(false); }
+    const o = e.target.dataset && e.target.dataset.key;
+    if (o === 'pro_orient' || o === 'sco_orient') setTimeout(() => { proCfgRender(); scoCfgRender(); }, 0);
+  });
   function scoCfgRender() {
     const box = document.getElementById('scoCfg'), d = appState.direction || {}, cs = getComputedStyle(document.documentElement);
     const hex = v => { v = (v || '').trim(); if (/^#[0-9a-f]{6}$/i.test(v)) return v; if (/^#[0-9a-f]{3}$/i.test(v)) return '#' + v.slice(1).split('').map(c => c + c).join(''); const m = v.match(/\d+/g); return m && m.length >= 3 ? '#' + m.slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join('') : '#000000'; };
     const col = ([k, nom, v]) => `<label style="font-size:.75rem;">${nom} <input type="color" data-action="direction" data-key="sco_${k}" value="${/^#[0-9a-f]{6}$/i.test(d['sco_' + k] || '') ? d['sco_' + k] : hex(v ? cs.getPropertyValue(v) : '#f6d98a')}" /></label>`;
     const sel = (k, nom, opts) => `<label style="font-size:.75rem;">${nom} <select data-action="direction" data-key="sco_${k}">${opts.map(([val, lab]) => `<option value="${val}" ${(d['sco_' + k] || opts[0][0]) === val ? 'selected' : ''}>${lab}</option>`).join('')}</select></label>`;
-    const oui = [['1', 'Affiché'], ['0', 'Masqué']];
+    const chk = (k, nom) => `<label style="font-size:.75rem; display:flex; align-items:center; gap:6px; text-transform:none;"><input type="checkbox" data-tog="sco_${k}" ${d['sco_' + k] !== '0' ? 'checked' : ''} style="width:auto;" /> ${nom}</label>`;
     box.innerHTML = `<label>Carte scolaire : couleurs</label><div style="display:flex; flex-wrap:wrap; gap:10px 16px; margin-bottom:8px;">${[['h1', 'En-tête (début)', '--card-1'], ['h2', 'En-tête (milieu)', '--card-2'], ['h3', 'En-tête (fin)', '--card-3'], ['on', 'Texte de l\'en-tête', '--on-card'], ['sub', 'Sous-titre de l\'en-tête', ''], ['acc', 'Accent (lignes, cadre photo)', '--card-acc'], ['ink', 'Nom et titres', '--card-ink'], ['bg', 'Fond de la carte', '--card-bg'], ['txt', 'Texte de la carte', '--card-txt'], ['fbg', 'Bande du bas', '--cardfoot-bg'], ['fon', 'Texte de la bande du bas', '--cardfoot-on']].map(col).join('')}</div>
-      <label>Carte scolaire : disposition</label><div style="display:flex; flex-wrap:wrap; gap:10px 16px;">${sel('orient', 'Orientation', [['paysage', 'Paysage (horizontal)'], ['portrait', 'Portrait (vertical)']])}${sel('photo', 'Photo', [['gauche', 'À gauche'], ['droite', 'À droite (paysage)']])}${sel('ech', 'Taille du texte', [['1', 'Normale'], ['0.9', 'Petite'], ['1.1', 'Grande'], ['1.2', 'Très grande']])}${sel('logo', 'Logo', oui)}${sel('flags', 'Drapeaux', oui)}${sel('sig', 'Signature du directeur', oui)}${sel('qr', 'Code QR', oui)}
-        <button type="button" class="btn btn-outline" id="scoReset">Tout rétablir</button></div>`;
+      <label>Carte scolaire : disposition</label><div style="display:flex; flex-wrap:wrap; gap:10px 16px;">${sel('orient', 'Orientation', [['paysage', 'Paysage (horizontal)'], ['portrait', 'Portrait (vertical)']])}${d.sco_orient === 'portrait' ? '' : sel('photo', 'Photo', [['gauche', 'À gauche'], ['droite', 'À droite']])}${sel('ech', 'Taille du texte', [['1', 'Normale'], ['0.9', 'Petite'], ['1.1', 'Grande'], ['1.2', 'Très grande']])}</div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:8px; align-items:center;">${chk('logo', 'Logo')}${chk('flags', 'Drapeaux')}${chk('sig', 'Signature du directeur')}${chk('qr', 'Code QR')}<button type="button" class="btn btn-outline" id="scoReset">Tout rétablir</button></div>`;
   }
   document.getElementById('scoCfg').addEventListener('click', e => {
     if (e.target.id !== 'scoReset' || !can('config') || !confirm('Rétablir les couleurs et la disposition de la carte scolaire ?')) return;
@@ -6730,11 +6736,11 @@ return r('./index');})();
     const compare = Object.values(best).map(r => `<span><b>${esc(r.st.classe)}</b> : ${esc(full(r.st))} ${r.m.toFixed(2)}/${r.bar}</span>`).join('');
     const opt = (v, t, s) => `<option value="${v}" ${v === s ? 'selected' : ''}>${esc(t)}</option>`;
     document.getElementById('honSub').textContent = 'Les 3 meilleurs élèves du niveau • cliquez sur un commentaire pour le modifier';
-    document.getElementById('honArea').innerHTML = `<div class="no-print" style="display:flex; gap:8px; margin-bottom:10px;"><select id="honNiv">${levels.map(l => opt(l, l, honNiv)).join('')}</select><select id="honPer">${pers.map(p => opt(p.id, p.label, per)).join('')}</select></div>`
+    document.getElementById('honArea').innerHTML = `<div class="no-print" style="display:flex; gap:8px; margin-bottom:10px;">${levels.length > 1 ? `<select id="honNiv">${levels.map(l => opt(l, l, honNiv)).join('')}</select>` : ''}${pers.filter(p => has(p.id) || p.id === per || (p.id === 'AN' && pers.some(q => q.id !== 'AN' && has(q.id)))).length > 1 ? `<select id="honPer">${pers.filter(p => has(p.id) || p.id === per || (p.id === 'AN' && pers.some(q => q.id !== 'AN' && has(q.id)))).map(p => opt(p.id, p.label, per)).join('')}</select>` : ''}</div>`
       + `<div id="honPage">${docHeaderHtml('')}<h2 class="hon-title">🏆 Tableau d'honneur — ${esc(honNiv)} 🏆</h2><div style="text-align:center;">${esc(label)} • Année scolaire ${START_YEAR} - ${START_YEAR + 1}</div>`
       + (top.length ? `<div class="hon-podium">${cards}</div><div class="hon-compare"><b>Meilleur de chaque classe :</b>${compare}</div><p style="text-align:center; font-style:italic; margin:6px 0;">Félicitations aux lauréats et encouragements à tous les élèves : chaque effort compte et prépare la réussite de demain.</p><div style="display:flex; justify-content:space-between; padding:0 40px;">${[['etudes', 'Le Directeur des Études', ''], ['general', 'Le Directeur Général', ' big']].map(([k, titre, big]) => { const nom = (appState.direction || {})[k] || ''; return `<div style="text-align:center; min-width:240px;"><strong>${titre}</strong><div class="sigbox${big}">${sigImg(k, nom)}</div><span>${esc(nom)}</span></div>`; }).join('')}</div>` : '<p style="text-align:center; margin:2rem;">Aucune composition saisie pour cette période.</p>') + '</div>';
-    document.getElementById('honNiv').onchange = e => { honNiv = e.target.value; honPer = ''; renderHonneur(); };
-    document.getElementById('honPer').onchange = e => { honPer = e.target.value; renderHonneur(); };
+    if (document.getElementById('honNiv')) document.getElementById('honNiv').onchange = e => { honNiv = e.target.value; honPer = ''; renderHonneur(); };
+    if (document.getElementById('honPer')) document.getElementById('honPer').onchange = e => { honPer = e.target.value; renderHonneur(); };
   }
   document.getElementById('honArea').addEventListener('focusout', (e) => {
     const el = e.target.closest ? e.target.closest('.hon-com') : null; if (!el) return;
