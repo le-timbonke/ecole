@@ -466,7 +466,7 @@
     /* ===== Thème professionnel v13 ===== */
     :root { --head-1:#073b30; --head-2:#0b5d4b; --head-3:#14806a; --on-head:#fff; --head-bb:rgba(255,255,255,.15); --head-bd:rgba(255,255,255,.35); --card-1:#073b30; --card-2:#0b5d4b; --card-3:#14806a; --on-card:#fff; --card-ink:#073b30; --card-acc:#d9a21b; --cardfoot-bg:#073b30; --cardfoot-on:#fff; --card-bg:#fff; --card-txt:#0f2a24; --dash-1:#073b30; --dash-2:#0b5d4b; --dash-3:#1d9378; --on-dash:#fff; --btn-2:#14806a; --doc-ink:#0b5d4b; }
     :root { --primary: #0b5d4b; --primary-dark: #073b30; --primary-light: #e6f4ef; --accent: #d9a21b; --bg: #eef2f1; --border: #d5dedb; --shadow: 0 1px 2px rgba(7,59,48,.06), 0 6px 18px rgba(7,59,48,.07); }
-    * { font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+    * { font-family: var(--app-font, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif); }
     body { background: radial-gradient(1200px 500px at 100% -10%, #dcefe8 0%, transparent 60%), var(--bg); }
     header #appSubtitle, header .user-info span { color: var(--on-head) !important; opacity: .8; }
     header .btn-light { color: var(--on-head); background: var(--head-bb); border-color: var(--head-bd); }
@@ -1041,6 +1041,11 @@
         <button type="button" class="btn btn-outline" id="mixToP" style="padding:5px 10px; font-size:0.8rem;">Utiliser comme principale</button>
         <button type="button" class="btn btn-outline" id="mixToA" style="padding:5px 10px; font-size:0.8rem;">Utiliser comme accent</button>
       </div>
+    </div>
+    <div data-grp="cfg" class="card" id="fontCard">
+      <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Police de l'application</h2>
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">Choisissez le style de texte de l'application, des bulletins et des documents imprimés. Il s'applique à tous les utilisateurs de l'école. L'aperçu de chaque police utilise celles de votre appareil.</p>
+      <div id="fontList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:8px;"></div>
     </div>
     <div data-grp="cfg" class="card">
       <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Saisie des notes par période</h2>
@@ -4508,6 +4513,7 @@ return r('./index');})();
     applyConfigPerms();
     renderSigCard();
     renderPhotoMgr();
+    renderFonts();
     const cycle = appState.cycle;
     document.getElementById('dirEtudes').value = (appState.direction || {}).etudes || '';
     document.getElementById('dirGeneral').value = (appState.direction || {}).general || '';
@@ -6554,7 +6560,7 @@ return r('./index');})();
     const P = ceKind(), d = appState.direction || {}, cs = getComputedStyle(document.documentElement); CE.kind = P;
     const ok = k => /^#[0-9a-f]{6}$/i.test(d[P + '_' + k] || '');
     const hex = v => { v = (v || '').trim(); if (/^#[0-9a-f]{6}$/i.test(v)) return v; if (/^#[0-9a-f]{3}$/i.test(v)) return '#' + v.slice(1).split('').map(c => c + c).join(''); const m = v.match(/\d+/g); return m && m.length >= 3 ? '#' + m.slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join('') : '#f6d98a'; };
-    const n = PRO_COULEURS.noir, v = {}; ['f1', 'f2', 'or', 'txt'].forEach(k => v[k] = ok(k) ? d['pro_' + k] : n[k]);
+    const n = PRO_COULEURS.noir, v = {}; ['f1', 'f2', 'or', 'txt'].forEach(k => v[k] = /^#[0-9a-f]{6}$/i.test(d['pro_' + k] || '') ? d['pro_' + k] : n[k]);
     const def = { tit: v.or, nom: v.txt, fnbg: v.or, fntxt: v.f2, bas: v.f2, pill: hexMix(v.txt, .35), pilltxt: v.f2, sigt: hexMix(v.or, .55), sigtxt: v.f2, sigd: hexMix(v.txt, .35) };
     const col = ([k, nom, cv]) => `<label><input type="color" data-k="${P}_${k}" value="${ok(k) ? d[P + '_' + k] : (P === 'pro' ? (v[k] || def[k]) : hex(cv ? cs.getPropertyValue(cv) : ''))}" />${nom}</label>`;
     const sel = (k, nom, opts) => `<label class="ce-f">${nom}<select data-k="${P}_${k}">${opts.map(([val, lab]) => `<option value="${val}" ${(d[P + '_' + k] || opts[0][0]) === val ? 'selected' : ''}>${lab}</option>`).join('')}</select></label>`;
@@ -6562,7 +6568,8 @@ return r('./index');})();
     const txt = (k, nom, ph, type) => `<label class="ce-f">${nom}<input type="${type || 'text'}" data-k="${k}" value="${esc(d[k] || '')}" placeholder="${esc(ph || '')}" /></label>`;
     const port = d[P + '_orient'] === 'portrait';
     const base = sel('orient', 'Orientation', [['paysage', 'Paysage (horizontale)'], ['portrait', 'Portrait (verticale)']]) + (port ? '' : sel('photo', 'Photo', [['gauche', 'À gauche'], ['droite', 'À droite']])) + sel('ech', 'Taille du texte', [['1', 'Normale'], ['0.9', 'Petite'], ['1.1', 'Grande'], ['1.2', 'Très grande']]);
-    const preset = P === 'pro' ? `<label class="ce-f">Modèles de couleurs<select data-preset="1"><option value="">Choisir…</option>${Object.entries(PRO_COULEURS).map(([k, c]) => `<option value="${k}">${c.n}</option>`).join('')}</select></label>` : '';
+    const MOD = P === 'pro' ? PRO_COULEURS : SCO_COULEURS;
+    const preset = `<label class="ce-f">Modèles de couleurs<select data-preset="1"><option value="">Choisir…</option>${P === 'sco' ? '<option value="_defaut">Couleurs de l\'application (par défaut)</option>' : ''}${Object.entries(MOD).map(([k, c]) => `<option value="${k}">${c.n}</option>`).join('')}</select></label>`;
     const checks = P === 'pro' ? chk('logo', 'Logo') + chk('drap', 'Drapeau') + chk('devise', 'Slogan') + chk('sig', 'Signature du titulaire') + chk('qr', 'Code QR') + chk('decor', 'Courbes') : chk('logo', 'Logo') + chk('flags', 'Drapeaux') + chk('sig', 'Signature du directeur') + chk('qr', 'Code QR');
     const textes = P === 'pro'
       ? txt('pro_titredos', 'Titre au dos', 'Carte Professionnelle') + txt('devise', 'Slogan (en-tête)', 'Savoir • Réussir • Bâtir l\'avenir') + txt('pro_devbas', 'Devise (bas de la carte)', 'Enseigner, c\'est construire l\'avenir') + txt('pro_sigle', 'Sigle de l\'établissement', 'ex. ELASY') + txt('pro_delivre', 'Délivrée le', '', 'date') + txt('pro_expire', 'Expire le', '', 'date') + `<label class="ce-f">Texte au bas du dos ((ECOLE) = sigle)<textarea data-k="pro_txtbas" rows="3" placeholder="Cette carte reste la propriété de l'établissement. En cas de perte, veuillez la retourner à (ECOLE).">${esc(d.pro_txtbas || '')}</textarea></label>`
@@ -6589,6 +6596,11 @@ return r('./index');})();
   }
   document.getElementById('cardEditor').addEventListener('change', e => {
     if (!can('config')) return; const t = e.target;
+    if (t.dataset.preset && ceKind() === 'sco') {
+      const c = SCO_COULEURS[t.value], d = { ...(appState.direction || {}) }; if (!c && t.value !== '_defaut') return;
+      ['h1', 'h2', 'h3', 'on', 'sub', 'acc', 'ink', 'bg', 'txt', 'fbg', 'fon'].forEach(k => { if (c) d['sco_' + k] = c[k]; else delete d['sco_' + k]; });
+      appState.direction = d; saveState(false); renderCartes(); ceRenderCtl(); return;
+    }
     if (t.dataset.preset) { const c = PRO_COULEURS[t.value]; if (!c) return; const d = { ...(appState.direction || {}) }; ['tit', 'nom', 'fnbg', 'fntxt', 'bas', 'pill', 'pilltxt', 'sigt', 'sigtxt', 'sigd'].forEach(k => delete d['pro_' + k]); appState.direction = { ...d, pro_f1: c.f1, pro_f2: c.f2, pro_or: c.or, pro_txt: c.txt }; saveState(false); renderCartes(); ceRenderCtl(); return; }
     const k = t.dataset.k; if (!k) return;
     const val = t.type === 'checkbox' ? (t.checked ? '1' : '0') : t.value.trim(), d = { ...(appState.direction || {}) };
@@ -6640,6 +6652,14 @@ return r('./index');})();
     });
   })();
 
+  const SCO_COULEURS = {
+    vert:     { n: 'Vert et or', h1: '#0b5d4b', h2: '#0e7a60', h3: '#16a085', on: '#ffffff', sub: '#f6d98a', acc: '#d4a017', ink: '#0b5d4b', bg: '#ffffff', txt: '#1f2937', fbg: '#0b5d4b', fon: '#ffffff' },
+    bleu:     { n: 'Bleu marine et or', h1: '#0b2545', h2: '#13315c', h3: '#1d4e89', on: '#ffffff', sub: '#f6d98a', acc: '#c9a227', ink: '#0b2545', bg: '#ffffff', txt: '#1f2937', fbg: '#0b2545', fon: '#ffffff' },
+    bordeaux: { n: 'Bordeaux et or', h1: '#4a0d1a', h2: '#6b1d2a', h3: '#8a2a3a', on: '#ffffff', sub: '#f6d98a', acc: '#e2b53a', ink: '#6b1d2a', bg: '#ffffff', txt: '#1f2937', fbg: '#4a0d1a', fon: '#ffffff' },
+    noir:     { n: 'Noir et or', h1: '#0a0f1e', h2: '#16233f', h3: '#243b6b', on: '#f6ead0', sub: '#e2b53a', acc: '#e2b53a', ink: '#16233f', bg: '#fffdf6', txt: '#1f2937', fbg: '#0a0f1e', fon: '#f6ead0' },
+    violet:   { n: 'Violet et jaune', h1: '#3b0764', h2: '#5b21b6', h3: '#7c3aed', on: '#ffffff', sub: '#fde68a', acc: '#f59e0b', ink: '#4c1d95', bg: '#ffffff', txt: '#1f2937', fbg: '#3b0764', fon: '#ffffff' },
+    orange:   { n: 'Orange et marine', h1: '#9a3412', h2: '#c2410c', h3: '#ea580c', on: '#ffffff', sub: '#fde68a', acc: '#1e3a8a', ink: '#9a3412', bg: '#ffffff', txt: '#1f2937', fbg: '#7c2d12', fon: '#ffffff' }
+  };
   const SCORE_RE = /^\s*(\d{1,3})\s*[-–:]\s*(\d{1,3})\s*$/;
   // Règles du football : victoire 3 pts, nul 1, défaite 0 ; départage par différence de buts puis buts marqués
   function classementHtml(matchs) {
@@ -7775,7 +7795,36 @@ return r('./index');})();
   const lumOf = h => { const c = hex2rgb(h); return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255; };
   const COL_PARTS = [['head', 'En-tête (bandeau du haut)'], ['card', 'Carte scolaire : bande du haut'], ['cardfoot', 'Carte scolaire : bande du bas'], ['cardink', 'Carte scolaire : noms et titres'], ['cardacc', 'Carte scolaire : traits, cadre photo, validité'], ['cardbg', 'Carte scolaire : fond'], ['doc', 'Bulletins, diplômes et attestations'], ['dash', 'Bandeaux du tableau de bord'], ['bg', 'Fond de la page']];
   const COL_VARS = ['--primary', '--primary-dark', '--primary-light', '--accent', '--btn-2', '--bg', '--doc-ink', '--head-bb', '--head-bd', '--card-acc', '--cardfoot-bg', '--cardfoot-on', '--card-bg', '--card-txt'].concat(['head', 'card', 'dash'].flatMap(k => ['-1', '-2', '-3'].map(x => '--' + k + x).concat(['--on-' + k]))).concat(['--card-ink']);
+  // ===== Police de l'application =====
+  const POLICES = [
+    ['defaut', 'Segoe UI (par défaut)', "'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"],
+    ['arial', 'Arial', "Arial, Helvetica, sans-serif"],
+    ['verdana', 'Verdana (très lisible)', "Verdana, Geneva, sans-serif"],
+    ['tahoma', 'Tahoma', "Tahoma, Geneva, Verdana, sans-serif"],
+    ['trebuchet', 'Trebuchet MS', "'Trebuchet MS', 'Lucida Grande', 'Lucida Sans Unicode', sans-serif"],
+    ['calibri', 'Calibri', "Calibri, Carlito, 'Segoe UI', sans-serif"],
+    ['georgia', 'Georgia (classique)', "Georgia, 'Times New Roman', serif"],
+    ['times', 'Times New Roman', "'Times New Roman', Times, serif"],
+    ['palatino', 'Palatino', "'Palatino Linotype', Palatino, 'Book Antiqua', serif"],
+    ['garamond', 'Garamond', "Garamond, 'Palatino Linotype', serif"],
+    ['ecole', 'Écriture d\'école', "'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive"],
+    ['courier', 'Machine à écrire', "'Courier New', Courier, monospace"],
+    ['systeme', 'Police de l\'appareil', "system-ui, -apple-system, sans-serif"]
+  ];
+  function applyFont() {
+    const f = POLICES.find(x => x[0] === appState.police);
+    if (f && f[0] !== 'defaut') document.documentElement.style.setProperty('--app-font', f[2]); else document.documentElement.style.removeProperty('--app-font');
+  }
+  function renderFonts() {
+    const box = document.getElementById('fontList'); if (!box) return; const cur = appState.police || 'defaut';
+    box.innerHTML = POLICES.map(([k, n, s]) => `<button type="button" data-font="${k}" class="btn ${k === cur ? 'btn-primary' : 'btn-outline'}" style="text-align:left; font-family:${s} !important; padding:8px 10px; line-height:1.25;"><span style="font-size:1.25rem; font-family:${s} !important;">Aa</span> <span style="font-size:.85rem; font-family:${s} !important;">${n}</span><br><span style="font-size:.72rem; font-weight:400; font-family:${s} !important;">Élève : Aminata Diallo — 15,50/20</span></button>`).join('');
+  }
+  document.getElementById('fontList').addEventListener('click', e => {
+    const b = e.target.closest('[data-font]'); if (!b || !can('config')) return;
+    appState.police = b.dataset.font; applyFont(); renderFonts(); saveState(false);
+  });
   function applyColors() {
+    applyFont();
     const c = appState.couleurs, root = document.documentElement.style;
     if (!c || !c.primary) { COL_VARS.forEach(k => root.removeProperty(k)); return; }
     const set = (k, v) => root.setProperty(k, v), parts = c.parts || {};
@@ -7855,6 +7904,7 @@ return r('./index');})();
     box.innerHTML = all.map(p => { const closed = !!(appState.periodLock && appState.periodLock[p.id]); return `<label style="display:flex; gap:8px; align-items:center; font-weight:500; text-transform:none; letter-spacing:0; margin:3px 0;"><input type="checkbox" data-plock="${p.id}" ${closed ? '' : 'checked'} /> <span>${esc(p.label)} — <strong style="color:${closed ? 'var(--danger)' : '#15803d'}">${closed ? 'saisie fermée' : 'saisie ouverte'}</strong></span></label>`; }).join('');
   }
   function renderAll() {
+    applyFont();
     applyColors();
     updateLockNote();
     if (window.__monthDirty && currentUser) { window.__monthDirty = false; try { syncPeriodSelect(); saveState(false); } catch (e) {} }
@@ -9043,7 +9093,7 @@ let pendingPhoto = null;
 
   // ===== Synchronisation Firebase (hors ligne / en ligne) =====
   const SYNC_CFG_KEY = 'erp_sync_cfg', SYNC_META_KEY = 'erp_sync_meta';
-  const SYNC_KEYS = ['classes', 'subjects', 'fees', 'direction', 'presenceCfg', 'employes', 'edt', 'rolePerms', 'profsPublic', 'anneeDebut', 'bloquerImpayes', 'periodLock', 'couleurs', 'infos'];
+  const SYNC_KEYS = ['classes', 'subjects', 'fees', 'direction', 'presenceCfg', 'employes', 'edt', 'rolePerms', 'profsPublic', 'anneeDebut', 'bloquerImpayes', 'periodLock', 'couleurs', 'infos', 'police', 'permsSplit'];
   const SYNC_DICTS = { presence: 'pres', paie: 'paie', depenses: 'dep', gouv: 'gov', satisf: 'sat', dipl: 'dip', sigs: 'sig' };
   const SDK = 'https://www.gstatic.com/firebasejs/9.23.0/';
   const sync = { cfg: null, db: null, remote: new Map(), meta: {}, lct: {}, unsub: null, timer: null, running: false, again: false, mode: null, applying: false, pendingRender: false, state: 'off' };
