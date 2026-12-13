@@ -712,7 +712,9 @@
     <button type="button" class="nav-tab" id="tab_PRESENCE">Contrôle de présence</button>
     <button type="button" class="nav-tab" id="tab_EDT">Emplois du temps</button>
     <button type="button" class="nav-tab" id="tab_CARTES">Cartes scolaires</button>
-    <button type="button" class="nav-tab" id="tab_CONFIG">Matières &amp; élèves</button>
+    <button type="button" class="nav-tab" id="tab_MATIERES">Matières &amp; coefficients</button>
+    <button type="button" class="nav-tab" id="tab_ELEVES">Élèves</button>
+    <button type="button" class="nav-tab" id="tab_CONFIG">Configuration</button>
     <button type="button" class="nav-tab" id="tab_FINANCES">Scolarité &amp; paie</button>
     <button type="button" class="nav-tab" id="tab_PAIE">Paie du personnel</button>
     <button type="button" class="nav-tab" id="tab_BILAN">Revenu annuel</button>
@@ -897,8 +899,8 @@
 
   <!-- ONGLET 3 : CONFIGURATION DES MATIÈRES & ÉLÈVES -->
   <section id="sec_CONFIG" class="hidden">
-    <div class="card no-print hidden" id="backupBox" style="margin-bottom:0.75rem;"></div>
-    <div class="card no-print" id="syncCard">
+    <div data-grp="cfg" class="card no-print hidden" id="backupBox" style="margin-bottom:0.75rem;"></div>
+    <div data-grp="cfg" class="card no-print" id="syncCard">
       <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Synchronisation en ligne (Firebase)</h2>
       <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;">Permet à plusieurs appareils de partager les mêmes données. Sans internet, l'application continue de fonctionner : les modifications sont envoyées dès que la connexion revient. Sont synchronisés : élèves, notes, classes, matières, frais, présences, paie, employés, emplois du temps, direction. Les photos des élèves ne sont pas envoyées dans le cloud : elles restent dans l'application de chaque appareil (pensez à la sauvegarde ZIP des photos). Ne le sont pas encore : comptes et droits d'accès, archives.</p>
       <div style="margin-bottom: 8px;"><label for="syncCfg">Configuration Firebase (collez le bloc « firebaseConfig »)</label><textarea id="syncCfg" rows="5" style="width:100%; font-family:monospace; font-size:0.78rem;" placeholder='{ apiKey: "...", authDomain: "...", projectId: "...", storageBucket: "...", messagingSenderId: "...", appId: "..." }'></textarea></div>
@@ -913,7 +915,7 @@
       </div>
       <p id="syncMsg" style="font-size: 0.82rem; margin-top: 8px;"></p>
     </div>
-    <div class="card no-print" id="importCard">
+    <div data-grp="elv" class="card no-print" id="importCard">
       <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Importer des élèves (Excel ou CSV)</h2>
       <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;">Colonnes reconnues (première ligne = titres) : Matricule, Prénom, Nom, Sexe, Classe, Date de naissance, Lieu de naissance, Père, Mère, Adresse, Contact. Le matricule est obligatoire : un matricule déjà existant met à jour la fiche, sans toucher aux notes ni aux paiements. La classe doit exister.</p>
       <input type="file" id="impFile" accept=".xlsx,.xls,.csv" class="hidden" />
@@ -928,7 +930,7 @@
       <p style="font-size: 0.78rem; color: var(--muted); margin-top: 6px;">Le fichier exporté a exactement les colonnes du modèle d'importation : vous pouvez le corriger dans Excel puis le réimporter.</p>
       <p id="impMsg" style="font-size: 0.82rem; margin-top: 8px;"></p>
     </div>
-    <div class="card no-print" id="xchgCard">
+    <div data-grp="mat" class="card no-print" id="xchgCard">
       <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Notes : importer et exporter (Excel ou CSV)</h2>
       <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;">Choisissez la classe et la période. Colonnes : Matricule, Élève, Classe, Matière, puis les notes (Primaire : Note sur 10 ; Secondaire : les 3 mois du semestre et Compo, sur 20). Le fichier exporté se réimporte tel quel après correction.</p>
       <input type="file" id="nxFile" accept=".xlsx,.xls,.csv" class="hidden" />
@@ -943,7 +945,7 @@
       </div>
       <p id="nxMsg" style="font-size: 0.82rem; margin-top: 8px;"></p>
     </div>
-    <div class="card no-print" id="backupCard">
+    <div data-grp="cfg" class="card no-print" id="backupCard">
       <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Sauvegarde des données</h2>
       <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;">Téléchargez régulièrement une sauvegarde (notes, élèves, paiements, paie, comptes, photos…). Gardez le fichier en lieu sûr : il permet de tout retrouver sur un autre ordinateur ou après un effacement.</p>
       <input type="file" id="backupFile" accept=".json,application/json" class="hidden" />
@@ -953,7 +955,7 @@
       </div>
       <p id="backupMsg" style="font-size: 0.82rem; margin-top: 8px;"></p>
     </div>
-    <div class="card">
+    <div data-grp="elv" class="card">
       <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Photos des élèves</h2>
       <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;">Cliquez sur « Importer toutes les photos en un clic », choisissez le dossier « photos » (sur téléphone : sélectionnez toutes les photos dans la galerie) et validez. Chaque photo est attribuée à l'élève dont le matricule est le nom du fichier (ex. <code>MAT-001.jpg</code>, majuscules ou minuscules). Les noms des photos sont affichés en MAJUSCULES, y compris pour les photos déjà enregistrées.</p>
       <input type="file" id="photosFolder" webkitdirectory directory multiple accept="image/*" class="hidden" />
@@ -974,12 +976,12 @@
       </div>
       <p id="photosReport" style="font-size: 0.82rem; margin-top: 8px;"></p>
     </div>
-    <div class="card" id="photoMgr">
+    <div data-grp="elv" class="card" id="photoMgr">
       <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Gestion des photos importées</h2>
       <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;">Toutes les photos enregistrées. Supprimez celles importées par erreur (par exemple un mauvais matricule).</p>
       <div id="photoMgrList"></div>
     </div>
-    <div class="card">
+    <div data-grp="cfg" class="card">
       <h2 style="font-size: 1.05rem; margin-bottom: 0.75rem;">Direction de l'école (imprimée sur les bulletins et résultats)</h2>
       <div class="form-grid">
         <div><label for="dirEtudes">Directeur des Études</label><input type="text" id="dirEtudes" data-action="direction" data-key="etudes" placeholder="Nom du directeur des études" /></div>
@@ -1005,15 +1007,15 @@
         <div><label for="dirComptable">Comptable</label><input type="text" id="dirComptable" data-action="direction" data-key="comptable" placeholder="Nom du comptable" /></div>
       </div>
     </div>
-    <div class="card" id="sigCard">
+    <div data-grp="cfg" class="card" id="sigCard">
       <h2 style="font-size: 1.05rem; margin-bottom: 0.4rem;">Signatures (bulletins, relevés, reçus)</h2>
       <p style="font-size:0.8rem; color:var(--muted); margin-bottom:0.8rem;">Ajoutez une image de signature (fond blanc ou transparent). Elle s'affiche automatiquement partout où le nom de cette personne figure (bulletins, résultats, relevés, reçus). Le comptable ajoute sa propre signature avec le bouton « ✍ Ma signature » en haut de l'écran.</p>
       <div id="sigList"></div>
     </div>
-    <div class="card">
+    <div data-grp="cfg" class="card">
       <label style="display:flex; gap:8px; align-items:flex-start; font-weight:600; text-transform:none; letter-spacing:0;"><input type="checkbox" id="cfgBloquerImpayes" style="margin-top:3px;" /> <span>Les élèves et parents voient leurs notes et bulletins seulement si la scolarité est à jour (inscription et mensualités échues réglées)</span></label>
     </div>
-    <div class="card">
+    <div data-grp="cfg" class="card">
       <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Couleurs de l'application</h2>
       <p style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">Choisissez les couleurs de votre école. Elles s'appliquent à tous les utilisateurs de l'école.</p>
       <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end;">
@@ -1040,12 +1042,12 @@
         <button type="button" class="btn btn-outline" id="mixToA" style="padding:5px 10px; font-size:0.8rem;">Utiliser comme accent</button>
       </div>
     </div>
-    <div class="card">
+    <div data-grp="cfg" class="card">
       <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Saisie des notes par période</h2>
       <p style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">Cochez une période pour autoriser les enseignants à saisir ou modifier les notes ; décochez-la pour la fermer. L'administrateur peut toujours modifier. Les périodes sont ouvertes par défaut.</p>
       <div id="periodLockBox"></div>
     </div>
-    <div class="card">
+    <div data-grp="cfg" class="card">
       <h2 style="font-size: 1.05rem; margin-bottom: 1rem;">Classes &amp; frais de scolarité (GNF)</h2>
       <form id="formAddClass" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem;">
         <input type="text" id="newClassName" list="classPresets" placeholder="Nom de la classe (ex. 6ème B)..." style="flex: 1; min-width: 180px;" required /><datalist id="classPresets"></datalist>
@@ -1060,7 +1062,7 @@
         <tbody id="classesTableBody"></tbody>
       </table>
     </div>
-    <div class="card" id="inscCard">
+    <div data-grp="elv" class="card" id="inscCard">
       <h2 style="font-size: 1.05rem;">Inscription / Réinscription</h2>
       <div style="display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px;">
         <button type="button" class="btn btn-primary" id="modeNew">Nouvelle inscription</button>
@@ -1132,9 +1134,9 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="btn btn-outline" id="btnArchive">Archiver seulement (sans changer d'année)</button><button type="button" class="btn btn-primary" id="btnNewYear">Ouvrir une nouvelle année scolaire</button></div>
       </div>
     </div>
-    <div class="card hidden" id="sheetCard"></div>
-    <div class="grid-2">
-      <div class="card">
+    <div data-grp="elv" class="card hidden" id="sheetCard"></div>
+    <div data-grp="grid" class="grid-2">
+      <div class="card" data-sub="mat">
         <h2 style="font-size: 1.05rem; margin-bottom: 1rem;">Matières &amp; coefficients — <span id="cfgCycleLabel"></span></h2>
         <form id="formAddSubject" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem;">
           <input type="text" id="newSubName" placeholder="Nouvelle matière..." required />
@@ -1147,7 +1149,7 @@
         </table>
       </div>
 
-      <div class="card">
+      <div class="card" data-sub="elv">
         <h2 style="font-size: 1.05rem; margin-bottom: 1rem;">Liste des Élèves de la Classe</h2>
         <table>
           <thead><tr><th>Matricule</th><th>Nom & Prénom</th><th>Classe</th><th>Dossier</th><th class="text-center">Absences (h)</th><th class="text-right">Action</th></tr></thead>
@@ -2986,7 +2988,9 @@ return r('./index');})();
     notes_edit:    'Saisir les notes (enseignant : ses matières seulement)',
     bulletin_all:  'Voir les bulletins de toute la classe',
     bulletin_own:  'Voir le bulletin rattaché à son compte',
-    config:        'Gérer matières, coefficients et élèves',
+    config:        'Configuration de l\'école (administrateur)',
+    matieres:      'Gérer les matières et les coefficients',
+    eleves:        'Gérer les élèves (liste, photos, import)',
     inscription:   'Inscrire, réinscrire et modifier les élèves',
     archivage:     "Archiver l'année, ouvrir une nouvelle année et consulter les archives",
     fin_view:      'Voir scolarité et paie de tous',
@@ -3001,11 +3005,11 @@ return r('./index');})();
 
   const DEFAULT_PERMS = {
     ADMIN:     Object.keys(PERM_LABELS),
-    DIRECTION: ['dashboard', 'dashboard_fin', 'notes_view', 'bulletin_all', 'fin_view'],
+    DIRECTION: ['dashboard', 'dashboard_fin', 'notes_view', 'bulletin_all', 'fin_view', 'matieres', 'eleves'],
     PROF:      ['dashboard', 'notes_edit', 'bulletin_all', 'cours_edit'],
     ELEVE:     ['bulletin_own'],
     PARENT:    ['bulletin_own', 'fin_own'],
-    COMPTABLE: ['dashboard', 'dashboard_fin', 'fin_view', 'fin_edit']
+    COMPTABLE: ['dashboard', 'dashboard_fin', 'fin_view', 'fin_edit', 'eleves']
   };
 
   const DEFAULT_USERS = [
@@ -3074,6 +3078,10 @@ return r('./index');})();
     if (!Array.isArray(appState.users) || !appState.users.length) appState.users = (window.ERP_CONFIG && window.ERP_CONFIG.firebase) ? [] : clone(DEFAULT_USERS);
     if (!appState.rolePerms) appState.rolePerms = clone(DEFAULT_PERMS);
     Object.keys(ROLES).forEach(r => { if (!Array.isArray(appState.rolePerms[r])) appState.rolePerms[r] = clone(DEFAULT_PERMS[r]); });
+    if (!appState.permsSplit) {   // séparation matières / configuration / élèves : droits de départ pour la direction et la comptabilité
+      appState.permsSplit = true;
+      [['DIRECTION', ['matieres', 'eleves']], ['COMPTABLE', ['eleves']]].forEach(([role, add]) => add.forEach(p => { if (!appState.rolePerms[role].includes(p)) appState.rolePerms[role].push(p); }));
+    }
     if (!appState.permsV12) {
       appState.permsV12 = true;
       ['DIRECTION', 'PROF'].forEach(r => { if (!appState.rolePerms[r].includes('presence')) appState.rolePerms[r].push('presence'); });
@@ -3903,7 +3911,7 @@ return r('./index');})();
     else if (e.target.id === 'crFiles') { const fl = Array.from(e.target.files); e.target.value = ''; crsAddFiles(fl); }
   });
 
-  const TAB_ORDER = ['DASH', 'INFO', 'COURS', 'NOTES', 'BULLETIN', 'RESULTS', 'HONNEUR', 'DIPLOMES', 'SATISF', 'GOUV', 'PRESENCE', 'EDT', 'CARTES', 'CONFIG', 'FINANCES', 'PAIE', 'BILAN', 'RECH', 'RELEVE', 'MSG', 'CHAT', 'ARCHIVES', 'USERS'];
+  const TAB_ORDER = ['DASH', 'INFO', 'COURS', 'NOTES', 'BULLETIN', 'RESULTS', 'HONNEUR', 'DIPLOMES', 'SATISF', 'GOUV', 'PRESENCE', 'EDT', 'CARTES', 'MATIERES', 'ELEVES', 'CONFIG', 'FINANCES', 'PAIE', 'BILAN', 'RECH', 'RELEVE', 'MSG', 'CHAT', 'ARCHIVES', 'USERS'];
   const TABS = {
     DASH:     { label: () => 'Tableau de bord', allowed: () => can('dashboard') },
     INFO:     { label: () => 'Informations', allowed: () => !!currentUser },
@@ -3918,7 +3926,9 @@ return r('./index');})();
     PRESENCE: { label: () => 'Contrôle de présence', allowed: () => can('presence') || can('config') || can('notes_edit') },
     CARTES:   { label: () => 'Cartes scolaires', allowed: () => can('config') || can('fin_edit') || can('users') },
     EDT:      { label: () => 'Emplois du temps', allowed: () => !!currentUser },
-    CONFIG:   { label: () => can('config') ? 'Matières & élèves' : 'Inscription & archivage', allowed: () => can('config') || can('inscription') || can('archivage') },
+    MATIERES: { label: () => 'Matières & coefficients', allowed: () => canMat() },
+    ELEVES:   { label: () => 'Élèves', allowed: () => canInsc() || canArch() },
+    CONFIG:   { label: () => 'Configuration', allowed: () => can('config') },
     FINANCES: { label: () => (can('fin_view') || can('fin_edit')) ? 'Scolarité & paie' : 'Scolarité', allowed: () => can('fin_view') || can('fin_edit') || can('fin_own') },
     BILAN:    { label: () => 'Revenu annuel', allowed: () => can('fin_view') || can('fin_edit') || can('config') },
     RECH:     { label: () => 'Recherche élève', allowed: () => can('bulletin_all') || can('fin_view') || can('config') },
@@ -3930,7 +3940,8 @@ return r('./index');})();
     USERS:    { label: () => 'Comptes & accès' + (can('users') && appState.users.some(u => u.statut === 'attente') ? ` (${appState.users.filter(u => u.statut === 'attente').length})` : ''), allowed: () => can('users') }
   };
 
-  const canInsc = () => can('config') || can('inscription');
+  const canMat = () => can('config') || can('matieres');
+  const canInsc = () => can('config') || can('inscription') || can('eleves');
   const canArch = () => can('config') || can('archivage');
   // Activités sportives : l'administrateur, plus les trois comptes désignés (président de la commission, chargé du sport, secrétaire)
   const canAct = () => can('config') || (!!currentUser && Object.values((appState.infos || {}).gerants || {}).includes(currentUser.id));
@@ -4129,7 +4140,7 @@ return r('./index');})();
 
   function updateContextBar() {
     const viewer = isViewerOnly();
-    const show = !!currentTab && currentTab !== 'USERS' && currentTab !== 'PRESENCE' && currentTab !== 'PAIE' && currentTab !== 'CARTES' && currentTab !== 'EDT' && currentTab !== 'RELEVE' && currentTab !== 'MSG' && currentTab !== 'COURS' && currentTab !== 'CHAT' && currentTab !== 'ARCHIVES' && !['INFO', 'HONNEUR', 'FINANCES', 'BILAN', 'GOUV', 'SATISF'].includes(currentTab) && !(viewer && currentTab === 'FINANCES');
+    const show = !!currentTab && currentTab !== 'USERS' && currentTab !== 'PRESENCE' && currentTab !== 'PAIE' && currentTab !== 'CARTES' && currentTab !== 'EDT' && currentTab !== 'RELEVE' && currentTab !== 'MSG' && currentTab !== 'COURS' && currentTab !== 'CHAT' && currentTab !== 'ARCHIVES' && !['INFO', 'HONNEUR', 'FINANCES', 'BILAN', 'GOUV', 'SATISF', 'CONFIG'].includes(currentTab) && !(viewer && currentTab === 'FINANCES');
     document.getElementById('contextBar').classList.toggle('hidden', !show);
     document.getElementById('classeBox').classList.toggle('hidden', viewer);
     document.getElementById('cycleBox').classList.toggle('hidden', viewer);
@@ -4149,9 +4160,9 @@ return r('./index');})();
     currentTab = tab;
     TAB_ORDER.forEach(t => {
       const tabBtn = document.getElementById('tab_' + t);
-      const sec = document.getElementById('sec_' + t);
+      const SEC = { MATIERES: 'CONFIG', ELEVES: 'CONFIG' }, sec = document.getElementById('sec_' + (SEC[t] || t));
       if (tabBtn) tabBtn.classList.toggle('active', t === tab);
-      if (sec) sec.classList.toggle('hidden', t !== tab);
+      if (sec) sec.classList.toggle('hidden', (SEC[t] || t) !== (SEC[tab] || tab));
     });
     if (!tab) {
       document.getElementById('contextBar').classList.add('hidden');
@@ -4473,21 +4484,24 @@ return r('./index');})();
   }
 
   function applyConfigPerms() {
-    const sec = document.getElementById('sec_CONFIG'), full = can('config'), insc = canInsc(), arch = canArch();
+    const sec = document.getElementById('sec_CONFIG'), grp = { MATIERES: 'mat', ELEVES: 'elv', CONFIG: 'cfg' }[currentTab] || 'cfg';
+    const full = can('config'), mat = canMat(), insc = canInsc(), arch = canArch();
     [...sec.children].forEach(el => {
-      let keep = full || ['inscCard', 'importCard', 'sheetCard'].includes(el.id) || (el.classList.contains('grid-2') && insc);
-      if (el.id === 'xchgCard') keep = full || insc || can('notes_edit') || can('notes_view');
-      if (el.id === 'importCard' && !insc) keep = false;
-      if (el.id === 'inscCard' && !insc && !arch) keep = false;
+      const g = el.dataset.grp; let keep = g === grp;
+      if (keep && g === 'cfg') keep = full;
+      if (keep && el.id === 'xchgCard') keep = mat || insc || can('notes_edit') || can('notes_view');
+      if (keep && g === 'elv') keep = el.id === 'inscCard' ? (insc || arch) : insc;
+      if (g === 'grid') {
+        const mc = el.querySelector('[data-sub="mat"]'), ec = el.querySelector('[data-sub="elv"]');
+        mc.style.display = grp === 'mat' && mat ? '' : 'none'; ec.style.display = grp === 'elv' && insc ? '' : 'none';
+        keep = (grp === 'mat' && mat) || (grp === 'elv' && insc); el.style.gridTemplateColumns = '1fr';
+      }
       el.style.display = keep ? '' : 'none';
     });
-    const sub = document.getElementById('formAddSubject'), subCard = sub && sub.closest('.card');
-    if (subCard) subCard.style.display = full ? '' : 'none';
     const row = document.getElementById('btnArchive').parentElement.parentElement;
     if (row) row.style.display = arch ? '' : 'none';
     ['modeNew', 'modeRe'].forEach(id => { const b = document.getElementById(id); if (b) b.parentElement.style.display = insc ? '' : 'none'; });
-    if (!insc) { document.getElementById('formNewStudent').style.display = 'none'; document.getElementById('formReStudent').style.display = 'none'; }
-    else { document.getElementById('formNewStudent').style.display = ''; document.getElementById('formReStudent').style.display = ''; }
+    document.getElementById('formNewStudent').style.display = insc ? '' : 'none'; document.getElementById('formReStudent').style.display = insc ? '' : 'none';
   }
   function renderConfig() {
     sortClasses();
@@ -6408,8 +6422,8 @@ return r('./index');})();
   });
 
   const TILE_GROUPS = [
-    ['Inscriptions et listes', [['CONFIG', '👤', 'Inscription et liste des élèves'], ['CONFIG', '📥', 'Importer des élèves'], ['CARTES', '🪪', 'Cartes scolaires']]],
-    ['Matières, classes et emplois du temps', [['CONFIG', '⚙️', 'Matières et classes'], ['EDT', '🗓️', 'Emplois du temps'], ['PRESENCE', '✅', 'Contrôle de présence']]],
+    ['Inscriptions et listes', [['ELEVES', '👤', 'Inscription et liste des élèves'], ['ELEVES', '📥', 'Importer des élèves'], ['CARTES', '🪪', 'Cartes scolaires']]],
+    ['Matières, classes et emplois du temps', [['MATIERES', '📚', 'Matières et coefficients'], ['CONFIG', '⚙️', 'Configuration'], ['EDT', '🗓️', 'Emplois du temps'], ['PRESENCE', '✅', 'Contrôle de présence']]],
     ['Saisie des notes et bulletins', [['NOTES', '📝', 'Saisie des notes'], ['BULLETIN', '📄', 'Bulletins de notes'], ['RESULTS', '🏆', 'Résultats par classe'], ['HONNEUR', '🏅', "Tableau d'honneur"], ['DIPLOMES', '🎓', 'Diplômes préscolaire'], ['SATISF', '🌟', 'Satisfecit professionnels'], ['GOUV', '🏛️', 'Gouvernement des élèves']]],
     ['Scolarité et paie', [['FINANCES', '💰', 'Scolarité et recouvrement'], ['RELEVE', '🧾', 'Relevé de scolarité'], ['MSG', '💬', 'Messages aux parents'], ['PAIE', '👨‍🏫', 'Paie du personnel'], ['BILAN', '📊', 'Revenu annuel et dépenses'], ['RECH', '🔎', 'Recherche élève']]],
     ['Communication', [['INFO', '📢', 'Informations'], ['CHAT', '✉️', 'Messagerie']]],
@@ -7862,7 +7876,7 @@ return r('./index');})();
     if (currentTab === 'USERS') renderUsers();
     if (currentTab === 'NOTES') renderNotes();
     if (currentTab === 'BULLETIN') renderBulletin();
-    if (currentTab === 'CONFIG') renderConfig();
+    if (['CONFIG', 'MATIERES', 'ELEVES'].includes(currentTab)) renderConfig();
     if (currentTab === 'FINANCES') renderFinances();
     if (currentTab === 'RELEVE') renderReleve();
     if (currentTab === 'MSG') renderMsg();
@@ -8386,7 +8400,7 @@ return r('./index');})();
   // Formulaires Configuration
   document.getElementById('formAddSubject').addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!can('config')) return;
+    if (!canMat()) return;
     const nom = document.getElementById('newSubName').value.trim();
     const coef = parseFloat(document.getElementById('newSubCoef').value) || 1;
     if (!nom) return;
@@ -8786,7 +8800,7 @@ let pendingPhoto = null;
   // Délégation Configuration & Finances
   document.getElementById('sec_CONFIG').addEventListener('click', (e) => {
     const action = e.target.dataset.action;
-    if (!can('config') && !(can('inscription') && ['fiche', 'edit-stu', 'del-stu', 'close-sheet'].includes(action))) return;
+    if (!(can('config') || (['fiche', 'edit-stu', 'del-stu', 'close-sheet'].includes(action) && canInsc()) || (action === 'del-sub' && canMat()))) return;
     if (action === 'dup-class') {
       const cl = appState.classes[parseInt(e.target.dataset.ci)];
       if (!cl) return;
@@ -8866,8 +8880,8 @@ let pendingPhoto = null;
   });
 
   document.getElementById('sec_CONFIG').addEventListener('change', (e) => {
-    if (!can('config')) return;
     const action = e.target.dataset.action;
+    if (!(can('config') || (['abs', 'matricule', 'move', 'typeinsc'].includes(action) && canInsc()) || (['subname', 'coef'].includes(action) && canMat()))) return;
     if (action === 'subname') {
       const subId = e.target.dataset.subid, nv = e.target.value.trim().replace(/\s+/g, ' ');
       const list = appState.subjects[appState.classe] || [], cur = list.find(s => s.id === subId);
@@ -8879,7 +8893,7 @@ let pendingPhoto = null;
       appState.edt.forEach(x => { if (x.classe === appState.classe && x.matiere === old) x.matiere = nv; });
       populateSubjectsSelect(); saveState(true); renderConfig(); showAlert('Matière renommée : ' + nv);
     } else if (action === 'coef') {
-      if (!can('config')) return renderConfig();
+      if (!canMat()) return renderConfig();
       const subId = e.target.dataset.subid;
       const coef = Math.max(1, parseFloat(e.target.value) || 1);
       appState.subjects[appState.classe] = (appState.subjects[appState.classe] || []).map(s => s.id === subId ? { ...s, coef } : s);
