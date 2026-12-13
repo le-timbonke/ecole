@@ -302,7 +302,7 @@
     .id-head .t b.two { font-size: 7.2pt; white-space: normal; line-height: 1.12; overflow: visible; }
     .id-head .t b.long { font-size: 7pt; white-space: normal; line-height: 1.12; overflow: visible; }
     .id-head .t b.vlong { font-size: 6.2pt; white-space: normal; line-height: 1.12; overflow: visible; }
-    .id-head .t span { font-size: 5.6pt; letter-spacing: .18em; color: #f6d98a; font-weight: 700; }
+    .id-head .t span { font-size: 5.6pt; letter-spacing: .18em; color: var(--sub, #f6d98a); font-weight: 700; }
     .id-body { display: flex; gap: 2.4mm; padding: 2mm 2.6mm 0; flex: 1; min-height: 0; }
     .id-phwrap { position: relative; width: 22mm; height: 28mm; flex-shrink: 0; }
     .id-sig { position: absolute; left: 50%; bottom: -7.3mm; transform: translateX(-50%); width: 27mm; height: 10mm; object-fit: contain; object-position: center bottom; z-index: 3; pointer-events: none; }
@@ -323,6 +323,31 @@
     .id-qr svg { width: 21mm; height: 21mm; display: block; margin: 0 auto; border: .3mm solid var(--card-ink); padding: .6mm; background: #fff; }
     .id-qr small { display: block; font-size: 5pt; color: #5f766f; margin-top: .5mm; }
     .id-valid { margin-top: 1.2mm; background: #fdf3d6; border: .3mm solid var(--card-acc); border-radius: 1mm; font-size: 5.6pt; font-weight: 700; padding: .5mm 1mm; color: var(--card-ink); }
+    /* Carte scolaire : options de disposition */
+    .id-card:not(.pro) .id-info, .id-card:not(.pro) .id-rules { font-size: calc(6.4pt * var(--ech, 1)); }
+    .id-card.phd .id-body { flex-direction: row-reverse; }
+    .id-card.no-flags .id-flags, .id-card.no-logo .id-head .id-side:first-child { visibility: hidden; }
+    .id-card.no-sig .id-sig, .id-card.no-qr .id-qr svg, .id-card.no-qr .id-qr small { display: none; }
+    .id-card.port { width: 54mm; height: 85.6mm; }
+    .id-card.port .id-head { height: auto; min-height: 12mm; padding: 1.2mm 1.6mm; gap: 1mm; }
+    .id-card.port .id-head .id-side { width: auto !important; }
+    .id-card.port .id-head img { height: 7mm; width: 7mm; }
+    .id-card.port .id-head .id-flags .fl, .id-card.port .id-head .id-flags img.fl { width: 5mm; height: 3.4mm; }
+    .id-card.port .id-head .t b, .id-card.port .id-head .t b.two, .id-card.port .id-head .t b.long, .id-card.port .id-head .t b.vlong { font-size: 6pt; white-space: normal; line-height: 1.1; overflow: visible; }
+    .id-card.port .id-head .t span { font-size: 4.6pt; letter-spacing: .1em; }
+    .id-card.port .id-body { flex-direction: column; align-items: center; gap: 1.6mm; padding: 1.8mm 2.4mm 0; }
+    .id-card.port .id-sig { width: 20mm; height: 7mm; bottom: -3.4mm; }
+    .id-card.port .id-info { width: 100%; }
+    .id-card.port .id-foot { flex-direction: column; gap: 0; font-size: 5pt; text-align: center; }
+    .id-card.port .id-foot span { white-space: normal; }
+    .id-card.port .id-info .nm { text-align: center; font-size: 7.4pt; max-height: 6.4mm; }
+    .id-card.port .id-info .r { grid-template-columns: 12.5mm 1fr; }
+    .id-card.port .id-info .r i { font-size: 4.6pt; }
+    .id-card.port .id-back-body { flex-direction: column; align-items: center; gap: 1.6mm; padding: 1.6mm 2.4mm 0; }
+    .id-card.port .id-rules { font-size: 5pt; }
+    .id-card.port .id-rules ol { font-size: 5pt; }
+    .id-card.port .id-qr { width: auto; }
+    .id-card.port .id-qr svg { width: 19mm; height: 19mm; }
     .stats-table th, .stats-table td { text-align: center; border: 1px solid #94a3b8; padding: 3px 4px; font-size: 0.78rem; }
     .stats-table thead th { text-transform: none; letter-spacing: 0; }
     .tile-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
@@ -950,6 +975,7 @@
         <div><label for="dirMepu">Sigle (ex. MEPU-A)</label><input type="text" id="dirMepu" data-action="direction" data-key="mepu" placeholder="MEPU-A" /></div>
         <div><label for="dirVille">Ville</label><input type="text" id="dirVille" data-action="direction" data-key="ville" placeholder="Conakry" /></div>
         <div><label for="dirAdresse">Adresse de l'établissement</label><input type="text" id="dirAdresse" data-action="direction" data-key="adresse" placeholder="Quartier, commune" /></div>
+        <div id="scoCfg" style="grid-column:1/-1;"></div>
         <div id="proCfg" style="grid-column:1/-1;"></div>
         <div><label for="dirDevise">Devise de l'établissement</label><input type="text" id="dirDevise" data-action="direction" data-key="devise" placeholder="Savoir • Réussir • Bâtir l'avenir" /></div>
           <div><label for="dirLogo">Logo (bulletin de paie)</label><input type="file" id="dirLogo" accept="image/*" /><div id="dirLogoPrev" style="margin-top:4px;"></div></div>
@@ -4455,7 +4481,7 @@ return r('./index');})();
     document.getElementById('dirDce').value = (appState.direction || {}).dce || '';
     document.getElementById('dirDsee').value = (appState.direction || {}).dsee || '';
     document.getElementById('dirNom').value = (appState.direction || {}).nom || '';
-    proCfgRender();
+    proCfgRender(); scoCfgRender();
     document.getElementById('dirTelAdmin').value = (appState.direction || {}).telAdmin || '';
     document.getElementById('dirTelDir').value = (appState.direction || {}).telDir || '';
     document.getElementById('dirValide').value = (appState.direction || {}).validite || '';
@@ -5831,6 +5857,11 @@ return r('./index');})();
     const flagList = dirFlags(dir), multi = flagList.length >= 3, sideW = Math.max(logo ? 8 : 0, multi ? 12.6 : flagList.length * 8.8);
     const headL = sideW ? `<div class="id-side" style="width:${sideW}mm">${logo}</div>` : '', headR = sideW ? `<div class="id-side id-flags${multi ? ' multi' : ''}" style="width:${sideW}mm">${flagList.join('')}</div>` : '';
     const contact = [dir.telephone ? 'Tél : ' + dir.telephone : '', dir.email].filter(Boolean).join(' • ');
+    // Réglages de la carte scolaire (couleurs et disposition)
+    const hexOk = x => /^#[0-9a-f]{6}$/i.test(x || ''), VARS = { h1: '--card-1', h2: '--card-2', h3: '--card-3', on: '--on-card', sub: '--sub', acc: '--card-acc', ink: '--card-ink', bg: '--card-bg', txt: '--card-txt', fbg: '--cardfoot-bg', fon: '--cardfoot-on' };
+    const scoStyle = Object.entries(VARS).filter(([k]) => hexOk(dir['sco_' + k])).map(([k, v]) => `${v}:${dir['sco_' + k]}`).concat(`--ech:${['0.9', '1', '1.1', '1.2'].includes(dir.sco_ech) ? dir.sco_ech : 1}`).join(';');
+    const scoPort = dir.sco_orient === 'portrait';
+    const scoCls = ['id-card', scoPort ? 'port' : '', dir.sco_photo === 'droite' && !scoPort ? 'phd' : ''].concat([['flags', 'no-flags'], ['logo', 'no-logo'], ['sig', 'no-sig'], ['qr', 'no-qr']].map(([k, c]) => dir['sco_' + k] === '0' ? c : '')).filter(Boolean).join(' ');
     // ===== Cartes professionnelles des employés =====
     const typeSel = document.getElementById('cardType'), voitEmp = can('config') || can('users') || paieCanEdit();
     typeSel.classList.toggle('hidden', !voitEmp); if (!voitEmp) typeSel.value = 'el';
@@ -5859,7 +5890,7 @@ return r('./index');})();
       const ph = photoOf(st), name = [st.prenom, st.nomFamille].filter(Boolean).join(' ') || st.nom;
       const qr = qrSvg(`${schoolName()}|${st.matricule}|${name}|${st.classe}|${validite}`);
       const row = (l, v) => `<div class="r"><i>${l}</i><b>${esc(v || '—')}</b></div>`;
-      const recto = `<div class="id-card">
+      const recto = `<div class="${scoCls}" style="${scoStyle}">
         <div class="id-head">${headL}<div class="t"><b><span class="school-name">GROUPE SCOLAIRE EXCELLENCE</span></b><span>CARTE SCOLAIRE &bull; ${START_YEAR}-${START_YEAR + 1}</span></div>${headR}</div>
         <div class="id-body">
           <div class="id-phwrap"><div class="id-photo">${ph ? `<img src="${ph}" alt="" />` : 'Photo'}</div>${sigData('general') || sigData(sigNameKey(dir.general)) ? `<img class="id-sig" src="${sigData(sigNameKey(dir.general)) || sigData('general')}" alt="" />` : ''}</div>
@@ -5871,7 +5902,7 @@ return r('./index');})();
         </div>
         <div class="id-foot"><span>Directeur Général : ${esc(dir.general || '—')}</span><span>${esc(dir.telephone ? 'Tél : ' + dir.telephone : '')}</span></div>
       </div>`;
-      const verso = `<div class="id-card">
+      const verso = `<div class="${scoCls}" style="${scoStyle}">
         <div class="id-head">${headL}<div class="t"><b><span class="school-name">GROUPE SCOLAIRE EXCELLENCE</span></b><span>RÈGLEMENT &bull; VALIDITÉ</span></div>${headR}</div>
         <div class="id-back-body">
           <div class="id-rules"><h4>Règlement de la carte</h4><ol>${rules.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
@@ -5879,7 +5910,7 @@ return r('./index');})();
         </div>
         <div class="id-foot"><span>${esc(contact || '—')}</span><span>${esc(dir.adresse || '')}</span></div>
       </div>`;
-      return `<div class="card-row${cardPicked.has(st.id) ? ' picked' : ''}" data-sid="${st.id}"><label class="card-pick no-print"><input type="checkbox" data-pick="${st.id}" ${cardPicked.has(st.id) ? 'checked' : ''} />Choisir : ${esc(name)} (${esc(st.classe)})</label>${recto}${verso}</div>`;
+      return `<div class="card-row${scoPort ? ' pro-row' : ''}${cardPicked.has(st.id) ? ' picked' : ''}" data-sid="${st.id}"><label class="card-pick no-print"><input type="checkbox" data-pick="${st.id}" ${cardPicked.has(st.id) ? 'checked' : ''} />Choisir : ${esc(name)} (${esc(st.classe)})</label>${recto}${verso}</div>`;
     }).join('') || '<p style="color:var(--muted);">Aucun élève.</p>';
     document.getElementById('cardSelN').textContent = cardPicked.size;
     applySchoolName();
@@ -6474,6 +6505,21 @@ return r('./index');})();
         ${sel('orient', 'Orientation', [['paysage', 'Paysage (horizontal)'], ['portrait', 'Portrait (vertical)']])}${sel('photo', 'Photo', [['gauche', 'À gauche'], ['droite', 'À droite (paysage)']])}${sel('ech', 'Taille du texte', [['1', 'Normale'], ['0.9', 'Petite'], ['1.1', 'Grande'], ['1.2', 'Très grande']])}
         ${sel('logo', 'Logo', oui)}${sel('drap', 'Drapeau', oui)}${sel('devise', 'Devise', oui)}${sel('sig', 'Signature du titulaire', oui)}${sel('qr', 'Code QR', oui)}${sel('decor', 'Courbes dorées', oui)}</div>`;
   }
+  function scoCfgRender() {
+    const box = document.getElementById('scoCfg'), d = appState.direction || {}, cs = getComputedStyle(document.documentElement);
+    const hex = v => { v = (v || '').trim(); if (/^#[0-9a-f]{6}$/i.test(v)) return v; if (/^#[0-9a-f]{3}$/i.test(v)) return '#' + v.slice(1).split('').map(c => c + c).join(''); const m = v.match(/\d+/g); return m && m.length >= 3 ? '#' + m.slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join('') : '#000000'; };
+    const col = ([k, nom, v]) => `<label style="font-size:.75rem;">${nom} <input type="color" data-action="direction" data-key="sco_${k}" value="${/^#[0-9a-f]{6}$/i.test(d['sco_' + k] || '') ? d['sco_' + k] : hex(v ? cs.getPropertyValue(v) : '#f6d98a')}" /></label>`;
+    const sel = (k, nom, opts) => `<label style="font-size:.75rem;">${nom} <select data-action="direction" data-key="sco_${k}">${opts.map(([val, lab]) => `<option value="${val}" ${(d['sco_' + k] || opts[0][0]) === val ? 'selected' : ''}>${lab}</option>`).join('')}</select></label>`;
+    const oui = [['1', 'Affiché'], ['0', 'Masqué']];
+    box.innerHTML = `<label>Carte scolaire : couleurs</label><div style="display:flex; flex-wrap:wrap; gap:10px 16px; margin-bottom:8px;">${[['h1', 'En-tête (début)', '--card-1'], ['h2', 'En-tête (milieu)', '--card-2'], ['h3', 'En-tête (fin)', '--card-3'], ['on', 'Texte de l\'en-tête', '--on-card'], ['sub', 'Sous-titre de l\'en-tête', ''], ['acc', 'Accent (lignes, cadre photo)', '--card-acc'], ['ink', 'Nom et titres', '--card-ink'], ['bg', 'Fond de la carte', '--card-bg'], ['txt', 'Texte de la carte', '--card-txt'], ['fbg', 'Bande du bas', '--cardfoot-bg'], ['fon', 'Texte de la bande du bas', '--cardfoot-on']].map(col).join('')}</div>
+      <label>Carte scolaire : disposition</label><div style="display:flex; flex-wrap:wrap; gap:10px 16px;">${sel('orient', 'Orientation', [['paysage', 'Paysage (horizontal)'], ['portrait', 'Portrait (vertical)']])}${sel('photo', 'Photo', [['gauche', 'À gauche'], ['droite', 'À droite (paysage)']])}${sel('ech', 'Taille du texte', [['1', 'Normale'], ['0.9', 'Petite'], ['1.1', 'Grande'], ['1.2', 'Très grande']])}${sel('logo', 'Logo', oui)}${sel('flags', 'Drapeaux', oui)}${sel('sig', 'Signature du directeur', oui)}${sel('qr', 'Code QR', oui)}
+        <button type="button" class="btn btn-outline" id="scoReset">Tout rétablir</button></div>`;
+  }
+  document.getElementById('scoCfg').addEventListener('click', e => {
+    if (e.target.id !== 'scoReset' || !can('config') || !confirm('Rétablir les couleurs et la disposition de la carte scolaire ?')) return;
+    const d = { ...(appState.direction || {}) }; Object.keys(d).filter(k => k.startsWith('sco_')).forEach(k => delete d[k]);
+    appState.direction = d; saveState(false); renderConfig();
+  });
   document.getElementById('proCfg').addEventListener('change', e => {
     if (e.target.id !== 'proPreset' || !can('config')) return;
     const c = PRO_COULEURS[e.target.value]; if (!c) return;
