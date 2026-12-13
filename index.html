@@ -253,7 +253,7 @@
     .pro-corps .l.etab { white-space: normal; line-height: 1.2; margin: .4mm 0; }
     .pro-corps .l em { font-style: normal; color: var(--or); margin-right: 1.2mm; }
     .pro-devise { position: absolute !important; left: 28mm; bottom: 3mm; font: italic 7pt Georgia, serif; color: var(--ivoire); max-width: 38mm; line-height: 1.1; }
-    .pro-sig2 { position: absolute !important; right: 4mm; bottom: 1.6mm; width: 26mm; text-align: center; font-size: 4.8pt; font-weight: 700; color: var(--pilltxt, var(--f2)); background: var(--pill, color-mix(in srgb, var(--or) 55%, #fff)); border-radius: 1mm; padding: .5mm; }
+    .pro-sig2 { position: absolute !important; right: 4mm; bottom: 1.6mm; width: 26mm; text-align: center; font-size: 4.8pt; font-weight: 700; color: var(--sigtxt, var(--pilltxt, var(--f2))); background: var(--sigt, var(--pill, color-mix(in srgb, var(--or) 55%, #fff))); border-radius: 1mm; padding: .5mm; }
     .pro-sig2 img { display: block; height: 7mm; max-width: 24mm; object-fit: contain; margin: 0 auto; }
     .pro-v-t { position: absolute !important; left: 4mm; right: 4mm; top: 2.4mm; white-space: nowrap; }
     .pro-v-t b { line-height: 1.05; white-space: nowrap; }
@@ -267,7 +267,7 @@
     .pro-cachet img { width: 8mm; height: 8mm; object-fit: contain; margin: .4mm 0; }
     .pro-bas { position: absolute !important; left: 0; right: 0; bottom: 0; height: 17mm; display: flex; align-items: center; justify-content: space-between; padding: 0 4mm; color: var(--bas, var(--f2)); font-weight: 700; font-size: 5.6pt; line-height: 1.3; }
     .pro-bas .dir { text-align: center; color: var(--bas, var(--f2)); font-size: 6pt; font-weight: 800; }
-    .pro-bas .sigdir { background: var(--pill, var(--ivoire-clair)); border-radius: 1.2mm; padding: .4mm 1.6mm; margin: .6mm auto; min-height: 8mm; }
+    .pro-bas .sigdir { background: var(--sigd, var(--pill, var(--ivoire-clair))); border-radius: 1.2mm; padding: .4mm 1.6mm; margin: .6mm auto; min-height: 8mm; }
     .pro-bas .dir img { display: block; height: 9mm; max-width: 28mm; object-fit: contain; margin: 0 auto; }
     /* Options de disposition */
     .id-card.pro.no-logo .pro-logo, .id-card.pro.no-drap .pro-drap, .id-card.pro.no-devise .pro-titre span, .id-card.pro.no-sig .pro-sig2, .id-card.pro.no-decor .pro-bg, .id-card.pro.no-qr .pro-qr { display: none !important; }
@@ -5897,7 +5897,7 @@ return r('./index');})();
       document.getElementById('cardsGrid').innerHTML = emps.map(e => {
         const ph = photoOfEmp(e), qr = qrSvg(`${schoolName()}|${e.matricule}|${e.nom}|${e.fonction || ''}|${validite}`);
         const row = (l, v) => `<div class="r"><i>${l}</i><b>${esc(v || '—')}</b></div>`;
-        const cp = Object.assign({}, PRO_COULEURS.noir, ['f1', 'f2', 'or', 'txt'].reduce((o, k) => (/^#[0-9a-f]{6}$/i.test(dir['pro_' + k] || '') ? { ...o, [k]: dir['pro_' + k] } : o), {})), styleCarte = `--f1:${cp.f1};--f2:${cp.f2};--or:${cp.or};--ivoire:${cp.txt}` + Object.entries({ tit: 'tit', nom: 'nom', fnbg: 'fnbg', fntxt: 'fntxt', bas: 'bas', pill: 'pill', pilltxt: 'pilltxt' }).map(([v, k]) => /^#[0-9a-f]{6}$/i.test(dir['pro_' + k] || '') ? `;--${v}:${dir['pro_' + k]}` : '').join('') + `;--ech:${['0.9', '1', '1.1', '1.2'].includes(dir.pro_ech) ? dir.pro_ech : 1}`,
+        const cp = Object.assign({}, PRO_COULEURS.noir, ['f1', 'f2', 'or', 'txt'].reduce((o, k) => (/^#[0-9a-f]{6}$/i.test(dir['pro_' + k] || '') ? { ...o, [k]: dir['pro_' + k] } : o), {})), styleCarte = `--f1:${cp.f1};--f2:${cp.f2};--or:${cp.or};--ivoire:${cp.txt}` + Object.entries({ tit: 'tit', nom: 'nom', fnbg: 'fnbg', fntxt: 'fntxt', bas: 'bas', pill: 'pill', pilltxt: 'pilltxt', sigt: 'sigt', sigtxt: 'sigtxt', sigd: 'sigd' }).map(([v, k]) => /^#[0-9a-f]{6}$/i.test(dir['pro_' + k] || '') ? `;--${v}:${dir['pro_' + k]}` : '').join('') + `;--ech:${['0.9', '1', '1.1', '1.2'].includes(dir.pro_ech) ? dir.pro_ech : 1}`,
           port = dir.pro_orient === 'portrait', classes = ['pro', port ? 'port' : '', dir.pro_photo === 'droite' && !port ? 'phd' : ''].concat([['logo', 'no-logo'], ['drap', 'no-drap'], ['devise', 'no-devise'], ['sig', 'no-sig'], ['decor', 'no-decor'], ['qr', 'no-qr']].map(([k, c]) => dir['pro_' + k] === '0' ? c : '')).filter(Boolean).join(' ');
         const nomEc = schoolName(), lignes = Math.max(...schoolNameParts(nomEc).map(x => x.length)), taille = larg => Math.max(5.4, Math.min(12, larg / (lignes * 0.29))), ville = [dir.ville, 'Guinée'].filter(Boolean).join(' – '), devise = dir.devise || '';
         const sigTit = sigData(sigNameKey(e.nom)) || (e.userId ? sigData('u_' + e.userId) : ''), delivre = dir.pro_delivre ? frDate(dir.pro_delivre) : new Date().toLocaleDateString('fr-FR'), expire = dir.pro_expire ? frDate(dir.pro_expire) : fv, sigle = dir.pro_sigle || '', txtbas = (dir.pro_txtbas || 'Cette carte reste la propriété de l\'établissement. En cas de perte, veuillez la retourner à (ECOLE).').replace('(ECOLE)', sigle || 'l\'établissement');
@@ -6521,7 +6521,7 @@ return r('./index');})();
   const CE = { sel: null, move: true, kind: '' };
   const ceKind = () => document.getElementById('cardType').value === 'emp' ? 'pro' : 'sco';
   const CE_COL = {
-    pro: [['f1', 'Fond'], ['f2', 'Fond foncé'], ['or', 'Accent (courbes, cadres)'], ['txt', 'Texte'], ['tit', 'Titre de l\'école'], ['nom', 'Nom de l\'employé'], ['fnbg', 'Bandeau de la fonction'], ['fntxt', 'Texte de la fonction'], ['pill', 'Pastilles'], ['pilltxt', 'Texte des pastilles'], ['bas', 'Texte du bas']],
+    pro: [['f1', 'Fond'], ['f2', 'Fond foncé'], ['or', 'Accent (courbes, cadres)'], ['txt', 'Texte'], ['tit', 'Titre de l\'école'], ['nom', 'Nom de l\'employé'], ['fnbg', 'Bandeau de la fonction'], ['fntxt', 'Texte de la fonction'], ['pill', 'Pastilles (drapeau)'], ['pilltxt', 'Texte des pastilles'], ['sigt', 'Cadre signature du titulaire'], ['sigtxt', 'Texte du cadre du titulaire'], ['sigd', 'Cadre signature du directeur'], ['bas', 'Texte du bas']],
     sco: [['h1', 'Bandeau haut (début)', '--card-1'], ['h2', 'Bandeau haut (milieu)', '--card-2'], ['h3', 'Bandeau haut (fin)', '--card-3'], ['on', 'Texte du bandeau', '--on-card'], ['sub', 'Sous-titre', ''], ['acc', 'Accent (traits, cadre photo)', '--card-acc'], ['ink', 'Nom et titres', '--card-ink'], ['bg', 'Fond de la carte', '--card-bg'], ['txt', 'Texte principal', '--card-txt'], ['fbg', 'Pied de carte (fond)', '--cardfoot-bg'], ['fon', 'Pied de carte (texte)', '--cardfoot-on']]
   };
   const hexMix = (h, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.substr(i, 2), 16) * k + 255 * (1 - k)).toString(16).padStart(2, '0')).join('');
@@ -6537,7 +6537,7 @@ return r('./index');})();
     const ok = k => /^#[0-9a-f]{6}$/i.test(d[P + '_' + k] || '');
     const hex = v => { v = (v || '').trim(); if (/^#[0-9a-f]{6}$/i.test(v)) return v; if (/^#[0-9a-f]{3}$/i.test(v)) return '#' + v.slice(1).split('').map(c => c + c).join(''); const m = v.match(/\d+/g); return m && m.length >= 3 ? '#' + m.slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join('') : '#f6d98a'; };
     const n = PRO_COULEURS.noir, v = {}; ['f1', 'f2', 'or', 'txt'].forEach(k => v[k] = ok(k) ? d['pro_' + k] : n[k]);
-    const def = { tit: v.or, nom: v.txt, fnbg: v.or, fntxt: v.f2, bas: v.f2, pill: hexMix(v.txt, .35), pilltxt: v.f2 };
+    const def = { tit: v.or, nom: v.txt, fnbg: v.or, fntxt: v.f2, bas: v.f2, pill: hexMix(v.txt, .35), pilltxt: v.f2, sigt: hexMix(v.or, .55), sigtxt: v.f2, sigd: hexMix(v.txt, .35) };
     const col = ([k, nom, cv]) => `<label><input type="color" data-k="${P}_${k}" value="${ok(k) ? d[P + '_' + k] : (P === 'pro' ? (v[k] || def[k]) : hex(cv ? cs.getPropertyValue(cv) : ''))}" />${nom}</label>`;
     const sel = (k, nom, opts) => `<label class="ce-f">${nom}<select data-k="${P}_${k}">${opts.map(([val, lab]) => `<option value="${val}" ${(d[P + '_' + k] || opts[0][0]) === val ? 'selected' : ''}>${lab}</option>`).join('')}</select></label>`;
     const chk = (k, nom) => `<label class="ce-c"><input type="checkbox" data-k="${P}_${k}" ${d[P + '_' + k] !== '0' ? 'checked' : ''} />${nom}</label>`;
@@ -6570,7 +6570,7 @@ return r('./index');})();
   }
   document.getElementById('cardEditor').addEventListener('change', e => {
     if (!can('config')) return; const t = e.target;
-    if (t.dataset.preset) { const c = PRO_COULEURS[t.value]; if (!c) return; const d = { ...(appState.direction || {}) }; ['tit', 'nom', 'fnbg', 'fntxt', 'bas', 'pill', 'pilltxt'].forEach(k => delete d['pro_' + k]); appState.direction = { ...d, pro_f1: c.f1, pro_f2: c.f2, pro_or: c.or, pro_txt: c.txt }; saveState(false); renderCartes(); ceRenderCtl(); return; }
+    if (t.dataset.preset) { const c = PRO_COULEURS[t.value]; if (!c) return; const d = { ...(appState.direction || {}) }; ['tit', 'nom', 'fnbg', 'fntxt', 'bas', 'pill', 'pilltxt', 'sigt', 'sigtxt', 'sigd'].forEach(k => delete d['pro_' + k]); appState.direction = { ...d, pro_f1: c.f1, pro_f2: c.f2, pro_or: c.or, pro_txt: c.txt }; saveState(false); renderCartes(); ceRenderCtl(); return; }
     const k = t.dataset.k; if (!k) return;
     const val = t.type === 'checkbox' ? (t.checked ? '1' : '0') : t.value.trim(), d = { ...(appState.direction || {}) };
     if (val === '') delete d[k]; else d[k] = val; appState.direction = d; saveState(false); renderCartes();
