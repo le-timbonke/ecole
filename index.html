@@ -352,16 +352,27 @@
     @media (max-width: 760px) { .ce-grid { grid-template-columns: 1fr; } }
     #ceCtl { display: flex; flex-direction: column; gap: 8px; }
     #ceCtl .ce-f { display: flex; flex-direction: column; gap: 2px; font-size: .68rem; text-transform: uppercase; font-weight: 700; }
+    #honEd .ce-f { display: flex; flex-direction: column; gap: 2px; font-size: .68rem; text-transform: uppercase; font-weight: 700; }
     #ceCtl .ce-f input, #ceCtl .ce-f select, #ceCtl .ce-f textarea { font-size: .85rem; text-transform: none; font-weight: 400; }
+    #honEd .ce-f input, #honEd .ce-f select, #honEd .ce-f textarea { font-size: .85rem; text-transform: none; font-weight: 400; }
     #ceCtl .ce-colors { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+    #honEd .ce-colors { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
     #ceCtl .ce-colors label { display: flex; align-items: center; gap: 6px; font-size: .66rem; text-transform: uppercase; font-weight: 700; line-height: 1.15; }
+    #honEd .ce-colors label { display: flex; align-items: center; gap: 6px; font-size: .66rem; text-transform: uppercase; font-weight: 700; line-height: 1.15; }
     #ceCtl .ce-colors input[type=color] { width: 34px; height: 22px; padding: 0; border: 1px solid #cbd5e1; flex: none; }
+    #honEd .ce-colors input[type=color] { width: 34px; height: 22px; padding: 0; border: 1px solid #cbd5e1; flex: none; }
     #ceCtl .ce-checks { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+    #honEd .ce-checks { display: flex; flex-wrap: wrap; gap: 6px 14px; }
     #ceCtl .ce-c { display: flex; align-items: center; gap: 5px; font-size: .78rem; }
+    #honEd .ce-c { display: flex; align-items: center; gap: 5px; font-size: .78rem; }
     #ceCtl .ce-c input { width: auto; }
+    #honEd .ce-c input { width: auto; }
     #ceCtl .ce-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    #honEd .ce-btns { display: flex; flex-wrap: wrap; gap: 6px; }
     #ceCtl .ce-btns .btn { padding: 4px 10px; font-size: .8rem; }
+    #honEd .ce-btns .btn { padding: 4px 10px; font-size: .8rem; }
     #ceCtl .ce-help { font-size: .78rem; color: var(--muted); }
+    #honEd .ce-help { font-size: .78rem; color: var(--muted); }
     #cePrev { background: #e5e7eb; border-radius: 10px; padding: 12px; min-height: 200px; overflow: auto; }
     #cePrev .card-row { flex-direction: column; align-items: center; gap: 12px; }
     #cePrev.edit-on [data-el] { outline: 1px dashed #0ea5e9; outline-offset: 1px; cursor: move; touch-action: none; }
@@ -409,6 +420,47 @@
     .orga-f[contenteditable] { border-bottom:1px dashed #aaa; }
     @media print { body.print-orga #infoArea > :not(#orgaBox) { display:none !important; } body.print-orga #sec_INFO .flex-between { display:none !important; } .orga-f[contenteditable] { border:0; } .orga-n { break-inside:avoid; } }
     @media print { .info-print { display:block; } }
+    /* Tableau d'honneur : modèle bleu, or et blanc */
+    #honPage .hon2 { --hb: #1f4e99; --hbd: #14407f; --hg: #f2b632; --ht: #ffffff; --hw: #ffffff; --hp: 1; --hs: 1; position: relative; background: var(--hb); border-radius: 14px; overflow: hidden; margin-top: 8px; color: var(--ht); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .h2-top { text-align: center; padding: 10px 16px 2px; position: relative; z-index: 2; }
+    .h2-t1 { font-size: 40px; font-weight: 900; line-height: 1; letter-spacing: -.5px; }
+    .h2-t2 { font-size: 34px; font-weight: 900; line-height: 1.05; margin-top: 2px; }
+    .h2-t2 sup { font-size: .45em; vertical-align: super; }
+    .h2-pill { display: inline-block; margin: 8px 0 2px; background: var(--hg); color: var(--hb); font-weight: 800; font-size: 16px; padding: 2px 22px; border-radius: 999px; min-width: 120px; }
+    .h2-year { display: none; }
+    .h2-stage { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: start; padding: 4px 24px 6px; min-height: 340px; }
+    .h2-wave { position: absolute; left: -8%; right: -8%; bottom: -30px; height: 58%; background: var(--hw); border-radius: 50% 50% 0 0 / 34% 34% 0 0; border-top: 9px solid var(--hg); z-index: 0; }
+    .h2c { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: left; }
+    .h2c.r0 { grid-column: 2; grid-row: 1; margin-top: 0; }
+    .h2c.r1 { grid-column: 1; grid-row: 1; margin-top: 44px; }
+    .h2c.r2 { grid-column: 3; grid-row: 1; margin-top: 84px; }
+    .h2-frame { width: calc(140px * var(--hp)); height: calc(172px * var(--hp)); background: #fff; border: 7px solid var(--hg); box-shadow: 0 0 0 5px #fff inset; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .h2-frame img { width: 100%; height: 100%; object-fit: cover; }
+    .h2-frame span { font-size: 48px; font-weight: 900; color: var(--hb); background: #dbe6f7; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .h2c.r0 .h2-frame { width: calc(156px * var(--hp)); height: calc(192px * var(--hp)); }
+    .h2-name { background: var(--hbd); color: #fff; font-weight: 800; font-size: calc(16px * var(--hs)); padding: 3px 14px; margin-top: -8px; position: relative; text-align: center; max-width: 100%; }
+    .h2-rank { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; color: var(--hr, var(--hb)); }
+    .h2-n { font-size: calc(78px * var(--hs)); font-weight: 900; line-height: .82; }
+    .h2-rank sup { font-size: calc(24px * var(--hs)); font-weight: 800; line-height: 1; display: block; }
+    .h2-info { font-size: calc(13px * var(--hs)); font-weight: 800; line-height: 1.35; margin-top: 4px; }
+    .h2-sm { color: var(--hb); font-size: 11px; font-weight: 700; }
+    #honPage .h2-com { color: var(--hc, var(--hb)); font-size: calc(12px * var(--hs)); font-style: italic; text-align: center; max-width: 240px; margin-top: 2px; line-height: 1.25; background: none; border: 0; padding: 0; }
+    #honPage .h2-pill.hon-com { font-style: normal; text-align: center; max-width: none; color: var(--hb); font-size: 16px; }
+    .h2-foot { position: relative; z-index: 1; background: var(--hw); color: #1f2937; padding: 0 10px 4px; font-size: 12px; }
+    #honPage .h2-foot .sigbox, #honPage .h2-foot .sigbox.big { height: 30px; min-height: 0; margin: 0; }
+    #honPage .h2-foot .sigbox img, #honPage .h2-foot .sig-img { max-height: 32px; }
+    #honPage .h2-foot strong { font-size: 12px; }
+    .h2-foot .hon-compare { margin: 0; }
+    #honPage .hon2.lay-ligne .h2c.r0 { grid-column: 1; margin-top: 0; } #honPage .hon2.lay-ligne .h2c.r1 { grid-column: 2; margin-top: 0; } #honPage .hon2.lay-ligne .h2c.r2 { grid-column: 3; margin-top: 0; }
+    #honPage .hon2.lay-escalier .h2c.r0 { grid-column: 1; margin-top: 0; } #honPage .hon2.lay-escalier .h2c.r1 { grid-column: 2; margin-top: 46px; } #honPage .hon2.lay-escalier .h2c.r2 { grid-column: 3; margin-top: 92px; }
+    #honPage .hon2.lay-ligne .h2c.r0 .h2-frame { width: calc(140px * var(--hp)); height: calc(172px * var(--hp)); }
+    #honPage .hon2.sh-round .h2-frame { border-radius: 22px; }
+    #honPage .hon2.sh-circle .h2-frame, #honPage .hon2.sh-circle .h2c.r0 .h2-frame { border-radius: 50%; height: calc(var(--fw, 156px) * var(--hp)); }
+    #honPage .hon2.sh-circle .h2-frame { --fw: 140px; width: calc(140px * var(--hp)); } #honPage .hon2.sh-circle .h2c.r0 .h2-frame { --fw: 156px; width: calc(156px * var(--hp)); }
+    #honPage .hon2.no-info .h2-info, #honPage .hon2.no-comment .h2-com, #honPage .hon2.no-compare .hon-compare, #honPage .hon2.no-msg .h2-msg, #honPage .hon2.no-sign .h2-sign { display: none; }
+    #honPage .hon2.edit-on [data-el] { outline: 1px dashed #0ea5e9; outline-offset: 2px; cursor: move; touch-action: none; user-select: none; }
+    #honPage .hon2 [data-el].sel { outline: 2px solid #f97316 !important; }
+    .h2-msg { text-align: center; font-style: italic; margin: 4px 0; font-size: 12px; }
     .hon-title { text-align:center; text-transform:uppercase; letter-spacing:.06em; color:var(--primary-dark); margin:8px 0 2px; }
     .hon-podium { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; align-items:end; margin:10px 0; }
     .hon-p { border:3px solid #b8c2cc; border-radius:14px; padding:8px; text-align:center; background:#fff; color:#111; }
@@ -6822,6 +6874,88 @@ return r('./index');})();
     for (let i = 9; i > (per === 'T3' ? 6 : 4); i--) if (honComp(st, 'M' + i)) return 'M' + i;
     return null;
   }
+  // ===== Tableau d'honneur : couleurs, disposition et déplacement des éléments =====
+  const HON_COULEURS = {
+    bleu:     { n: 'Bleu et or (modèle)', hb: '#1f4e99', hbd: '#14407f', hg: '#f2b632', ht: '#ffffff', hw: '#ffffff', hr: '#1f4e99', hc: '#1f4e99' },
+    vert:     { n: 'Vert et or', hb: '#14684a', hbd: '#0b4a34', hg: '#f2b632', ht: '#ffffff', hw: '#ffffff', hr: '#14684a', hc: '#14684a' },
+    guinee:   { n: 'Couleurs de la Guinée', hb: '#009460', hbd: '#006b46', hg: '#fcd116', ht: '#ffffff', hw: '#fff8dc', hr: '#009460', hc: '#7a0f1a' },
+    bordeaux: { n: 'Bordeaux et or', hb: '#7a1f2e', hbd: '#561420', hg: '#e8b030', ht: '#ffffff', hw: '#ffffff', hr: '#7a1f2e', hc: '#7a1f2e' },
+    noir:     { n: 'Noir et or', hb: '#12192e', hbd: '#0a0f1e', hg: '#d4a72c', ht: '#f6ead0', hw: '#fffaf0', hr: '#12192e', hc: '#12192e' },
+    violet:   { n: 'Violet et jaune', hb: '#4c1d95', hbd: '#3b0764', hg: '#f59e0b', ht: '#ffffff', hw: '#ffffff', hr: '#4c1d95', hc: '#4c1d95' },
+    orange:   { n: 'Orange et marine', hb: '#c2410c', hbd: '#7c2d12', hg: '#1e3a8a', ht: '#ffffff', hw: '#ffffff', hr: '#9a3412', hc: '#1e3a8a' },
+    ciel:     { n: 'Bleu ciel et jaune', hb: '#0ea5e9', hbd: '#0369a1', hg: '#fde047', ht: '#ffffff', hw: '#ffffff', hr: '#0369a1', hc: '#0369a1' }
+  };
+  const HE = { open: false, sel: null };
+  const honS = () => { const s = appState.honStyle; return s && typeof s === 'object' ? s : {}; };
+  function honSet(mut) { const s = JSON.parse(JSON.stringify(honS())); mut(s); appState.honStyle = Object.keys(s).length ? s : undefined; if (!appState.honStyle) delete appState.honStyle; saveState(false); renderHonneur(); }
+  const honSetPath = (path, val) => honSet(s => { const [a, b] = path.split('.'); if (b === undefined) { if (val === '' || val === null) delete s[a]; else s[a] = val; } else { s[a] = s[a] || {}; if (val === '' || val === null) delete s[a][b]; else s[a][b] = val; if (!Object.keys(s[a]).length) delete s[a]; } });
+  const HON_COL_DEF = HON_COULEURS.bleu;
+  function honEdHtml() {
+    if (!can('config')) return '';
+    const S = honS(), c = S.c || {}, show = S.show || {};
+    const btn = `<button type="button" class="btn ${HE.open ? 'btn-primary' : 'btn-outline'}" data-hact="open">🎨 Personnaliser le tableau d'honneur</button>`;
+    if (!HE.open) return `<div class="no-print" style="margin-bottom:10px;">${btn}</div>`;
+    const sel = (k, nom, opts) => `<label class="ce-f">${nom}<select data-hk="${k}">${opts.map(([v, l]) => `<option value="${v}" ${(k.includes('.') ? (S[k.split('.')[0]] || {})[k.split('.')[1]] : S[k]) === v || (!(k.includes('.') ? (S[k.split('.')[0]] || {})[k.split('.')[1]] : S[k]) && v === opts[0][0]) ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
+    const col = ([k, nom]) => `<label><input type="color" data-hk="c.${k}" value="${c[k] || HON_COL_DEF[k]}" />${nom}</label>`;
+    const chk = (k, nom) => `<label class="ce-c"><input type="checkbox" data-hk="show.${k}" ${show[k] !== '0' ? 'checked' : ''} />${nom}</label>`;
+    const txt = (k, nom, ph) => `<label class="ce-f">${nom}<input type="text" data-hk="${k}" value="${esc(S[k] || '')}" placeholder="${esc(ph)}" /></label>`;
+    return `<div class="card no-print" style="margin-bottom:12px;"><div id="honEd" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="ce-f">Modèles de couleurs<select data-hpreset="1"><option value="">Choisir une combinaison…</option>${Object.entries(HON_COULEURS).map(([k, v]) => `<option value="${k}">${v.n}</option>`).join('')}</select></div>
+      <div class="ce-colors">${[['hb', 'Fond'], ['hbd', 'Bandeaux des noms'], ['hg', 'Accent (cadres, courbe)'], ['ht', 'Texte du titre'], ['hw', 'Fond du bas'], ['hr', 'Rang et informations'], ['hc', 'Commentaires']].map(col).join('')}</div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px 16px;">${sel('layout', 'Disposition', [['podium', 'Podium (1er au centre)'], ['ligne', 'En ligne (1er, 2ème, 3ème)'], ['escalier', 'Escalier descendant']])}${sel('shape', 'Forme des photos', [['rect', 'Rectangle'], ['round', 'Coins arrondis'], ['circle', 'Cercle']])}${sel('ph', 'Taille des photos', [['1', 'Normale'], ['0.85', 'Petite'], ['1.15', 'Grande'], ['1.3', 'Très grande']])}${sel('tx', 'Taille du texte', [['1', 'Normale'], ['0.9', 'Petite'], ['1.1', 'Grande'], ['1.25', 'Très grande']])}</div>
+      <div class="ce-checks">${chk('info', 'Niveau, moyenne et mention')}${chk('comment', 'Commentaires')}${chk('compare', 'Meilleur de chaque classe')}${chk('msg', 'Message de félicitations')}${chk('sign', 'Signatures')}</div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px 16px;">${txt('t1', 'Titre', "TABLEAU D'HONNEUR")}${txt('msg', 'Message de félicitations', 'Félicitations aux lauréats…')}</div>
+      <div class="ce-btns"><button type="button" class="btn ${HE.move === false ? 'btn-outline' : 'btn-primary'}" data-hact="toggle">✋ Déplacement ${HE.move === false ? 'désactivé' : 'activé'}</button><button type="button" class="btn btn-outline" data-hact="colors">Couleurs d'origine</button><button type="button" class="btn btn-outline" data-hact="layout">Disposition d'origine</button><button type="button" class="btn btn-outline" data-hact="close">Fermer</button></div>
+      <div class="ce-btns"><button type="button" class="btn btn-outline" data-hact="s-">−</button><button type="button" class="btn btn-outline" data-hact="s+">+</button><button type="button" class="btn btn-outline" data-hact="l">◀</button><button type="button" class="btn btn-outline" data-hact="u">▲</button><button type="button" class="btn btn-outline" data-hact="d">▼</button><button type="button" class="btn btn-outline" data-hact="r">▶</button><button type="button" class="btn btn-outline" data-hact="el">↺ Cet élément</button></div>
+      <p class="ce-help">Cliquez sur un élément de la page, puis faites-le glisser. Pour le redimensionner, utilisez − et +. <b>${HE.sel ? 'Élément : ' + esc(HE.sel) : 'Aucun élément choisi.'}</b></p></div></div>`;
+  }
+  (function () {
+    const area = document.getElementById('honArea'); let drag = null;
+    area.addEventListener('change', e => {
+      if (!can('config')) return; const t = e.target;
+      if (t.dataset.hpreset) { const c = HON_COULEURS[t.value]; if (!c) return; honSet(s => { s.c = { hb: c.hb, hbd: c.hbd, hg: c.hg, ht: c.ht, hw: c.hw, hr: c.hr, hc: c.hc }; }); return; }
+      const k = t.dataset.hk; if (!k) return;
+      honSetPath(k, t.type === 'checkbox' ? (t.checked ? '1' : '0') : t.value.trim());
+    });
+    area.addEventListener('click', e => {
+      const b = e.target.closest('[data-hact]'); if (!b || !can('config')) return; const a = b.dataset.hact;
+      if (a === 'open') { HE.open = !HE.open; renderHonneur(); return; }
+      if (a === 'close') { HE.open = false; renderHonneur(); return; }
+      if (a === 'toggle') { HE.move = HE.move === false; renderHonneur(); return; }
+      if (a === 'colors') { honSet(s => { delete s.c; }); return; }
+      if (a === 'layout') { HE.sel = null; honSet(s => { ['layout', 'shape', 'ph', 'tx', 'show', 'pos', 't1', 'msg'].forEach(k => delete s[k]); }); return; }
+      if (!HE.sel) { showAlert('Cliquez d\'abord sur un élément de la page.'); return; }
+      honSet(s => {
+        s.pos = s.pos || {}; if (a === 'el') { delete s.pos[HE.sel]; if (!Object.keys(s.pos).length) delete s.pos; return; }
+        const p = s.pos[HE.sel] = { x: 0, y: 0, s: 1, ...(s.pos[HE.sel] || {}) }, step = 4;
+        if (a === 'l') p.x -= step; if (a === 'r') p.x += step; if (a === 'u') p.y -= step; if (a === 'd') p.y += step;
+        if (a === 's-') p.s = Math.max(.3, +(p.s - .05).toFixed(2)); if (a === 's+') p.s = Math.min(3, +(p.s + .05).toFixed(2));
+      });
+    });
+    const stop = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', fin); document.removeEventListener('pointercancel', abort); };
+    function move(e) {
+      if (!drag || e.pointerId !== drag.pid) return; const dx = (e.clientX - drag.x0) / drag.k, dy = (e.clientY - drag.y0) / drag.k; if (!Number.isFinite(dx + dy)) return;
+      if (Math.abs(dx) + Math.abs(dy) > 2) drag.moved = true;
+      drag.nx = Math.min(600, Math.max(-600, Math.round(drag.p.x + dx))); drag.ny = Math.min(600, Math.max(-600, Math.round(drag.p.y + dy)));
+      drag.el.style.transform = `translate(${drag.nx}px,${drag.ny}px) scale(${drag.p.s})`;
+    }
+    function fin(e) { if (!drag || (e && e.pointerId !== drag.pid)) return; const d = drag; drag = null; stop(); if (!d.moved || d.nx === undefined) return; try { honSet(s => { s.pos = s.pos || {}; s.pos[d.id] = { x: d.nx, y: d.ny, s: d.p.s }; }); } catch (err) { console.error(err); } }
+    function abort() { if (!drag) return; drag = null; stop(); renderHonneur(); }
+    area.addEventListener('pointerdown', e => {
+      if (drag) { abort(); return; }
+      if (!HE.open || HE.move === false || !can('config') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      const el = e.target.closest('#honPage [data-el]'); if (!el) return; if (e.target.closest('[contenteditable]')) return;
+      e.preventDefault(); const page = document.getElementById('honPage'), k = page.getBoundingClientRect().width / (page.offsetWidth || 1) || 1;
+      HE.sel = el.dataset.el; document.querySelectorAll('#honPage .sel').forEach(x => x.classList.remove('sel')); el.classList.add('sel');
+      drag = { el, id: el.dataset.el, pid: e.pointerId, x0: e.clientX, y0: e.clientY, k, p: { x: 0, y: 0, s: 1, ...((honS().pos || {})[el.dataset.el] || {}) }, moved: false };
+      document.addEventListener('pointermove', move); document.addEventListener('pointerup', fin); document.addEventListener('pointercancel', abort);
+    });
+  })();
+  function honFit() {
+    const el = document.getElementById('honPage'), box = document.getElementById('honArea'); if (!el || !box) return;
+    el.style.width = '1200px'; const w = box.clientWidth; el.style.zoom = w && w < 1200 ? (w / 1200).toFixed(3) : '';
+  }
+  window.addEventListener('resize', () => { if (currentTab === 'HONNEUR') honFit(); });
   function renderHonneur() {
     const levels = ['Préscolaire', 'Primaire', 'Collège', 'Lycée', 'Secondaire'].filter(l => appState.students.some(s => levelOf(s.classe) === l));
     if (!levels.includes(honNiv)) honNiv = levels[0] || '';
@@ -6846,22 +6980,34 @@ return r('./index');})();
     const full = st => [st.prenom, st.nomFamille].filter(Boolean).join(' ') || st.nom;
     const mention = n => n >= 18 ? 'Excellent' : n >= 16 ? 'Très bien' : n >= 14 ? 'Bien' : n >= 12 ? 'Assez bien' : n >= 10 ? 'Passable' : 'Efforts à poursuivre';
     const coms = appState.honneurCom || {};
-    const cards = top.map(d => {
+    const SUF = ['ère', 'ème', 'ème'], suf = (rk, st) => rk === 0 ? (st.sexe === 'F' ? 'ère' : 'er') : SUF[rk];
+    const col = d => {
       const rank = top.findIndex(x => x.n20.toFixed(3) === d.n20.toFixed(3)), k = d.st.id + '|' + per, ph = photoOf(d.st);
       const ini = full(d.st).trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
-      return `<div class="hon-p r${rank}"><div class="hon-crown">${['👑', '🎖️', '🎖️'][rank]}</div>${ph ? `<img class="hon-photo" src="${ph}" alt="" />` : `<div class="hon-photo hon-ph">${esc(ini)}</div>`}
-        <div class="hon-medal">${['🥇', '🥈', '🥉'][rank]} ${[d.st.sexe === 'F' ? '1ère' : '1er', '2ème', '3ème'][rank]}</div>
-        <strong>${esc(full(d.st))}</strong><div>${esc(d.st.classe)} — <b>${d.m.toFixed(2)} / ${d.bar}</b> — ${mention(d.n20)}</div>
-        ${d.pid !== per ? `<small>${esc(periodLabel(d.pid))}</small>` : ''}
-        <div class="hon-com" contenteditable="true" data-k="${esc(k)}" data-auto="${esc(d.msg)}">${esc(coms[k] || d.msg)}</div></div>`;
-    }).join('');
+      return `<div class="h2c r${rank}"${EL('c' + rank)}><div class="h2-frame">${ph ? `<img src="${ph}" alt="" />` : `<span>${esc(ini)}</span>`}</div>
+        <div class="h2-name">${esc(full(d.st))}</div>
+        <div class="h2-rank"><span class="h2-n">${rank + 1}</span><div><sup>${suf(rank, d.st)}</sup><div class="h2-info">Niveau: ${esc(d.st.classe)}<br>Moyenne : ${d.m.toFixed(2).replace('.', ',')}${d.bar === 10 ? ' / 10' : ''}<br>Mention : ${mention(d.n20)}</div></div></div>
+        ${d.pid !== per ? `<small class="h2-sm">${esc(periodLabel(d.pid))}</small>` : ''}
+        <div class="hon-com h2-com" contenteditable="true" data-k="${esc(k)}" data-auto="${esc(d.msg)}">${esc(coms[k] || d.msg)}</div></div>`;
+    };
+    const S = honS(), sc = S.c || {}, sh = S.show || {}, pos = S.pos || {};
+    const EL = id => { const q = pos[id]; return ` data-el="${id}"` + (q && (q.x || q.y || (q.s && q.s !== 1)) ? ` style="transform:translate(${q.x || 0}px,${q.y || 0}px) scale(${q.s || 1})"` : ''); };
+    const hv = Object.entries({ hb: '--hb', hbd: '--hbd', hg: '--hg', ht: '--ht', hw: '--hw', hr: '--hr', hc: '--hc' }).filter(([k]) => /^#[0-9a-f]{6}$/i.test(sc[k] || '')).map(([k, v]) => `${v}:${sc[k]}`).concat(`--hp:${['0.85', '1', '1.15', '1.3'].includes(S.ph) ? S.ph : 1}`, `--hs:${['0.9', '1', '1.1', '1.25'].includes(S.tx) ? S.tx : 1}`).join(';');
+    const hcls = ['hon2', 'lay-' + (['ligne', 'escalier'].includes(S.layout) ? S.layout : 'podium'), 'sh-' + (['round', 'circle'].includes(S.shape) ? S.shape : 'rect'), HE.open && HE.move !== false ? 'edit-on' : ''].concat([['info', 'no-info'], ['comment', 'no-comment'], ['compare', 'no-compare'], ['msg', 'no-msg'], ['sign', 'no-sign']].map(([k, c]) => sh[k] === '0' ? c : '')).filter(Boolean).join(' ');
+    const ordre = [top[1], top[0], top[2]].filter(Boolean);
     const best = {}; rows.forEach(r => { if (!best[r.st.classe]) best[r.st.classe] = r; });
-    const compare = Object.values(best).map(r => `<span><b>${esc(r.st.classe)}</b> : ${esc(full(r.st))} ${r.m.toFixed(2)}/${r.bar}</span>`).join('');
+    const compare = Object.values(best).map(r => `<span><b>${esc(r.st.classe)}</b> : ${esc(full(r.st))} ${r.m.toFixed(2).replace('.', ',')}/${r.bar}</span>`).join('');
+    const m = /^(\d+)\s*(er|ère|ème|e)\s+(.*)$/i.exec(label), titre2 = m ? `DU ${m[1]}<sup>${m[2]}</sup> ${esc(m[3]).toUpperCase()}` : esc(label).toUpperCase();
+    const pk = 'pill|' + honNiv, pillAuto = 'NIVEAU ' + honNiv.toUpperCase();
     const opt = (v, t, s) => `<option value="${v}" ${v === s ? 'selected' : ''}>${esc(t)}</option>`;
     document.getElementById('honSub').textContent = 'Les 3 meilleurs élèves du niveau • cliquez sur un commentaire pour le modifier';
-    document.getElementById('honArea').innerHTML = `<div class="no-print" style="display:flex; gap:8px; margin-bottom:10px;">${levels.length > 1 ? `<select id="honNiv">${levels.map(l => opt(l, l, honNiv)).join('')}</select>` : ''}${pers.filter(p => has(p.id) || p.id === per || (p.id === 'AN' && pers.some(q => q.id !== 'AN' && has(q.id)))).length > 1 ? `<select id="honPer">${pers.filter(p => has(p.id) || p.id === per || (p.id === 'AN' && pers.some(q => q.id !== 'AN' && has(q.id)))).map(p => opt(p.id, p.label, per)).join('')}</select>` : ''}</div>`
-      + `<div id="honPage">${docHeaderHtml('')}<h2 class="hon-title">🏆 Tableau d'honneur — ${esc(honNiv)} 🏆</h2><div style="text-align:center;">${esc(label)} • Année scolaire ${START_YEAR} - ${START_YEAR + 1}</div>`
-      + (top.length ? `<div class="hon-podium">${cards}</div><div class="hon-compare"><b>Meilleur de chaque classe :</b>${compare}</div><p style="text-align:center; font-style:italic; margin:6px 0;">Félicitations aux lauréats et encouragements à tous les élèves : chaque effort compte et prépare la réussite de demain.</p><div style="display:flex; justify-content:space-between; padding:0 40px;">${[['etudes', 'Le Directeur des Études', ''], ['general', 'Le Directeur Général', ' big']].map(([k, titre, big]) => { const nom = (appState.direction || {})[k] || ''; return `<div style="text-align:center; min-width:240px;"><strong>${titre}</strong><div class="sigbox${big}">${sigImg(k, nom)}</div><span>${esc(nom)}</span></div>`; }).join('')}</div>` : '<p style="text-align:center; margin:2rem;">Aucune composition saisie pour cette période.</p>') + '</div>';
+    document.getElementById('honArea').innerHTML = honEdHtml() + `<div class="no-print" style="display:flex; gap:8px; margin-bottom:10px;">${levels.length > 1 ? `<select id="honNiv">${levels.map(l => opt(l, l, honNiv)).join('')}</select>` : ''}${pers.filter(p => has(p.id) || p.id === per || (p.id === 'AN' && pers.some(q => q.id !== 'AN' && has(q.id)))).length > 1 ? `<select id="honPer">${pers.filter(p => has(p.id) || p.id === per || (p.id === 'AN' && pers.some(q => q.id !== 'AN' && has(q.id)))).map(p => opt(p.id, p.label, per)).join('')}</select>` : ''}</div>`
+      + `<div id="honPage">${docHeaderHtml('')}`
+      + (top.length ? `<div class="${hcls}" style="${hv}"><div class="h2-top"${EL('t1')}><div class="h2-t1">${esc(S.t1 || "TABLEAU D'HONNEUR")}</div><div class="h2-t2">${titre2}</div><div class="h2-pill hon-com"${EL('pill')} contenteditable="true" data-k="${esc(pk)}" data-auto="${esc(pillAuto)}">${esc(coms[pk] || pillAuto)}</div><div class="h2-year">Année scolaire ${START_YEAR} - ${START_YEAR + 1}</div></div>
+        <div class="h2-stage"><div class="h2-wave"></div>${ordre.map(col).join('')}</div>
+        <div class="h2-foot"${EL('foot')}><div class="hon-compare"><b>Meilleur de chaque classe :</b>${compare}</div><p class="h2-msg">${esc(S.msg || 'Félicitations aux lauréats et encouragements à tous les élèves : chaque effort compte et prépare la réussite de demain.')}</p><div class="h2-sign" style="display:flex; justify-content:space-between; padding:0 40px;">${[['etudes', 'Le Directeur des Études', ''], ['general', 'Le Directeur Général', ' big']].map(([k, titre, big]) => { const nom = (appState.direction || {})[k] || ''; return `<div style="text-align:center; min-width:240px;"><strong>${titre}</strong><div class="sigbox${big}">${sigImg(k, nom)}</div><span>${esc(nom)}</span></div>`; }).join('')}</div></div></div>` : '<p style="text-align:center; margin:2rem;">Aucune composition saisie pour cette période.</p>') + '</div>';
+    honFit();
+    { const se = HE.open && HE.sel && document.querySelector('#honPage [data-el="' + HE.sel + '"]'); if (se) se.classList.add('sel'); }
     if (document.getElementById('honNiv')) document.getElementById('honNiv').onchange = e => { honNiv = e.target.value; honPer = ''; renderHonneur(); };
     if (document.getElementById('honPer')) document.getElementById('honPer').onchange = e => { honPer = e.target.value; renderHonneur(); };
   }
@@ -7971,8 +8117,8 @@ return r('./index');})();
   setInterval(() => { const c = document.getElementById('dashClock'); if (c) c.textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }, 1000);
   document.getElementById('btnPrintHonneur').addEventListener('click', () => {
     const el = document.getElementById('honPage'); if (!el) return;
-    el.style.width = '1060px'; const z = Math.min(1, 720 / el.scrollHeight); el.style.width = (1060 / z) + 'px'; el.style.zoom = z;
-    window.addEventListener('afterprint', () => { el.style.width = el.style.zoom = ''; }, { once: true });
+    el.style.width = '1200px'; el.style.zoom = ''; const z = Math.min(1, (1200 / 1.45) / el.scrollHeight); el.style.width = (1200 / z) + 'px'; el.style.zoom = z;
+    window.addEventListener('afterprint', () => { el.style.width = el.style.zoom = ''; honFit(); }, { once: true });
     printPaie('print-hon');
   });
 
@@ -9093,7 +9239,7 @@ let pendingPhoto = null;
 
   // ===== Synchronisation Firebase (hors ligne / en ligne) =====
   const SYNC_CFG_KEY = 'erp_sync_cfg', SYNC_META_KEY = 'erp_sync_meta';
-  const SYNC_KEYS = ['classes', 'subjects', 'fees', 'direction', 'presenceCfg', 'employes', 'edt', 'rolePerms', 'profsPublic', 'anneeDebut', 'bloquerImpayes', 'periodLock', 'couleurs', 'infos', 'police', 'permsSplit'];
+  const SYNC_KEYS = ['classes', 'subjects', 'fees', 'direction', 'presenceCfg', 'employes', 'edt', 'rolePerms', 'profsPublic', 'anneeDebut', 'bloquerImpayes', 'periodLock', 'couleurs', 'infos', 'police', 'permsSplit', 'honStyle'];
   const SYNC_DICTS = { presence: 'pres', paie: 'paie', depenses: 'dep', gouv: 'gov', satisf: 'sat', dipl: 'dip', sigs: 'sig' };
   const SDK = 'https://www.gstatic.com/firebasejs/9.23.0/';
   const sync = { cfg: null, db: null, remote: new Map(), meta: {}, lct: {}, unsub: null, timer: null, running: false, again: false, mode: null, applying: false, pendingRender: false, state: 'off' };
