@@ -900,8 +900,8 @@
           <p style="font-size: 0.8rem;">Tél : <span id="bTel"></span> • E-mail : <span id="bMail"></span></p>
         </div>
         <div class="text-right" style="flex: 1;">
-          <p style="font-weight: 800; font-size: 0.85rem; line-height: 1.3;">REPUBLIQUE DE GUINEE</p>
-          <p style="font-weight: 800; font-size: 0.78rem; line-height: 1.3;"><span style="color:#ce1126;">Travail</span>-<span style="color:#e6b800;">Justice</span>-<span style="color:#009460;">Solidarité</span></p>
+          <p style="font-weight: 800; font-size: 0.85rem; line-height: 1.3;" class="rep-name">REPUBLIQUE DE GUINEE</p>
+          <p style="font-weight: 800; font-size: 0.78rem; line-height: 1.3;" class="rep-dev"><span style="color:#ce1126;">Travail</span>-<span style="color:#e6b800;">Justice</span>-<span style="color:#009460;">Solidarité</span></p>
           <p style="font-size: 0.85rem; margin-top: 0.7rem;">Période : <strong id="bPeriode"></strong></p>
           <p style="font-size: 0.85rem;">Classe : <strong id="bClasse"></strong></p>
         </div>
@@ -1020,6 +1020,11 @@
     <div data-grp="elv" class="card">
       <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Photos des élèves</h2>
       <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;">Cliquez sur « Importer toutes les photos en un clic », choisissez le dossier « photos » (sur téléphone : sélectionnez toutes les photos dans la galerie) et validez. Chaque photo est attribuée à l'élève dont le matricule est le nom du fichier (ex. <code>MAT-001.jpg</code>, majuscules ou minuscules). Les noms des photos sont affichés en MAJUSCULES, y compris pour les photos déjà enregistrées.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px 16px; align-items:flex-end; margin-bottom:10px; padding:10px; border:1px dashed var(--border, #cbd5e1); border-radius:8px;">
+        <div><label for="photoPxSel">Résolution des nouvelles photos</label><select id="photoPxSel"></select></div>
+        <button type="button" class="btn btn-outline" id="btnPhoCheck">🔍 Vérifier la résolution des photos enregistrées</button>
+        <p id="phoRes" style="flex-basis:100%; font-size:0.82rem; color:var(--muted); margin:0;">La résolution choisie s'applique aux photos ajoutées à partir de maintenant. Les photos déjà enregistrées gardent leur taille : pour les agrandir, reprenez-les ou réimportez-les.</p>
+      </div>
       <input type="file" id="photosFolder" webkitdirectory directory multiple accept="image/*" class="hidden" />
       <input type="file" id="photosFiles" multiple accept="image/*" class="hidden" />
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1059,7 +1064,9 @@
         <div><label for="dirMepu">Sigle (ex. MEPU-A)</label><input type="text" id="dirMepu" data-action="direction" data-key="mepu" placeholder="MEPU-A" /></div>
         <div><label for="dirVille">Ville</label><input type="text" id="dirVille" data-action="direction" data-key="ville" placeholder="Conakry" /></div>
         <div><label for="dirAdresse">Adresse de l'établissement</label><input type="text" id="dirAdresse" data-action="direction" data-key="adresse" placeholder="Quartier, commune" /></div>
-        <div><label for="dirDevise">Devise de l'établissement</label><input type="text" id="dirDevise" data-action="direction" data-key="devise" placeholder="Savoir • Réussir • Bâtir l'avenir" /></div>
+        <div><label for="dirPays">Pays (en-tête officiel)</label><input type="text" id="dirPays" data-action="direction" data-key="pays" placeholder="REPUBLIQUE DE GUINEE" /></div>
+          <div><label for="dirDevisePays">Devise nationale</label><input type="text" id="dirDevisePays" data-action="direction" data-key="devisePays" placeholder="Travail - Justice - Solidarité" /></div>
+          <div><label for="dirDevise">Devise de l'établissement</label><input type="text" id="dirDevise" data-action="direction" data-key="devise" placeholder="Savoir • Réussir • Bâtir l'avenir" /></div>
           <div><label for="dirLogo">Logo (bulletin de paie)</label><input type="file" id="dirLogo" accept="image/*" /><div id="dirLogoPrev" style="margin-top:4px;"></div></div>
         <div style="grid-column: 1 / -1;"><label>Drapeaux sur la carte scolaire (1 à 4)</label><div id="dirFlagsBox"></div></div>
         <div><label for="dirTel">Téléphone de l'établissement</label><input type="text" id="dirTel" data-action="direction" data-key="telephone" placeholder="+224 ..." /></div>
@@ -1105,9 +1112,13 @@
       </div>
     </div>
     <div data-grp="cfg" class="card" id="fontCard">
-      <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Police de l'application</h2>
-      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">Choisissez le style de texte de l'application, des bulletins et des documents imprimés. Il s'applique à tous les utilisateurs de l'école. L'aperçu de chaque police utilise celles de votre appareil.</p>
-      <div id="fontList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:8px;"></div>
+      <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Police et taille du texte</h2>
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">La police s'applique à tous les utilisateurs, à l'application, aux bulletins et aux documents imprimés. La taille du texte est propre à cet appareil. L'aperçu utilise les polices de votre appareil.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px 16px;">
+        <div><label for="fontSelect">Police de l'application</label><select id="fontSelect"></select></div>
+        <div><label for="sizeSelect">Taille du texte (cet appareil)</label><select id="sizeSelect"><option value="0.9">Très petite</option><option value="1.1">Petite</option><option value="1.3">Moyenne</option><option value="1.4">Normale (par défaut)</option><option value="1.5">Assez grande</option><option value="1.7">Grande</option><option value="1.9">Très grande</option></select></div>
+      </div>
+      <div id="fontPrev" style="margin-top:10px; padding:10px 12px; border:1px dashed var(--border, #cbd5e1); border-radius:8px;"></div>
     </div>
     <div data-grp="cfg" class="card">
       <h2 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Saisie des notes par période</h2>
@@ -1462,8 +1473,8 @@
         <p style="font-size: 0.8rem;">Tél : <span id="rhTel"></span> • E-mail : <span id="rhMail"></span></p>
       </div>
       <div class="text-right" style="flex: 1;">
-        <p style="font-weight: 800; font-size: 0.85rem; line-height: 1.3;">REPUBLIQUE DE GUINEE</p>
-        <p style="font-weight: 800; font-size: 0.78rem; line-height: 1.3;"><span style="color:#ce1126;">Travail</span>-<span style="color:#e6b800;">Justice</span>-<span style="color:#009460;">Solidarité</span></p>
+        <p style="font-weight: 800; font-size: 0.85rem; line-height: 1.3;" class="rep-name">REPUBLIQUE DE GUINEE</p>
+        <p style="font-weight: 800; font-size: 0.78rem; line-height: 1.3;" class="rep-dev"><span style="color:#ce1126;">Travail</span>-<span style="color:#e6b800;">Justice</span>-<span style="color:#009460;">Solidarité</span></p>
         <strong id="rpPeriode" style="display:none;"></strong>
         <p style="font-size: 0.85rem; margin-top: 0.7rem;">Classe : <strong id="rpClasse"></strong></p>
       </div>
@@ -3098,6 +3109,15 @@ return r('./index');})();
   const MOIS = ['Octobre', 'Novembre', 'Décembre', 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin'];
   // Classes qui composent chaque mois, d'octobre à juin : 6ème A et 10ème A (une composition par mois et par matière)
   const isMonthlyClass = c => /^(6|10)(è|e)me\s*A$/i.test(String(c || '').trim()) || /^(terminale|tle\b|12(è|e)me)/i.test(String(c || '').trim());
+  // En-tête officiel : pays et devise nationale modifiables dans la configuration (plus rien d'écrit en dur)
+  const repName = () => esc((appState.direction || {}).pays || 'REPUBLIQUE DE GUINEE');
+  const repDevise = plain => {
+    const s = (appState.direction || {}).devisePays || 'Travail - Justice - Solidarité', parts = s.split(/\s*[-–—]\s*/).filter(Boolean);
+    return !plain && parts.length === 3 ? parts.map((x, i) => `<span style="color:${['#ce1126', '#e6b800', '#009460'][i]};">${esc(x)}</span>`).join('-') : esc(s);
+  };
+  function applyRep() { document.querySelectorAll('.rep-name').forEach(e => { e.innerHTML = repName(); }); document.querySelectorAll('.rep-dev').forEach(e => { e.innerHTML = repDevise(); }); }
+  const PHOTO_SIZES = [[160, 'Petite — 160 × 200 px'], [200, 'Standard — 200 × 250 px (par défaut)'], [300, 'Moyenne — 300 × 375 px'], [400, 'Grande — 400 × 500 px'], [600, 'Très grande — 600 × 750 px'], [800, 'Maximale — 800 × 1000 px']];
+  const photoDims = () => { const w = +appState.photoPx; const W = PHOTO_SIZES.some(x => x[0] === w) ? w : 200; return { W, H: Math.round(W * 1.25), q: W >= 300 ? 0.86 : 0.8 }; };
   const rangTxt = (n, st) => n === 1 ? (st && st.sexe === 'F' ? '1ère' : '1er') : n + 'ème';
   const monthDe = m => (/^[AEIOUÉÈ]/i.test(m) ? "d'" : 'de ') + m;
   const MONTH_PERIODS = MOIS.map((m, i) => ({ id: 'M' + (i + 1), label: 'Composition du mois ' + monthDe(m), court: m, titre: 'RÉSULTAT de la composition du mois ' + monthDe(m), mensuel: true }));
@@ -4578,6 +4598,7 @@ return r('./index');})();
     applyConfigPerms();
     renderSigCard();
     renderPhotoMgr();
+    phoFillSel();
     renderFonts();
     const cycle = appState.cycle;
     document.getElementById('dirEtudes').value = (appState.direction || {}).etudes || '';
@@ -4586,6 +4607,7 @@ return r('./index');})();
     document.getElementById('dirDce').value = (appState.direction || {}).dce || '';
     document.getElementById('dirDsee').value = (appState.direction || {}).dsee || '';
     document.getElementById('dirNom').value = (appState.direction || {}).nom || '';
+    document.getElementById('dirPays').value = (appState.direction || {}).pays || ''; document.getElementById('dirDevisePays').value = (appState.direction || {}).devisePays || '';
     document.getElementById('dirTelAdmin').value = (appState.direction || {}).telAdmin || '';
     document.getElementById('dirTelDir').value = (appState.direction || {}).telDir || '';
     document.getElementById('dirValide').value = (appState.direction || {}).validite || '';
@@ -4791,8 +4813,8 @@ return r('./index');})();
           <p style="font-size: 0.8rem; margin-top: 2px;">Tél : ${esc((appState.direction || {}).telephone || '—')} • E-mail : ${esc((appState.direction || {}).email || '—')}</p>
         </div>
         <div class="text-right" style="flex: 1;">
-          <p style="font-weight: 800; font-size: 0.85rem; line-height: 1.3;">REPUBLIQUE DE GUINEE</p>
-          <p style="font-weight: 800; font-size: 0.78rem; line-height: 1.3;"><span style="color:#ce1126;">Travail</span>-<span style="color:#e6b800;">Justice</span>-<span style="color:#009460;">Solidarité</span></p>
+          <p style="font-weight: 800; font-size: 0.85rem; line-height: 1.3;">${repName()}</p>
+          <p style="font-weight: 800; font-size: 0.78rem; line-height: 1.3;">${repDevise()}</p>
           <p style="font-size: 0.85rem; margin-top: 0.7rem;">Année Scolaire : <strong>${START_YEAR} - ${START_YEAR + 1}</strong></p>
         </div>
       </div>
@@ -5675,8 +5697,8 @@ return r('./index');})();
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
         ${logo}
         <div style="text-align:center; flex:1;">
-          <div style="font-family: Georgia, 'Times New Roman', serif; font-weight:900; font-size:1.5rem; letter-spacing:1px; line-height:1.1;">RÉPUBLIQUE DE GUINÉE</div>
-          <div style="font-style:italic; font-size:0.85rem;"><span style="color:#ce1126;">Travail</span> - <span style="color:#e6b800;">Justice</span> - <span style="color:#009460;">Solidarité</span></div>
+          <div style="font-family: Georgia, 'Times New Roman', serif; font-weight:900; font-size:1.5rem; letter-spacing:1px; line-height:1.1;">${repName()}</div>
+          <div style="font-style:italic; font-size:0.85rem;">${repDevise()}</div>
           <div style="font-weight:800; font-size:0.9rem; line-height:1.25; margin-top:4px;">MINISTERE DE L'ENSEIGNEMENT PRE -<br>UNIVERSITAIRE ET DE L'ALPHABETISATION</div>
         </div>
         ${logo}
@@ -6970,7 +6992,7 @@ return r('./index');})();
     const d = appState.direction || {}, logo = d.logo ? `<img src="${d.logo}" alt="" />` : '';
     return `<div class="h2-head"${''}><div class="h2-off"><div>${esc(d.mepu || 'MEPU-A')}</div><div>IRE : ${esc(d.ire || '………………')}</div><div>DCE : ${esc(d.dce || '………………')}</div><div>DSEE : ${esc(d.dsee || '………………')}</div></div>
       <div class="h2-lg">${logo}</div><div class="h2-school"><b>${schoolNameHtml()}</b><span>${esc(d.ville || 'Conakry')} • Année scolaire ${START_YEAR} - ${START_YEAR + 1}</span><span>Tél : ${esc(d.telephone || '—')} • E-mail : ${esc(d.email || '—')}</span></div><div class="h2-lg">${logo}</div>
-      <div class="h2-rep"><b>REPUBLIQUE DE GUINEE</b><span>Travail - Justice - Solidarité</span></div></div>`;
+      <div class="h2-rep"><b>${repName()}</b><span>${repDevise(true)}</span></div></div>`;
   }
   async function honToImage() {
     const el = document.getElementById('honPage'); if (!el) return;
@@ -7066,7 +7088,7 @@ return r('./index');})();
     const d = appState.direction || {}, lg = d.logo ? `<img class="d-logo" src="${d.logo}" alt="" />` : '';
     return `<div class="d-head"><div style="flex:1;"><div>${esc(d.mepu || 'MEPU-A')}</div><div>IRE : ${esc(d.ire || '………………')}</div><div>DCE : ${esc(d.dce || '………………')}</div><div>DSEE : ${esc(d.dsee || '………………')}</div></div>
       <div class="d-mid">${lg}<div style="font-size:.95rem; color:var(--doc-ink); line-height:1.25;">${schoolNameHtml()}</div><div style="font-weight:400;">${esc(d.ville || 'Conakry')}</div></div>
-      <div style="flex:1; text-align:right;"><div>REPUBLIQUE DE GUINEE</div><div style="font-weight:600; font-size:.68rem;">Travail - Justice - Solidarité</div></div></div>`;
+      <div style="flex:1; text-align:right;"><div>${repName()}</div><div style="font-weight:600; font-size:.68rem;">${repDevise(true)}</div></div></div>`;
   };
   const certSign = (a, na, ka, b, nb, kb) => `<div class="d-sign"><div><strong>${a}</strong><div class="sigbox">${sigImg(ka, na)}</div><span>${esc(na || '')}</span></div><div><strong>${b}</strong><div class="sigbox big">${sigImg(kb, nb)}</div><span>${esc(nb || '')}</span></div></div>`;
   const signFoot = () => { const d = appState.direction || {}; return `<div style="display:flex; justify-content:space-around; gap:16px; margin-top:1.4rem; font-size:0.85rem; break-inside:avoid;"><div style="text-align:center; flex:1;"><strong>Le Directeur des Études</strong><div class="sigbox">${sigImg('etudes', d.etudes)}</div><span>${esc(d.etudes || '')}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div class="sigbox big">${sigImg('general', d.general)}</div><span>${esc(d.general || '')}</span></div></div>`; };
@@ -7273,7 +7295,7 @@ return r('./index');})();
           const pm = e => { if (!drag) return; const r = cv.getBoundingClientRect(), f = cv.width / r.width; st.ox = drag.ox + (e.clientX - drag.x) * f; st.oy = drag.oy + (e.clientY - drag.y) * f; redraw(); };
           const pu = () => { drag = null; cv.style.cursor = 'grab'; };
           const L = () => { st.rot = (st.rot + 3) % 4; redraw(); }, R = () => { st.rot = (st.rot + 1) % 4; redraw(); }, M = () => { st.mir = !st.mir; redraw(); };
-          const OK = () => { const o = document.createElement('canvas'); o.width = 200; o.height = 250; draw(o, 200, 250, 200 / cv.width); done(o.toDataURL('image/jpeg', 0.8)); };
+          const OK = () => { const D = photoDims(), o = document.createElement('canvas'); o.width = D.W; o.height = D.H; draw(o, D.W, D.H, D.W / cv.width); done(o.toDataURL('image/jpeg', D.q)); };
           const CA = () => done(null);
           const byId = id => document.getElementById(id);
           cv.addEventListener('pointerdown', pd); cv.addEventListener('pointermove', pm); cv.addEventListener('pointerup', pu); cv.addEventListener('pointercancel', pu);
@@ -7342,6 +7364,27 @@ return r('./index');})();
     return null;
   }
   let phClassF = '', phTarget = '';
+  const PH_DIMS = {};
+  const phoSel = () => document.getElementById('photoPxSel');
+  function phoFillSel() { const s = phoSel(); if (!s) return; if (!s.options.length) s.innerHTML = PHOTO_SIZES.map(([w, l]) => `<option value="${w}">${l}</option>`).join(''); s.value = String(photoDims().W); s.disabled = !canInsc(); }
+  document.getElementById('photoPxSel').addEventListener('change', e => {
+    if (!canInsc()) { phoFillSel(); return; }
+    const w = +e.target.value;
+    if (w >= 400 && !confirm('Des photos de ' + w + ' × ' + Math.round(w * 1.25) + ' px sont plus lourdes (environ ' + (w >= 600 ? '80 à 250' : '40 à 100') + ' Ko chacune). Avec beaucoup d\'élèves, la mémoire de l\'appareil peut se remplir (les données restent enregistrées en ligne). Continuer ?')) { phoFillSel(); return; }
+    appState.photoPx = w; saveState(false); phoFillSel(); showAlert('Résolution des nouvelles photos : ' + w + ' × ' + Math.round(w * 1.25) + ' px');
+  });
+  document.getElementById('btnPhoCheck').addEventListener('click', async () => {
+    const res = document.getElementById('phoRes'), keys = Object.keys(appState.photos || {}); if (!keys.length) { res.textContent = 'Aucune photo enregistrée.'; return; }
+    res.textContent = 'Analyse de ' + keys.length + ' photo(s)…'; const count = {}; let bytes = 0;
+    for (const k of keys) {
+      const d = appState.photos[k]; bytes += String(d).length;
+      const dim = await new Promise(ok => { const im = new Image(); im.onload = () => ok(im.naturalWidth + ' × ' + im.naturalHeight); im.onerror = () => ok('illisible'); im.src = d; });
+      PH_DIMS[k] = dim; count[dim] = (count[dim] || 0) + 1;
+    }
+    const lines = Object.entries(count).sort((a, b) => b[1] - a[1]).map(([d, n]) => `<b>${d}${d === 'illisible' ? '' : ' px'}</b> : ${n} photo(s)`).join(' • ');
+    res.innerHTML = `${lines}<br>Poids total : ${(bytes / 1048576).toFixed(2)} Mo (≈ ${Math.round(bytes / keys.length / 1024)} Ko par photo). Résolution actuelle pour les nouvelles photos : <b>${photoDims().W} × ${photoDims().H} px</b>.`;
+    renderPhotoMgr();
+  });
   function renderPhotoMgr() {
     const box = document.getElementById('photoMgrList'); if (!box) return;
     const keys = Object.keys(appState.photos || {}).sort();
@@ -7362,7 +7405,7 @@ return r('./index');})();
       <button type="button" class="btn btn-outline" data-phdel="__all" style="color:var(--danger);">Tout supprimer</button></div>
       <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; max-height:420px; overflow:auto;">${keys.map(k => { const o = photoOwner(k); return `<div style="border:1px solid var(--border); border-radius:8px; padding:6px; text-align:center; font-size:0.74rem;">
         <img src="${appState.photos[k]}" alt="" style="width:64px;height:80px;object-fit:cover;border-radius:4px;" />
-        <div style="word-break:break-all;"><code>${esc(phName(k))}</code></div><div style="color:${o ? 'inherit' : 'var(--danger)'};">${o ? esc(o.n) : 'Aucun élève'}</div>
+        <div style="word-break:break-all;"><code>${esc(phName(k))}</code></div>${PH_DIMS[k] ? `<div style="color:var(--muted);">${PH_DIMS[k]} px</div>` : ''}<div style="color:${o ? 'inherit' : 'var(--danger)'};">${o ? esc(o.n) : 'Aucun élève'}</div>
         <button type="button" class="btn btn-outline" data-phdel="${esc(k)}" style="padding:2px 8px; margin-top:4px; color:var(--danger);">Supprimer</button></div>`; }).join('')}</div>`;
   }
   function delPhotoKey(k) {
@@ -7633,7 +7676,7 @@ return r('./index');})();
     return `<div class="bulletin-header doc-header" style="align-items: flex-start; gap: 8px; margin-bottom: 0.75rem;">
       <div style="flex: 1; font-size: 0.8rem; font-weight: 700; line-height: 1.35;"><div>${esc(d.mepu || 'MEPU-A')}</div><div>IRE : ${esc(d.ire || '………………')}</div><div>DCE : ${esc(d.dce || '………………')}</div><div>DSEE : ${esc(d.dsee || '………………')}</div></div>${logo}
       <div style="flex: 2; text-align: center;"><h2 style="font-size: 1.25rem; color: var(--primary-dark); margin-top: 2px;">${schoolNameHtml()}</h2><p style="font-size: 0.8rem;">${esc(d.ville || 'Conakry')} • Année Scolaire ${START_YEAR} - ${START_YEAR + 1}</p><p style="font-size: 0.8rem;">Tél : ${esc(d.telephone || '—')} • E-mail : ${esc(d.email || '—')}</p></div>
-      ${logo}<div class="text-right" style="flex: 1;"><p style="font-weight: 800; font-size: 0.85rem;">REPUBLIQUE DE GUINEE</p><p style="font-weight: 800; font-size: 0.78rem;"><span style="color:#ce1126;">Travail</span>-<span style="color:#e6b800;">Justice</span>-<span style="color:#009460;">Solidarité</span></p>${rightHtml || ''}</div></div>`;
+      ${logo}<div class="text-right" style="flex: 1;"><p style="font-weight: 800; font-size: 0.85rem;">${repName()}</p><p style="font-weight: 800; font-size: 0.78rem;">${repDevise()}</p>${rightHtml || ''}</div></div>`;
   }
   // ===== Messages aux parents (WhatsApp depuis l'ordinateur) =====
   function arrieres(st) {
@@ -7902,7 +7945,7 @@ return r('./index');})();
         ${d.logo ? '<div style="flex:none;width:56px;display:flex;justify-content:center;margin-top:4px"><img src="' + d.logo + '" style="max-height:56px;max-width:56px;object-fit:contain" alt="" /></div>' : ''}
         <div style="flex:2;text-align:center;min-width:0"><div style="font-size:1.05rem;font-weight:800;line-height:1.2">${schoolNameHtml()}</div><p style="font-size:.74rem">${esc(d.ville || 'Conakry')} • Année Scolaire ${START_YEAR} - ${START_YEAR + 1}</p><p style="font-size:.74rem">${[d.adresse ? esc(d.adresse) : '', d.telephone ? 'Tél : ' + esc(d.telephone) : '', d.email ? 'E-mail : ' + esc(d.email) : ''].filter(Boolean).join(' • ')}</p></div>
         ${d.logo ? '<div style="flex:none;width:56px;display:flex;justify-content:center;margin-top:4px"><img src="' + d.logo + '" style="max-height:56px;max-width:56px;object-fit:contain" alt="" /></div>' : ''}
-        <div style="flex:1;text-align:right;white-space:nowrap"><p style="font-weight:800;font-size:.7rem">REPUBLIQUE DE GUINEE</p><p style="font-weight:800;font-size:.66rem"><span style="color:#ce1126">Travail</span>-<span style="color:#e6b800">Justice</span>-<span style="color:#009460">Solidarité</span></p></div>
+        <div style="flex:1;text-align:right;white-space:nowrap"><p style="font-weight:800;font-size:.7rem">${repName()}</p><p style="font-weight:800;font-size:.66rem">${repDevise()}</p></div>
       </div>
       <h1 style="margin-top:14px;border-top:2px solid #111;border-bottom:2px solid #111;padding:4px">REÇU DE PAIEMENT N° ${esc(recu)}</h1>
       <p>Date : <strong>${fmtDate(pays[0].date)}</strong> &nbsp; Mode : <strong>${esc(pays[0].mode || '—')}</strong>${pays[0].ref ? ' &nbsp; Réf. : <strong>' + esc(pays[0].ref) + '</strong>' : ''}</p>
@@ -8000,15 +8043,26 @@ return r('./index');})();
     if (f && f[0] !== 'defaut') document.documentElement.style.setProperty('--app-font', f[2]); else document.documentElement.style.removeProperty('--app-font');
   }
   function renderFonts() {
-    const box = document.getElementById('fontList'); if (!box) return; const cur = appState.police || 'defaut';
-    box.innerHTML = POLICES.map(([k, n, s]) => `<button type="button" data-font="${k}" class="btn ${k === cur ? 'btn-primary' : 'btn-outline'}" style="text-align:left; font-family:${s} !important; padding:8px 10px; line-height:1.25;"><span style="font-size:1.25rem; font-family:${s} !important;">Aa</span> <span style="font-size:.85rem; font-family:${s} !important;">${n}</span><br><span style="font-size:.72rem; font-weight:400; font-family:${s} !important;">Élève : Aminata Diallo — 15,50/20</span></button>`).join('');
+    const sel = document.getElementById('fontSelect'); if (!sel) return; const cur = appState.police || 'defaut';
+    if (!sel.options.length) sel.innerHTML = POLICES.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+    sel.value = POLICES.some(x => x[0] === cur) ? cur : 'defaut';
+    const f = POLICES.find(x => x[0] === sel.value) || POLICES[0], pv = document.getElementById('fontPrev');
+    pv.style.setProperty('font-family', f[2], 'important');
+    pv.innerHTML = `<span style="font-size:1.4rem; font-weight:700; font-family:${f[2]} !important;">Aa</span> &nbsp; <span style="font-family:${f[2]} !important;">Élève : Aminata Diallo — Moyenne 15,50/20 — Mention : Bien</span>`;
+    syncSizeSelect();
   }
-  document.getElementById('fontList').addEventListener('click', e => {
-    const b = e.target.closest('[data-font]'); if (!b || !can('config')) return;
-    appState.police = b.dataset.font; applyFont(); renderFonts(); saveState(false);
+  function syncSizeSelect() {
+    const s = document.getElementById('sizeSelect'); if (!s || !window.getUiScale) return; const v = window.getUiScale();
+    s.value = [...s.options].reduce((b, o) => Math.abs(+o.value - v) < Math.abs(+b.value - v) ? o : b).value;
+  }
+  window.__syncSize = syncSizeSelect;
+  document.getElementById('fontSelect').addEventListener('change', e => {
+    if (!can('config')) { renderFonts(); return; }
+    appState.police = e.target.value; applyFont(); renderFonts(); saveState(false);
   });
+  document.getElementById('sizeSelect').addEventListener('change', e => { if (window.setUiScale) window.setUiScale(+e.target.value); });
   function applyColors() {
-    applyFont();
+    applyFont(); applyRep();
     const c = appState.couleurs, root = document.documentElement.style;
     if (!c || !c.primary) { COL_VARS.forEach(k => root.removeProperty(k)); return; }
     const set = (k, v) => root.setProperty(k, v), parts = c.parts || {};
@@ -8744,14 +8798,14 @@ let pendingPhoto = null;
         const img = new Image();
         img.onerror = () => reject(new Error('image'));
         img.onload = () => {
-          const W = 160, H = 200;
+          const D = photoDims(), W = D.W, H = D.H;
           const c = document.createElement('canvas'); c.width = W; c.height = H;
           const ctx = c.getContext('2d');
           const sc = Math.max(W / img.width, H / img.height);
           const w = img.width * sc, h = img.height * sc;
           ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
           ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
-          resolve(c.toDataURL('image/jpeg', 0.75));
+          resolve(c.toDataURL('image/jpeg', D.q));
         };
         img.src = reader.result;
       };
@@ -8876,14 +8930,14 @@ let pendingPhoto = null;
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const H = 240, W = 192;
+        const D = photoDims(), H = D.H, W = D.W;
         const c = document.createElement('canvas'); c.width = W; c.height = H;
         const ctx = c.getContext('2d');
         const sc = Math.max(W / img.width, H / img.height);
         const w = img.width * sc, h = img.height * sc;
         ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
         ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
-        pendingPhoto = c.toDataURL('image/jpeg', 0.8);
+        pendingPhoto = c.toDataURL('image/jpeg', D.q);
         document.getElementById('esPhotoPrev').innerHTML = `<img src="${pendingPhoto}" alt="" style="width:60px;height:75px;object-fit:cover;border:1px solid #cbd5e1;" />`;
       };
       img.onerror = () => alert("Image illisible.");
@@ -9025,8 +9079,10 @@ let pendingPhoto = null;
       if (ui.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme');
       ['btnTheme', 'btnTheme2'].forEach(id => { const b = document.getElementById(id); if (b) b.textContent = ui.theme === 'dark' ? '☀️' : '🌙'; });
       try { localStorage.setItem(K, JSON.stringify(ui)); } catch (e) {}
+      if (window.__syncSize) { try { window.__syncSize(); } catch (e) {} }
     };
     const zoom = d => { ui.scale = Math.max(0.9, Math.min(1.9, Math.round((ui.scale + d) * 100) / 100)); apply(); };
+    window.getUiScale = () => ui.scale; window.setUiScale = v => { ui.scale = Math.max(0.9, Math.min(1.9, v)); apply(); };
     [['btnZoomIn', 0.1], ['btnZoomIn2', 0.1], ['btnZoomOut', -0.1], ['btnZoomOut2', -0.1]].forEach(([id, d]) => document.getElementById(id).addEventListener('click', () => zoom(d)));
     ['btnTheme', 'btnTheme2'].forEach(id => document.getElementById(id).addEventListener('click', () => { ui.theme = ui.theme === 'dark' ? 'light' : 'dark'; apply(); }));
     apply();
@@ -9148,7 +9204,7 @@ let pendingPhoto = null;
       saveState(false);
     } else if (action === 'direction') {
       if (e.target.dataset.key === 'validite' && !can('users')) { renderConfig(); return alert("Seul l'administrateur peut définir la durée de validité des cartes."); }
-      appState.direction = { ...(appState.direction || {}), [e.target.dataset.key]: e.target.value.trim() };
+      appState.direction = { ...(appState.direction || {}), [e.target.dataset.key]: e.target.value.trim() }; applyRep();
       saveState(false); showAlert('Direction enregistrée');
     } else if (action === 'titulaireSexe') {
       const cl = appState.classes[parseInt(e.target.dataset.ci)];
@@ -9277,7 +9333,7 @@ let pendingPhoto = null;
 
   // ===== Synchronisation Firebase (hors ligne / en ligne) =====
   const SYNC_CFG_KEY = 'erp_sync_cfg', SYNC_META_KEY = 'erp_sync_meta';
-  const SYNC_KEYS = ['classes', 'subjects', 'fees', 'direction', 'presenceCfg', 'employes', 'edt', 'rolePerms', 'profsPublic', 'anneeDebut', 'bloquerImpayes', 'periodLock', 'couleurs', 'infos', 'police', 'permsSplit', 'honStyle'];
+  const SYNC_KEYS = ['classes', 'subjects', 'fees', 'direction', 'presenceCfg', 'employes', 'edt', 'rolePerms', 'profsPublic', 'anneeDebut', 'bloquerImpayes', 'periodLock', 'couleurs', 'infos', 'police', 'permsSplit', 'honStyle', 'photoPx'];
   const SYNC_DICTS = { presence: 'pres', paie: 'paie', depenses: 'dep', gouv: 'gov', satisf: 'sat', dipl: 'dip', sigs: 'sig' };
   const SDK = 'https://www.gstatic.com/firebasejs/9.23.0/';
   const sync = { cfg: null, db: null, remote: new Map(), meta: {}, lct: {}, unsub: null, timer: null, running: false, again: false, mode: null, applying: false, pendingRender: false, state: 'off' };
