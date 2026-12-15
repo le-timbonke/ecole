@@ -422,6 +422,16 @@
     @media print { .info-print { display:block; } }
     /* Tableau d'honneur : modèle bleu, or et blanc */
     #honPage .hon2 { --hb: #1f4e99; --hbd: #14407f; --hg: #f2b632; --ht: #ffffff; --hw: #ffffff; --hp: 1; --hs: 1; position: relative; background: var(--hb); border-radius: 14px; overflow: hidden; margin-top: 8px; color: var(--ht); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #honPage { display: flex; flex-direction: column; min-height: 830px; }
+    #honPage .hon2 { flex: 1; display: flex; flex-direction: column; margin-top: 0; border-radius: 10px; }
+    #honPage .h2-stage { flex: 1; }
+    #honPage .h2-foot { display: flex; flex-direction: column; }
+    #honPage .h2-sign { margin-top: auto; padding-top: 22px; padding-bottom: 10px; align-items: flex-end; }
+    .h2-head { display: grid; grid-template-columns: 150px 84px 1fr 84px 170px; align-items: center; gap: 10px; padding: 12px 18px 4px; color: var(--ht); position: relative; z-index: 2; }
+    .h2-off { font-size: 11px; font-weight: 700; line-height: 1.35; }
+    .h2-lg { display: flex; justify-content: center; } .h2-lg img { width: 78px; height: 78px; object-fit: contain; background: #fff; border-radius: 50%; padding: 4px; }
+    .h2-school { text-align: center; } .h2-school b { display: block; font-size: 26px; font-weight: 900; line-height: 1.05; text-transform: uppercase; letter-spacing: .02em; } .h2-school span { display: block; font-size: 12px; margin-top: 2px; opacity: .92; }
+    .h2-rep { text-align: right; font-size: 11px; } .h2-rep b { display: block; font-size: 12px; font-weight: 800; } .h2-rep span { font-weight: 700; }
     .h2-top { text-align: center; padding: 10px 16px 2px; position: relative; z-index: 2; }
     .h2-t1 { font-size: 40px; font-weight: 900; line-height: 1; letter-spacing: -.5px; }
     .h2-t2 { font-size: 34px; font-weight: 900; line-height: 1.05; margin-top: 2px; }
@@ -447,8 +457,8 @@
     #honPage .h2-com { color: var(--hc, var(--hb)); font-size: calc(12px * var(--hs)); font-style: italic; text-align: center; max-width: 240px; margin-top: 2px; line-height: 1.25; background: none; border: 0; padding: 0; }
     #honPage .h2-pill.hon-com { font-style: normal; text-align: center; max-width: none; color: var(--hb); font-size: 16px; }
     .h2-foot { position: relative; z-index: 1; background: var(--hw); color: #1f2937; padding: 0 10px 4px; font-size: 12px; }
-    #honPage .h2-foot .sigbox, #honPage .h2-foot .sigbox.big { height: 30px; min-height: 0; margin: 0; }
-    #honPage .h2-foot .sigbox img, #honPage .h2-foot .sig-img { max-height: 32px; }
+    #honPage .h2-foot .sigbox, #honPage .h2-foot .sigbox.big { height: 54px; min-height: 0; margin: 0; }
+    #honPage .h2-foot .sigbox img, #honPage .h2-foot .sig-img { max-height: 56px; }
     #honPage .h2-foot strong { font-size: 12px; }
     .h2-foot .hon-compare { margin: 0; }
     #honPage .hon2.lay-ligne .h2c.r0 { grid-column: 1; margin-top: 0; } #honPage .hon2.lay-ligne .h2c.r1 { grid-column: 2; margin-top: 0; } #honPage .hon2.lay-ligne .h2c.r2 { grid-column: 3; margin-top: 0; }
@@ -1537,7 +1547,7 @@
         <h2 style="font-size: 1.15rem;">Tableau d'honneur</h2>
         <p style="font-size: 0.82rem; color: var(--muted);" id="honSub"></p>
       </div>
-      <button type="button" class="btn btn-primary no-print" id="btnPrintHonneur">Imprimer / Enregistrer en PDF</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="btn btn-outline no-print" id="btnImgHonneur">🖼️ Enregistrer en image</button><button type="button" class="btn btn-primary no-print" id="btnPrintHonneur">Imprimer / Enregistrer en PDF</button></div>
     </div>
     <div class="card" id="honArea"></div>
   </section>
@@ -3087,10 +3097,13 @@ return r('./index');})();
   // Année scolaire : octobre à juin (9 mensualités)
   const MOIS = ['Octobre', 'Novembre', 'Décembre', 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin'];
   // Classes qui composent chaque mois, d'octobre à juin : 6ème A et 10ème A (une composition par mois et par matière)
-  const isMonthlyClass = c => /^(6|10)(è|e)me\s*A$/i.test(String(c || '').trim());
+  const isMonthlyClass = c => /^(6|10)(è|e)me\s*A$/i.test(String(c || '').trim()) || /^(terminale|tle\b|12(è|e)me)/i.test(String(c || '').trim());
+  const rangTxt = (n, st) => n === 1 ? (st && st.sexe === 'F' ? '1ère' : '1er') : n + 'ème';
   const monthDe = m => (/^[AEIOUÉÈ]/i.test(m) ? "d'" : 'de ') + m;
   const MONTH_PERIODS = MOIS.map((m, i) => ({ id: 'M' + (i + 1), label: 'Composition du mois ' + monthDe(m), court: m, titre: 'RÉSULTAT de la composition du mois ' + monthDe(m), mensuel: true }));
   const periodsFor = (cyc, classe) => isMonthlyClass(classe) ? MONTH_PERIODS : (PERIODS[cyc] || PERIODS.COLLEGE);
+  // Périodes proposées pour consulter ou saisir : les mois ET les trimestres / semestres (la moyenne annuelle reste calculée sur les mois)
+  const periodsSel = (cyc, classe) => isMonthlyClass(classe) ? MONTH_PERIODS.concat(PERIODS[cyc] || PERIODS.COLLEGE) : periodsFor(cyc, classe);
   let START_YEAR = 2026; // année de début de l'année scolaire en cours (modifiable : « Ouvrir une nouvelle année »)
   const DEFAULT_FEES = {
     COLLEGE:  { inscription: 250000, reinscription: 150000, mensualite: 250000 },
@@ -3244,8 +3257,8 @@ return r('./index');})();
       if (/^M\d$/.test(String(appState.periode || ''))) appState.periode = sh(appState.periode);
       appState.monthIds19 = true; window.__monthDirty = true;
     }
-    if (![...periodsFor(appState.cycle, appState.classe), ANNUEL].some(p => p.id === appState.periode)) {
-      appState.periode = periodsFor(appState.cycle, appState.classe)[0].id;
+    if (![...periodsSel(appState.cycle, appState.classe), ANNUEL].some(p => p.id === appState.periode)) {
+      appState.periode = periodsSel(appState.cycle, appState.classe)[0].id;
     }
 
     // Matières par classe (avant : une liste par cycle)
@@ -4039,7 +4052,7 @@ return r('./index');})();
   }
   function syncPeriodSelect() {
     const cl = (document.getElementById('classeInput') || {}).value || appState.classe;
-    const list = periodsFor(appState.cycle, cl);
+    const list = periodsSel(appState.cycle, cl);
     const opts = list.concat([ANNUEL]);
     if (!opts.some(p => p.id === appState.periode)) appState.periode = list[0].id;
     const sel = document.getElementById('periodeSelect');
@@ -4461,7 +4474,7 @@ return r('./index');})();
     const myMoy = r2b((rankings.find(r => r.id === student.id) || { moyGen: 0 }).moyGen);
     const rankNum = 1 + rankings.filter(r => r2b(r.moyGen) > myMoy).length;
     const isExAequo = rankings.findIndex(r => r2b(r.moyGen) === myMoy) !== rankings.findIndex(r => r.id === student.id);
-    const rankLabel = abandonB ? '—' : `${rankNum}${rankNum === 1 ? 'er' : 'ème'}${isExAequo ? ' ex' : ''} / ${classStudents().filter(s => !(annB && isAbandon(s, cycle))).length}`;
+    const rankLabel = abandonB ? '—' : `${rangTxt(rankNum, student)}${isExAequo ? ' ex' : ''} / ${classStudents().filter(s => !(annB && isAbandon(s, cycle))).length}`;
 
     const bul = computeStudentBulletin(student);
 
@@ -4918,7 +4931,7 @@ return r('./index');})();
       { l: 'Effectif', v: n, s: 'élèves dans la classe' },
       { l: 'Moyenne de la classe', v: fmt(avg), s: `${periodLabel()} • sur ${bareme}` },
       { l: 'Moyenne annuelle', v: fmt(avgAn), s: 'moyenne des périodes saisies', c: 'amber' },
-      { l: 'Taux de réussite', v: Math.round(ok / nk * 100) + ' %', s: `${ok} élève(s) à ${seuil} ou plus${n - rk.length ? ' • ' + (n - rk.length) + ' non classé(s) exclu(s)' : ''}`, c: ok / nk < 0.5 ? 'red' : '' },
+      { l: 'Taux de réussite', v: (ok / nk * 100).toFixed(2) + ' %', s: `${ok} élève(s) à ${seuil} ou plus${n - rk.length ? ' • ' + (n - rk.length) + ' non classé(s) exclu(s)' : ''}`, c: ok / nk < 0.5 ? 'red' : '' },
       { l: 'Meilleure moyenne', v: fmt(best.cur), s: esc(best.st.nom) },
       { l: 'Moyenne la plus faible', v: fmt(worst.cur), s: esc(worst.st.nom), c: worst.cur < seuil ? 'red' : 'amber' }
     ];
@@ -4932,7 +4945,7 @@ return r('./index');})();
       <td>${esc(r.st.matricule)}</td>
       <td><strong>${esc(full(r.st))}</strong></td>
       <td class="text-center highlight-green"><strong>${r.ab ? '—' : fmt(r.cur)}</strong></td>
-      <td class="text-center"><strong>${r.ab ? '—' : r.rang + (r.rang === 1 ? 'er' : 'ème') + (r.ex ? ' ex' : '')}</strong></td>
+      <td class="text-center"><strong>${r.ab ? '—' : rangTxt(r.rang, r.st) + (r.ex ? ' ex' : '')}</strong></td>
       <td>${r.ab ? '' : getMention(r.cur, cycle)}</td>
     </tr>`).join('');
 
@@ -4957,7 +4970,7 @@ return r('./index');})();
     const cnt = pred => { const o = { F: 0, G: 0 }; rows.forEach(r => { if (pred(r)) o[r.st.sexe === 'F' ? 'F' : 'G']++; }); return o; };
     const eff = cnt(() => true), comp = cnt(composed), non = cnt(r => !composed(r));
     const moy = cnt(r => composed(r) && r.cur >= seuil), sans = cnt(r => composed(r) && r.cur < seuil);
-    const pc = (a, t) => t ? (a / t * 100).toFixed(1) + ' %' : '—';
+    const pc = (a, t) => t ? (a / t * 100).toFixed(2) + ' %' : '—';
     const totComp = comp.F + comp.G, totMoy = moy.F + moy.G, pTot = totComp ? totMoy / totComp * 100 : 0;
     const obs = !totComp ? '—' : pTot >= 75 ? 'Très bon résultat' : pTot >= 50 ? 'Résultat satisfaisant' : pTot >= 30 ? 'Résultat passable' : 'Résultat insuffisant';
     const groups = ['Effectif inscrit', 'Ont composé', "N'ont pas composé", 'Ont la moyenne', "N'ont pas la moyenne", '% des moyennants', '% des non moyennants'];
@@ -5026,9 +5039,9 @@ return r('./index');})();
       const ok = moys.filter(m => m >= bareme / 2).length;
       const bars = [
         { v: avg, max: bareme, color: priCol(), text: avg.toFixed(2), name: 'Moyenne /' + bareme },
-        { v: ok, max: st.length, color: '#2563eb', text: Math.round(ok / st.length * 100) + '%', name: 'Taux de réussite' }
+        { v: ok, max: st.length, color: '#2563eb', text: (ok / st.length * 100).toFixed(2) + '%', name: 'Taux de réussite' }
       ];
-      if (showFin) { const att = st.reduce((a, x) => a + feeDue(x), 0), per = st.reduce((a, x) => a + feePaid(x), 0), r = att ? per / att : 0; bars.push({ v: r, max: 1, color: '#f59e0b', text: Math.round(r * 100) + '%', name: 'Recouvrement' }); }
+      if (showFin) { const att = st.reduce((a, x) => a + feeDue(x), 0), per = st.reduce((a, x) => a + feePaid(x), 0), r = att ? per / att : 0; bars.push({ v: r, max: 1, color: '#f59e0b', text: (r * 100).toFixed(2) + '%', name: 'Recouvrement' }); }
       groups.push({ label: c.nom, sub: st.length + ' él.', bars });
     });
     const box = document.getElementById('dashClassChart');
@@ -5071,17 +5084,17 @@ return r('./index');})();
     const absTot = students.reduce((a, s) => a + (parseFloat(s.absences) || 0), 0);
     const attendu = students.reduce((a, s) => a + feeDue(s), 0);
     const percu = students.reduce((a, s) => a + feePaid(s), 0);
-    const taux = attendu ? Math.round(percu / attendu * 100) : 0;
-    const tauxReussite = Math.round(ok / n * 100);
+    const taux = attendu ? +(percu / attendu * 100).toFixed(2) : 0;
+    const tauxReussite = n ? +(ok / n * 100).toFixed(2) : 0;
 
     const kp = [
       { i: '👥', l: 'Effectif', v: n, s: 'élèves inscrits' },
       { i: '📊', l: 'Moyenne de classe', v: fmt(avg), s: `sur ${bareme}` },
-      { i: '✅', l: 'Taux de réussite', v: tauxReussite + ' %', s: `${ok} élève(s) à ${seuil} ou plus`, c: tauxReussite < 50 ? 'red' : '' },
+      { i: '✅', l: 'Taux de réussite', v: tauxReussite.toFixed(2) + ' %', s: `${ok} élève(s) à ${seuil} ou plus`, c: tauxReussite < 50 ? 'red' : '' },
       { i: '🏆', l: 'Meilleure moyenne', v: fmt(best.moy), s: esc(best.s.nom), c: 'amber' },
       { i: '🕒', l: 'Absences cumulées', v: absTot + ' h', s: 'tous élèves confondus', c: 'amber' }
     ];
-    if (showFin) kp.push({ i: '💰', l: 'Recouvrement', v: taux + ' %', s: `${formatGNF(percu)} encaissés`, c: taux < 50 ? 'red' : '' });
+    if (showFin) kp.push({ i: '💰', l: 'Recouvrement', v: taux.toFixed(2) + ' %', s: `${formatGNF(percu)} encaissés`, c: taux < 50 ? 'red' : '' });
     kpis.innerHTML = kp.map(k => `<div class="kpi ${k.c || ''}"><div class="kpi-ic">${k.i || ''}</div><div class="kpi-label">${k.l}</div><div class="kpi-value">${k.v}</div><div class="kpi-sub">${k.s}</div></div>`).join('');
 
     // Moyenne par matière
@@ -5124,7 +5137,7 @@ return r('./index');})();
         return d; };
       const base = Y(0), grid = [0, 0.25, 0.5, 0.75, 1].map(f => { const v = mx / 1.08 * f; return `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--border)" stroke-width="1" /><text x="${L - 6}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)">${v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + ' M' : Math.round(v / 1000) + ' k'}</text>`; }).join('');
       document.getElementById('dashFin').innerHTML = `
-        <p style="margin-bottom:8px;">${formatGNF(percu)} encaissés sur ${formatGNF(attendu)} attendus — <strong>${taux} %</strong></p>
+        <p style="margin-bottom:8px;">${formatGNF(percu)} encaissés sur ${formatGNF(attendu)} attendus — <strong>${taux.toFixed(2)} %</strong></p>
         <div class="bar-track" style="height:12px; margin-bottom:12px;"><div class="bar-fill ${cls}" style="width:${taux}%"></div></div>
         <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Encaissements mensuels de scolarité" style="max-width:100%; height:auto; display:block;">
           ${grid}
@@ -6285,7 +6298,7 @@ return r('./index');})();
   const cardCtx = () => nxCtx(document.getElementById('nxClasse').value, document.getElementById('nxPeriode').value);
   function fillNxPeriods() {
     const nc = document.getElementById('nxClasse'), np = document.getElementById('nxPeriode'); if (!nc || !np) return;
-    const list = periodsFor(classCycle(nc.value) || 'COLLEGE', nc.value), cur = np.value;
+    const list = periodsSel(classCycle(nc.value) || 'COLLEGE', nc.value), cur = np.value;
     np.innerHTML = list.map(p => `<option value="${p.id}">${esc(p.label)}</option>`).join('');
     if (list.some(p => p.id === cur)) np.value = cur; else if (list.some(p => p.id === appState.periode)) np.value = appState.periode;
   }
@@ -6870,7 +6883,9 @@ return r('./index');})();
     if (per === 'AN') return 'AN';
     if (!isMonthlyClass(st.classe)) return per[0] === 'M' ? null : per;
     if (per[0] === 'M') return per;
-    if (honComp(st, HON_LINK[per]) || (per !== 'T3' && per !== 'S2')) return HON_LINK[per];
+    if (honComp(st, HON_LINK[per])) return HON_LINK[per];
+    if (honComp(st, per)) return per;
+    if (per !== 'T3' && per !== 'S2') return HON_LINK[per];
     for (let i = 9; i > (per === 'T3' ? 6 : 4); i--) if (honComp(st, 'M' + i)) return 'M' + i;
     return null;
   }
@@ -6951,6 +6966,29 @@ return r('./index');})();
       document.addEventListener('pointermove', move); document.addEventListener('pointerup', fin); document.addEventListener('pointercancel', abort);
     });
   })();
+  function honHead() {
+    const d = appState.direction || {}, logo = d.logo ? `<img src="${d.logo}" alt="" />` : '';
+    return `<div class="h2-head"${''}><div class="h2-off"><div>${esc(d.mepu || 'MEPU-A')}</div><div>IRE : ${esc(d.ire || '………………')}</div><div>DCE : ${esc(d.dce || '………………')}</div><div>DSEE : ${esc(d.dsee || '………………')}</div></div>
+      <div class="h2-lg">${logo}</div><div class="h2-school"><b>${schoolNameHtml()}</b><span>${esc(d.ville || 'Conakry')} • Année scolaire ${START_YEAR} - ${START_YEAR + 1}</span><span>Tél : ${esc(d.telephone || '—')} • E-mail : ${esc(d.email || '—')}</span></div><div class="h2-lg">${logo}</div>
+      <div class="h2-rep"><b>REPUBLIQUE DE GUINEE</b><span>Travail - Justice - Solidarité</span></div></div>`;
+  }
+  async function honToImage() {
+    const el = document.getElementById('honPage'); if (!el) return;
+    const W = 1200, zoom = parseFloat(el.style.zoom) || 1, H = Math.ceil(el.getBoundingClientRect().height / zoom);
+    const clone = el.cloneNode(true); clone.style.zoom = ''; clone.style.width = W + 'px';
+    clone.querySelectorAll('[contenteditable]').forEach(x => x.removeAttribute('contenteditable'));
+    clone.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); clone.querySelectorAll('.edit-on').forEach(x => x.classList.remove('edit-on'));
+    const css = [...document.styleSheets].map(s => { try { return [...s.cssRules].map(x => x.cssText).join('\n'); } catch (e) { return ''; } }).join('\n');
+    const xhtml = `<div xmlns="http://www.w3.org/1999/xhtml" style="${esc(document.documentElement.getAttribute('style') || '')};width:${W}px;background:#fff;color:#1f2937;font-family:var(--app-font, 'Segoe UI', Roboto, Arial, sans-serif)"><style>${css.replace(/<\/style/gi, '')}</style>${new XMLSerializer().serializeToString(clone)}</div>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%">${xhtml}</foreignObject></svg>`;
+    const img = new Image();
+    await new Promise((ok, ko) => { img.onload = ok; img.onerror = ko; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+    const k = 2, c = document.createElement('canvas'); c.width = W * k; c.height = H * k; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.scale(k, k); g.drawImage(img, 0, 0, W, H);
+    const blob = await new Promise(ok => c.toBlob(ok, 'image/png')); if (!blob) throw new Error('image vide');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'tableau-honneur-' + (document.getElementById('honPage').querySelector('.h2-t2') || { textContent: '' }).textContent.trim().replace(/[^\w]+/g, '-').toLowerCase() + '.png';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  document.getElementById('btnImgHonneur').addEventListener('click', () => honToImage().catch(err => { console.error(err); showAlert('Impossible de créer l\'image sur cet appareil : utilisez « Imprimer / Enregistrer en PDF ».'); }));
   function honFit() {
     const el = document.getElementById('honPage'), box = document.getElementById('honArea'); if (!el || !box) return;
     el.style.width = '1200px'; const w = box.clientWidth; el.style.zoom = w && w < 1200 ? (w / 1200).toFixed(3) : '';
@@ -7002,10 +7040,10 @@ return r('./index');})();
     const opt = (v, t, s) => `<option value="${v}" ${v === s ? 'selected' : ''}>${esc(t)}</option>`;
     document.getElementById('honSub').textContent = 'Les 3 meilleurs élèves du niveau • cliquez sur un commentaire pour le modifier';
     document.getElementById('honArea').innerHTML = honEdHtml() + `<div class="no-print" style="display:flex; gap:8px; margin-bottom:10px;">${levels.length > 1 ? `<select id="honNiv">${levels.map(l => opt(l, l, honNiv)).join('')}</select>` : ''}${pers.filter(p => has(p.id) || p.id === per || (p.id === 'AN' && pers.some(q => q.id !== 'AN' && has(q.id)))).length > 1 ? `<select id="honPer">${pers.filter(p => has(p.id) || p.id === per || (p.id === 'AN' && pers.some(q => q.id !== 'AN' && has(q.id)))).map(p => opt(p.id, p.label, per)).join('')}</select>` : ''}</div>`
-      + `<div id="honPage">${docHeaderHtml('')}`
-      + (top.length ? `<div class="${hcls}" style="${hv}"><div class="h2-top"${EL('t1')}><div class="h2-t1">${esc(S.t1 || "TABLEAU D'HONNEUR")}</div><div class="h2-t2">${titre2}</div><div class="h2-pill hon-com"${EL('pill')} contenteditable="true" data-k="${esc(pk)}" data-auto="${esc(pillAuto)}">${esc(coms[pk] || pillAuto)}</div><div class="h2-year">Année scolaire ${START_YEAR} - ${START_YEAR + 1}</div></div>
+      + `<div id="honPage">`
+      + (top.length ? `<div class="${hcls}" style="${hv}">${honHead()}<div class="h2-top"${EL('t1')}><div class="h2-t1">${esc(S.t1 || "TABLEAU D'HONNEUR")}</div><div class="h2-t2">${titre2}</div><div class="h2-pill hon-com"${EL('pill')} contenteditable="true" data-k="${esc(pk)}" data-auto="${esc(pillAuto)}">${esc(coms[pk] || pillAuto)}</div><div class="h2-year">Année scolaire ${START_YEAR} - ${START_YEAR + 1}</div></div>
         <div class="h2-stage"><div class="h2-wave"></div>${ordre.map(col).join('')}</div>
-        <div class="h2-foot"${EL('foot')}><div class="hon-compare"><b>Meilleur de chaque classe :</b>${compare}</div><p class="h2-msg">${esc(S.msg || 'Félicitations aux lauréats et encouragements à tous les élèves : chaque effort compte et prépare la réussite de demain.')}</p><div class="h2-sign" style="display:flex; justify-content:space-between; padding:0 40px;">${[['etudes', 'Le Directeur des Études', ''], ['general', 'Le Directeur Général', ' big']].map(([k, titre, big]) => { const nom = (appState.direction || {})[k] || ''; return `<div style="text-align:center; min-width:240px;"><strong>${titre}</strong><div class="sigbox${big}">${sigImg(k, nom)}</div><span>${esc(nom)}</span></div>`; }).join('')}</div></div></div>` : '<p style="text-align:center; margin:2rem;">Aucune composition saisie pour cette période.</p>') + '</div>';
+        <div class="h2-foot"${EL('foot')}><div class="hon-compare"><b>Meilleur de chaque classe :</b>${compare}</div><p class="h2-msg">${esc(S.msg || 'Félicitations aux lauréats et encouragements à tous les élèves : chaque effort compte et prépare la réussite de demain.')}</p><div class="h2-sign" style="display:flex; justify-content:space-between; padding:0 48px;">${[['etudes', 'Le Directeur des Études', ''], ['general', 'Le Directeur Général', ' big']].map(([k, titre, big]) => { const nom = (appState.direction || {})[k] || ''; return `<div style="text-align:center; min-width:240px;"><strong>${titre}</strong><div class="sigbox${big}">${sigImg(k, nom)}</div><span>${esc(nom)}</span></div>`; }).join('')}</div></div></div>` : '<p style="text-align:center; margin:2rem;">Aucune composition saisie pour cette période.</p>') + '</div>';
     honFit();
     { const se = HE.open && HE.sel && document.querySelector('#honPage [data-el="' + HE.sel + '"]'); if (se) se.classList.add('sel'); }
     if (document.getElementById('honNiv')) document.getElementById('honNiv').onchange = e => { honNiv = e.target.value; honPer = ''; renderHonneur(); };
@@ -8927,7 +8965,7 @@ let pendingPhoto = null;
     head.innerHTML = `<tr><th>Matricule</th><th>Élève</th><th>Classe</th><th>Naissance</th>${full ? '<th class="text-center">Moy. annuelle</th><th class="text-center">Rang</th><th>Mention</th><th class="text-right">Payé</th><th class="text-right">Reste</th>' : ''}<th class="text-right">Détail</th></tr>`;
     body.innerHTML = rows.map(r => `<tr>
       <td><code>${esc(r.st.matricule)}</code></td><td><strong>${esc(r.st.nom)}</strong></td><td>${esc(r.st.classe || '—')}</td><td>${fmtDate(r.st.naissance)}</td>
-      ${full ? `<td class="text-center">${r.moy === null ? '—' : r.moy.toFixed(3) + ' / ' + r.bareme}</td><td class="text-center">${r.rang === null ? '—' : r.rang + (r.rang === 1 ? 'er' : 'ème') + ' / ' + r.eff}</td><td>${r.mention}</td><td class="text-right">${formatGNF(r.paye)}</td><td class="text-right">${formatGNF(r.reste)}</td>` : ''}
+      ${full ? `<td class="text-center">${r.moy === null ? '—' : r.moy.toFixed(3) + ' / ' + r.bareme}</td><td class="text-center">${r.rang === null ? '—' : rangTxt(r.rang, r.st) + ' / ' + r.eff}</td><td>${r.mention}</td><td class="text-right">${formatGNF(r.paye)}</td><td class="text-right">${formatGNF(r.reste)}</td>` : ''}
       <td class="text-right"><button type="button" class="btn btn-outline" data-action="arch-detail" data-sid="${r.st.id}" style="padding:4px 8px; font-size:0.75rem;">Voir</button></td>
     </tr>`).join('') || `<tr><td colspan="10" style="padding:1rem; color:var(--muted);">Aucun élève ne correspond.</td></tr>`;
   }
