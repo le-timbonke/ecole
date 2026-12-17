@@ -379,6 +379,26 @@
     #cePrev.dragging, #cePrev.dragging * { user-select: none; -webkit-user-select: none; }
     #cePrev [data-el].sel { outline: 2px solid #f97316 !important; }
     .pro-bas > span:first-child { max-width: 50mm; }
+    /* Comptabilité */
+    .cp-home { display: flex; flex-direction: column; margin-top: 8px; }
+    .cp-row { display: flex; align-items: center; gap: 14px; text-align: left; background: transparent; border: 0; border-bottom: 1px solid #e5e7eb; padding: 14px 6px; cursor: pointer; width: 100%; font: inherit; color: inherit; }
+    .cp-row:hover { background: rgba(0,0,0,.035); }
+    .cp-n { font-size: 1.9rem; font-weight: 800; color: #6b7280; min-width: 52px; }
+    .cp-tx b { display: block; font-size: 1.05rem; } .cp-tx small { color: var(--muted); }
+    .cp-ch { margin-left: auto; font-size: 1.8rem; color: #6b7280; }
+    .cp-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 10px 0; }
+    .cp-kpi { border: 1px solid var(--border, #d9e2ec); border-radius: 10px; padding: 8px 10px; background: #fff; }
+    .cp-kpi small { display: block; color: var(--muted); font-size: .68rem; text-transform: uppercase; font-weight: 700; }
+    .cp-kpi b { font-size: 1.05rem; } .cp-kpi span { display: block; font-size: .72rem; color: var(--muted); }
+    .cp-kpi.ok { border-left: 4px solid #1e8449; } .cp-kpi.warn { border-left: 4px solid #c0392b; }
+    .cp-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin: 8px 0; }
+    .cp-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+    .cp-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .cp-badge { background: #eef2f7; border-radius: 999px; padding: 1px 8px; font-size: .7rem; white-space: nowrap; }
+    .cp-check { border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 10px; margin: 6px 0; } .cp-check.warn { background: #fff7f6; border-color: #f3c9c4; } .cp-check ul { margin: 4px 0 0 18px; font-size: .82rem; }
+    .cp-title { margin: .2rem 0; } .cp-sub { color: var(--muted); font-size: .82rem; margin-bottom: 6px; }
+    .cp-printonly { display: none; }
+    @media print { .cp-printonly { display: block; } #sec_COMPTA .card { box-shadow: none; border: 0; padding: 0; } #sec_COMPTA h3 { break-after: avoid; } }
     .stats-table th, .stats-table td { text-align: center; border: 1px solid #94a3b8; padding: 3px 4px; font-size: 0.78rem; }
     .stats-table thead th { text-transform: none; letter-spacing: 0; }
     .tile-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
@@ -779,6 +799,7 @@
     <button type="button" class="nav-tab" id="tab_CONFIG">Configuration</button>
     <button type="button" class="nav-tab" id="tab_FINANCES">Scolarité &amp; paie</button>
     <button type="button" class="nav-tab" id="tab_PAIE">Paie du personnel</button>
+    <button type="button" class="nav-tab" id="tab_COMPTA">Comptabilité</button>
     <button type="button" class="nav-tab" id="tab_BILAN">Revenu annuel</button>
     <button type="button" class="nav-tab" id="tab_RECH">Recherche élève</button>
     <button type="button" class="nav-tab" id="tab_RELEVE">Relevé de paiements</button>
@@ -1544,6 +1565,9 @@
       <div style="overflow-x:auto;"><table><thead id="rechHead"></thead><tbody id="rechBody"></tbody></table></div>
     </div>
   </section>
+
+  <!-- COMPTABILITÉ -->
+  <section id="sec_COMPTA" class="hidden"><div class="card" id="cpRoot"></div></section>
 
   <!-- INFORMATIONS -->
   <section id="sec_INFO" class="hidden">
@@ -4001,7 +4025,7 @@ return r('./index');})();
     else if (e.target.id === 'crFiles') { const fl = Array.from(e.target.files); e.target.value = ''; crsAddFiles(fl); }
   });
 
-  const TAB_ORDER = ['DASH', 'INFO', 'COURS', 'NOTES', 'BULLETIN', 'RESULTS', 'HONNEUR', 'DIPLOMES', 'SATISF', 'GOUV', 'PRESENCE', 'EDT', 'CARTES', 'MATIERES', 'ELEVES', 'CONFIG', 'FINANCES', 'PAIE', 'BILAN', 'RECH', 'RELEVE', 'MSG', 'CHAT', 'ARCHIVES', 'USERS'];
+  const TAB_ORDER = ['DASH', 'INFO', 'COURS', 'NOTES', 'BULLETIN', 'RESULTS', 'HONNEUR', 'DIPLOMES', 'SATISF', 'GOUV', 'PRESENCE', 'EDT', 'CARTES', 'MATIERES', 'ELEVES', 'CONFIG', 'FINANCES', 'PAIE', 'COMPTA', 'BILAN', 'RECH', 'RELEVE', 'MSG', 'CHAT', 'ARCHIVES', 'USERS'];
   const TABS = {
     DASH:     { label: () => 'Tableau de bord', allowed: () => can('dashboard') },
     INFO:     { label: () => 'Informations', allowed: () => !!currentUser },
@@ -4023,6 +4047,7 @@ return r('./index');})();
     BILAN:    { label: () => 'Revenu annuel', allowed: () => can('fin_view') || can('fin_edit') || can('config') },
     RECH:     { label: () => 'Recherche élève', allowed: () => can('bulletin_all') || can('fin_view') || can('config') },
     PAIE:     { label: () => 'Paie du personnel', allowed: () => can('fin_view') || can('fin_edit') || can('config') },
+    COMPTA:   { label: () => 'Comptabilité', allowed: () => can('fin_view') || can('fin_edit') || can('config') },
     MSG:      { label: () => 'Messages aux parents', allowed: () => can('fin_view') || can('fin_edit') || can('config') },
     CHAT:     { label: () => 'Messagerie' + (chatUnread() ? ` (${chatUnread()})` : ''), allowed: () => can('chat') },
     RELEVE:   { label: () => 'Relevé de paiements', allowed: () => can('fin_view') || can('fin_edit') || can('fin_own') },
@@ -4230,7 +4255,7 @@ return r('./index');})();
 
   function updateContextBar() {
     const viewer = isViewerOnly();
-    const show = !!currentTab && currentTab !== 'USERS' && currentTab !== 'PRESENCE' && currentTab !== 'PAIE' && currentTab !== 'CARTES' && currentTab !== 'EDT' && currentTab !== 'RELEVE' && currentTab !== 'MSG' && currentTab !== 'COURS' && currentTab !== 'CHAT' && currentTab !== 'ARCHIVES' && !['INFO', 'HONNEUR', 'FINANCES', 'BILAN', 'GOUV', 'SATISF', 'CONFIG'].includes(currentTab) && !(viewer && currentTab === 'FINANCES');
+    const show = !!currentTab && currentTab !== 'USERS' && currentTab !== 'PRESENCE' && currentTab !== 'PAIE' && currentTab !== 'CARTES' && currentTab !== 'EDT' && currentTab !== 'RELEVE' && currentTab !== 'MSG' && currentTab !== 'COURS' && currentTab !== 'CHAT' && currentTab !== 'ARCHIVES' && !['INFO', 'HONNEUR', 'FINANCES', 'BILAN', 'GOUV', 'SATISF', 'CONFIG', 'COMPTA'].includes(currentTab) && !(viewer && currentTab === 'FINANCES');
     document.getElementById('contextBar').classList.toggle('hidden', !show);
     document.getElementById('classeBox').classList.toggle('hidden', viewer);
     document.getElementById('cycleBox').classList.toggle('hidden', viewer);
@@ -6518,7 +6543,7 @@ return r('./index');})();
     ['Inscriptions et listes', [['ELEVES', '👤', 'Inscription et liste des élèves'], ['ELEVES', '📥', 'Importer des élèves'], ['CARTES', '🪪', 'Cartes scolaires']]],
     ['Matières, classes et emplois du temps', [['MATIERES', '📚', 'Matières et coefficients'], ['CONFIG', '⚙️', 'Configuration'], ['EDT', '🗓️', 'Emplois du temps'], ['PRESENCE', '✅', 'Contrôle de présence']]],
     ['Saisie des notes et bulletins', [['NOTES', '📝', 'Saisie des notes'], ['BULLETIN', '📄', 'Bulletins de notes'], ['RESULTS', '🏆', 'Résultats par classe'], ['HONNEUR', '🏅', "Tableau d'honneur"], ['DIPLOMES', '🎓', 'Diplômes préscolaire'], ['SATISF', '🌟', 'Satisfecit professionnels'], ['GOUV', '🏛️', 'Gouvernement des élèves']]],
-    ['Scolarité et paie', [['FINANCES', '💰', 'Scolarité et recouvrement'], ['RELEVE', '🧾', 'Relevé de scolarité'], ['MSG', '💬', 'Messages aux parents'], ['PAIE', '👨‍🏫', 'Paie du personnel'], ['BILAN', '📊', 'Revenu annuel et dépenses'], ['RECH', '🔎', 'Recherche élève']]],
+    ['Scolarité et paie', [['FINANCES', '💰', 'Scolarité et recouvrement'], ['RELEVE', '🧾', 'Relevé de scolarité'], ['MSG', '💬', 'Messages aux parents'], ['PAIE', '👨‍🏫', 'Paie du personnel'], ['COMPTA', '📒', 'Comptabilité'], ['BILAN', '📊', 'Revenu annuel et dépenses'], ['RECH', '🔎', 'Recherche élève']]],
     ['Communication', [['INFO', '📢', 'Informations'], ['CHAT', '✉️', 'Messagerie']]],
     ['Administration', [['USERS', '🔐', 'Comptes et accès'], ['ARCHIVES', '🗄️', 'Archives']]]
   ];
@@ -7561,6 +7586,340 @@ return r('./index');})();
   });
   document.getElementById('btnPrintBilan').addEventListener('click', () => window.print());
 
+  // ================= COMPTABILITÉ : 10 rubriques reliées à la scolarité, à la paie et aux dépenses =================
+  const CP_REC = ["Droits d'inscription", 'Droits de réinscription', 'Mensualités de scolarité', 'Autres recettes scolaires', 'Autres recettes'];
+  const CP_DEP = ['Salaires', 'Achats et fournitures', ...DEP_CATS.filter(c => c !== 'Fournitures et matériel'), 'Fournitures et matériel'];
+  const CP_NONCHARGE = ['Avances au personnel', 'Investissements', 'Virement'];
+  const cpView = () => can('fin_view') || can('fin_edit') || can('config');
+  const cpEdit = () => can('fin_edit') || can('config');
+  const cpUid = p => p + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
+  const cpFm = n => formatGNF(Math.round(n || 0));
+  const cpPc = (a, b) => b ? (a / b * 100).toFixed(2) + ' %' : '—';
+  const cpName = st => [st.prenom, st.nomFamille].filter(Boolean).join(' ') || st.nom;
+  const cpMonthIdx = iso => { const d = new Date(iso); if (isNaN(d)) return 0; return Math.max(0, Math.min(MOIS.length - 1, (d.getFullYear() - START_YEAR) * 12 + d.getMonth() - 9)); };
+  const cpMonthEnd = i => new Date(moisYear(i), (9 + i) % 12 + 1, 0).toLocaleDateString('sv-SE');
+  const cpDays = iso => Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  function CP() {
+    const c = appState.compta = appState.compta || {};
+    if (!c.comptes || !c.comptes.length) c.comptes = [{ id: 'cs', nom: 'Caisse principale', type: 'caisse', init: 0 }, { id: 'bq', nom: 'Banque', type: 'banque', init: 0 }, { id: 'mm', nom: 'Mobile Money', type: 'mobile', init: 0 }];
+    ['ecritures', 'fournisseurs', 'achats', 'stocks', 'mvts', 'immos', 'charges', 'maint', 'contrats', 'avances'].forEach(k => { c[k] = c[k] || []; });
+    c.budget = c.budget || { rec: {}, dep: {} }; c.pointage = c.pointage || {}; c.releves = c.releves || {}; c.defaut = c.defaut || {};
+    return c;
+  }
+  const cpCpt = id => CP().comptes.find(a => a.id === id) || CP().comptes[0];
+  const cpDefAcc = kind => { const c = CP(); return (c.defaut && c.defaut[kind] && c.comptes.some(a => a.id === c.defaut[kind])) ? c.defaut[kind] : (c.comptes.find(a => a.type === 'caisse') || c.comptes[0]).id; };
+  function cpAccByMode(mode) { const c = CP(), m = String(mode || '').toLowerCase(), type = /mobile|orange|momo|mtn|money|wave/.test(m) ? 'mobile' : /vir|ch[eè]que|banq|bank/.test(m) ? 'banque' : 'caisse'; return (c.comptes.find(a => a.type === type) || c.comptes[0]).id; }
+  // Journal unique : tout ce qui est encaissé ou décaissé, d'où que ça vienne
+  function cpLedger() {
+    const c = CP(), L = [], push = e => L.push(e);
+    appState.students.forEach(st => (st.paiements || []).forEach((p, n) => {
+      const m = p.montant || 0; if (!m) return;
+      const cat = p.type === 'DROIT' ? (st.typeInsc === 'REINSCRIPTION' ? 'Droits de réinscription' : "Droits d'inscription") : p.type === 'MENSUALITE' ? 'Mensualités de scolarité' : 'Autres recettes scolaires';
+      push({ k: 'p:' + (p.id || st.id + '_' + n), date: p.date || todayISO(), sens: 'R', cat, lib: `${cpName(st)} — ${p.type === 'MENSUALITE' ? (MOIS[p.mois] || 'mensualité') : p.type === 'DROIT' ? 'droits' : 'autre paiement'}`, montant: m, compte: p.compte || cpAccByMode(p.mode), src: 'Scolarité', ref: p.recu || p.ref || '' });
+    }));
+    const upto = moisIndexNow();
+    for (let i = 0; i <= upto && i < MOIS.length; i++) appState.employes.forEach(e => { const n = Math.max(0, paieCalc(e, paieRec(i, e.id), i).net); if (n > 0) push({ k: 's:' + i + ':' + e.id, date: cpMonthEnd(i), sens: 'D', cat: 'Salaires', lib: `Salaire ${MOIS[i]} — ${e.nom}`, montant: n, compte: cpDefAcc('paie'), src: 'Paie' }); });
+    Object.values(appState.depenses || {}).forEach(d => push({ k: 'd:' + d.id, date: d.date, sens: 'D', cat: d.cat, lib: d.lib || d.cat, montant: d.montant || 0, compte: d.compte || cpDefAcc('dep'), src: 'Dépenses' }));
+    c.achats.forEach(a => (a.reglements || []).forEach(r => push({ k: 'r:' + r.id, date: r.date, sens: 'D', cat: a.immo ? 'Investissements' : 'Achats et fournitures', lib: `Règlement ${a.ref || a.objet || 'achat'} — ${a.fournisseur || ''}`, montant: r.montant, compte: r.compte, src: 'Achats', tiers: a.fournisseur })));
+    c.charges.filter(x => x.statut === 'paye').forEach(x => push({ k: 'c:' + x.id, date: x.dpaye || x.date, sens: 'D', cat: x.cat, lib: x.lib, montant: x.montant, compte: x.compte || cpDefAcc('dep'), src: 'Charges' }));
+    c.avances.forEach(a => push({ k: 'v:' + a.id, date: a.date, sens: 'D', cat: 'Avances au personnel', lib: `Avance — ${a.emp}`, montant: a.montant, compte: a.compte || cpDefAcc('paie'), src: 'Personnel' }));
+    c.ecritures.forEach(x => {
+      if (x.type === 'V') { push({ k: 'e:' + x.id + ':a', date: x.date, sens: 'D', cat: 'Virement', lib: x.lib || 'Virement', montant: x.montant, compte: x.compte, src: 'Manuel', man: x.id }); push({ k: 'e:' + x.id + ':b', date: x.date, sens: 'R', cat: 'Virement', lib: x.lib || 'Virement', montant: x.montant, compte: x.compte2, src: 'Manuel', man: x.id }); }
+      else push({ k: 'e:' + x.id, date: x.date, sens: x.type, cat: x.cat, lib: x.lib, montant: x.montant, compte: x.compte, src: 'Manuel', man: x.id, ref: x.ref, tiers: x.tiers });
+    });
+    return L.sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.k).localeCompare(String(b.k)));
+  }
+  const cpSum = (L, f) => L.filter(f).reduce((s, e) => s + (e.montant || 0), 0);
+  function cpSolde(L, id) { const a = cpCpt(id); return (a.init || 0) + cpSum(L, e => e.compte === id && e.sens === 'R') - cpSum(L, e => e.compte === id && e.sens === 'D'); }
+  const cpProduits = L => L.filter(e => e.sens === 'R' && e.cat !== 'Virement');
+  const cpCharges = L => L.filter(e => e.sens === 'D' && !CP_NONCHARGE.includes(e.cat));
+  function cpByCat(arr) { const o = {}; arr.forEach(e => { o[e.cat] = (o[e.cat] || 0) + e.montant; }); return o; }
+  function cpByMonth(arr) { const o = MOIS.map(() => 0); arr.forEach(e => { o[cpMonthIdx(e.date)] += e.montant; }); return o; }
+  // Amortissement linéaire prorata temporis
+  function cpAmort(im) {
+    const d = new Date(im.date), n = isNaN(d) ? 0 : Math.max(0, (new Date().getFullYear() - d.getFullYear()) * 12 + new Date().getMonth() - d.getMonth()), dur = Math.max(1, im.duree || 1) * 12;
+    const cumul = Math.min(im.valeur, im.valeur * n / dur); return { cumul, vnc: im.valeur - cumul, annuel: im.valeur / Math.max(1, im.duree || 1) };
+  }
+  const cpDette = a => Math.max(0, (a.montant || 0) - (a.reglements || []).reduce((s, r) => s + r.montant, 0));
+  function cpAvanceReste(a) { const rem = (a.plan || []).filter(p => p.mi <= moisIndexNow() && a.appliquee).reduce((s, p) => s + p.montant, 0); return Math.max(0, a.montant - rem); }
+  function cpScol() {
+    let att = 0, enc = 0, rest = 0, exig = 0; const byClass = {}, top = [];
+    appState.students.forEach(st => { const a = feeDue(st), e = feePaid(st), r = resteTotal(st), x = montantExigible(st); att += a; enc += e; rest += r; exig += x; const b = byClass[st.classe] = byClass[st.classe] || { n: 0, att: 0, enc: 0, rest: 0, exig: 0 }; b.n++; b.att += a; b.enc += e; b.rest += r; b.exig += x; if (x > 0) top.push({ nom: cpName(st), classe: st.classe, exig: x, rest: r }); });
+    return { att, enc, rest, exig, byClass, top: top.sort((a, b) => b.exig - a.exig) };
+  }
+  // Budget : réalisé par rubrique (relié au journal)
+  function cpBudget(L) {
+    const b = CP().budget, rec = cpByCat(cpProduits(L)), dep = cpByCat(cpCharges(L)), mi = moisIndexNow() + 1;
+    const row = (cat, kind, real) => { const bud = +(b[kind] || {})[cat] || 0; return { cat, bud, real, ecart: bud - real, proj: mi > 0 ? real / mi * MOIS.length : real }; };
+    const cats = (kind, base, real) => [...new Set([...base, ...Object.keys(b[kind] || {}), ...Object.keys(real)])];
+    return { rec: cats('rec', CP_REC, rec).map(c => row(c, 'rec', rec[c] || 0)), dep: cats('dep', CP_DEP, dep).map(c => row(c, 'dep', dep[c] || 0)) };
+  }
+  function cpChecks(L) {
+    const c = CP(), out = [], add = (ok, titre, det) => out.push({ ok, titre, det: det || [] }), per = moisIndexNow() + 1;
+    const neg = c.comptes.filter(a => cpSolde(L, a.id) < 0); add(!neg.length, 'Soldes de trésorerie positifs', neg.map(a => `${a.nom} : ${cpFm(cpSolde(L, a.id))}`));
+    const ecarts = c.comptes.filter(a => c.releves[a.id] && c.releves[a.id].solde !== undefined && Math.abs(cpPointe(L, a.id) - c.releves[a.id].solde) > 0.5); add(!ecarts.length, 'Rapprochements bancaires sans écart', ecarts.map(a => `${a.nom} : écart ${cpFm(cpPointe(L, a.id) - c.releves[a.id].solde)}`));
+    const sansMode = appState.students.reduce((n, st) => n + (st.paiements || []).filter(p => !p.mode).length, 0); add(!sansMode, 'Paiements des élèves avec mode de paiement', sansMode ? [`${sansMode} paiement(s) sans mode : classés en caisse par défaut`] : []);
+    const seen = {}, dup = []; c.ecritures.forEach(x => { const k = [x.date, x.montant, x.lib, x.type].join('|'); if (seen[k]) dup.push(`${fmtDate(x.date)} — ${x.lib} — ${cpFm(x.montant)}`); seen[k] = 1; }); add(!dup.length, 'Pas de doublons dans les écritures manuelles', dup.slice(0, 5));
+    const retard = c.achats.filter(a => cpDette(a) > 0 && a.statut !== 'commande' && cpDays(a.date) > 30); add(!retard.length, 'Factures fournisseurs réglées à moins de 30 jours', retard.slice(0, 5).map(a => `${a.fournisseur} — ${a.ref || a.objet} : ${cpFm(cpDette(a))} depuis ${cpDays(a.date)} j`));
+    const trop = c.achats.filter(a => (a.reglements || []).reduce((s, r) => s + r.montant, 0) > a.montant + 0.5); add(!trop.length, 'Aucun règlement supérieur à la facture', trop.map(a => `${a.fournisseur} — ${a.ref || a.objet}`));
+    const bas = c.stocks.filter(s => s.qte <= (s.seuil || 0)); add(!bas.length, 'Stocks au-dessus du seuil d\'alerte', bas.slice(0, 5).map(s => `${s.nom} : ${s.qte} ${s.unite || ''} (seuil ${s.seuil || 0})`));
+    const ct = c.contrats.filter(k => k.fin && cpDays(k.fin) > -30); add(!ct.length, 'Aucun contrat expiré ou expirant dans 30 jours', ct.map(k => `${(appState.employes.find(e => e.id === k.empId) || {}).nom || '?'} — ${k.type} : fin ${fmtDate(k.fin)}`));
+    const sc = appState.employes.filter(e => !c.contrats.some(k => k.empId === e.id)); add(!sc.length, 'Chaque employé a un contrat enregistré', sc.slice(0, 5).map(e => e.nom));
+    const bd = cpBudget(L).dep.filter(r => r.bud > 0 && r.real > r.bud); add(!bd.length, 'Aucune dépense au-dessus du budget', bd.map(r => `${r.cat} : ${cpPc(r.real, r.bud)} du budget`));
+    const imp = c.charges.filter(x => x.statut !== 'paye' && x.echeance && cpDays(x.echeance) > 0); add(!imp.length, 'Aucune charge échue impayée', imp.slice(0, 5).map(x => `${x.lib} — échéance ${fmtDate(x.echeance)}`));
+    const rec = cpSum(cpProduits(L), () => true), dep = cpSum(cpCharges(L), () => true); add(rec >= dep, 'Résultat de l\'exercice positif', rec >= dep ? [] : [`Déficit de ${cpFm(dep - rec)}`]);
+    return out;
+  }
+  function cpPointe(L, id) { const c = CP(), a = cpCpt(id); return (a.init || 0) + cpSum(L, e => e.compte === id && e.sens === 'R' && c.pointage[e.k]) - cpSum(L, e => e.compte === id && e.sens === 'D' && c.pointage[e.k]); }
+
+  // ----- Interface -----
+  const CPS = { page: 0, f: { mois: '', sens: '', compte: '', src: '' }, t: {}, rap: '', rapAll: false };
+  const CP_PAGES = [
+    ['Scolarité et recouvrement', 'Élèves, facturation, paiements et impayés'], ['Comptabilité générale', 'Recettes, dépenses, journaux et bilans'], ['Trésorerie et banques', 'Caisses, comptes et rapprochements'],
+    ['Budget prévisionnel', 'Budgets, prévisions et réalisations'], ['Personnel et paie', 'Contrats, rémunérations et avances'], ['Achats et fournisseurs', 'Commandes, factures et règlements'],
+    ['Stocks et immobilisations', 'Matériels, fournitures et inventaires'], ['Charges et maintenance', 'Factures, entretien et réparations'], ['Rapports et contrôles', 'États financiers et vérifications'], ['Tableau de bord de direction', 'Indicateurs et analyses financières']
+  ];
+  const cpT = (heads, rows, rc = [], foot) => `<div style="overflow-x:auto;"><table><thead><tr>${heads.map((h, i) => `<th${rc.includes(i) ? ' class="text-right"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map(r => `<tr>${r.map((v, i) => `<td${rc.includes(i) ? ' class="text-right"' : ''}>${v}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${heads.length}" style="color:var(--muted);">Aucune donnée.</td></tr>`}</tbody>${foot ? `<tfoot><tr style="font-weight:800; background:#f2f7f5;">${foot.map((v, i) => `<td${rc.includes(i) ? ' class="text-right"' : ''}>${v}</td>`).join('')}</tr></tfoot>` : ''}</table></div>`;
+  const cpI = (id, label, type, val, ph) => `<div><label for="${id}">${label}</label><input type="${type || 'text'}" id="${id}" value="${esc(val === undefined ? '' : val)}" placeholder="${esc(ph || '')}" ${type === 'number' ? 'min="0" step="1"' : ''} /></div>`;
+  const cpS = (id, label, opts, val) => `<div><label for="${id}">${label}</label><select id="${id}">${opts.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}" ${String(v) === String(val === undefined ? '' : val) ? 'selected' : ''}>${esc(l)}</option>`; }).join('')}</select></div>`;
+  const cpKpi = (l, v, s, tone) => `<div class="cp-kpi ${tone || ''}"><small>${l}</small><b>${v}</b>${s ? `<span>${s}</span>` : ''}</div>`;
+  const cpV = id => (document.getElementById(id) || {}).value;
+  const cpBtn = (a, label, extra, cls) => `<button type="button" class="btn ${cls || 'btn-outline'}" data-cpa="${a}" ${extra || ''}>${label}</button>`;
+  const cpTabs = (page, tabs) => `<div class="cp-tabs no-print">${tabs.map(([k, l]) => `<button type="button" class="btn ${(CPS.t[page] || tabs[0][0]) === k ? 'btn-primary' : 'btn-outline'}" data-cpa="tab" data-p="${page}" data-k="${k}">${l}</button>`).join('')}</div>`;
+  const cpTab = (page, def) => CPS.t[page] || def;
+  const cpAccOpts = () => CP().comptes.map(a => [a.id, a.nom]);
+  const cpSrcLink = { Scolarité: 'FINANCES', Paie: 'PAIE', Dépenses: 'BILAN' };
+
+  function cpP1() {
+    const s = cpScol(), rows = Object.entries(s.byClass).sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'fr', { numeric: true })).map(([cl, b]) => [esc(cl), b.n, cpFm(b.att), cpFm(b.enc), cpFm(b.rest), cpFm(b.exig), cpPc(b.enc, b.att)]);
+    return `<div class="cp-kpis">${cpKpi('Montant attendu', cpFm(s.att))}${cpKpi('Encaissé', cpFm(s.enc), cpPc(s.enc, s.att) + ' du attendu', 'ok')}${cpKpi('Reste à payer', cpFm(s.rest))}${cpKpi('Impayés exigibles', cpFm(s.exig), 'à ce jour', s.exig > 0 ? 'warn' : 'ok')}${cpKpi('Taux de recouvrement', cpPc(s.enc, s.att))}</div>
+      <p class="no-print">${cpBtn('goto', 'Ouvrir la scolarité et les paiements', 'data-tab="FINANCES"', 'btn-primary')}</p>
+      <h3>Par classe</h3>${cpT(['Classe', 'Élèves', 'Attendu', 'Encaissé', 'Reste', 'Exigible', 'Recouvrement'], rows, [1, 2, 3, 4, 5, 6], ['Total', appState.students.length, cpFm(s.att), cpFm(s.enc), cpFm(s.rest), cpFm(s.exig), cpPc(s.enc, s.att)])}
+      <h3>Principaux impayés (exigibles à ce jour)</h3>${cpT(['Élève', 'Classe', 'Exigible', 'Reste total'], s.top.slice(0, 15).map(x => [esc(x.nom), esc(x.classe), cpFm(x.exig), cpFm(x.rest)]), [2, 3])}`;
+  }
+  function cpP2(L) {
+    const f = CPS.f, tab = cpTab(2, 'journal'), edit = cpEdit();
+    let list = L.filter(e => (f.mois === '' || cpMonthIdx(e.date) === +f.mois) && (!f.sens || e.sens === f.sens) && (!f.compte || e.compte === f.compte) && (!f.src || e.src === f.src));
+    const rec = cpSum(list, e => e.sens === 'R' && e.cat !== 'Virement'), dep = cpSum(list, e => e.sens === 'D' && e.cat !== 'Virement');
+    const rows = list.map(e => [fmtDate(e.date), `<span class="cp-badge">${esc(e.src)}</span>`, esc(e.lib) + (e.ref ? `<br><small>Réf. ${esc(e.ref)}</small>` : ''), esc(e.cat), esc(cpCpt(e.compte).nom), e.sens === 'R' ? cpFm(e.montant) : '', e.sens === 'D' ? cpFm(e.montant) : '', e.man && edit ? `<button type="button" class="btn btn-danger no-print" data-cpa="del-ec" data-id="${esc(e.man)}" style="padding:2px 8px;">✕</button>` : (cpSrcLink[e.src] ? `<button type="button" class="btn btn-outline no-print" data-cpa="goto" data-tab="${cpSrcLink[e.src]}" style="padding:2px 8px;">Voir</button>` : '')]);
+    const filt = `<div class="cp-form no-print">${cpS('cpfM', 'Mois', [['', 'Tous'], ...MOIS.map((m, i) => [String(i), m])], f.mois)}${cpS('cpfS', 'Sens', [['', 'Recettes et dépenses'], ['R', 'Recettes'], ['D', 'Dépenses']], f.sens)}${cpS('cpfC', 'Compte', [['', 'Tous'], ...cpAccOpts()], f.compte)}${cpS('cpfO', 'Origine', [['', 'Toutes'], 'Scolarité', 'Paie', 'Dépenses', 'Achats', 'Charges', 'Personnel', 'Manuel'], f.src)}</div>`;
+    const form = `<div class="cp-form">${cpI('cpeD', 'Date', 'date', todayISO())}${cpS('cpeT', 'Opération', [['R', 'Recette'], ['D', 'Dépense'], ['V', 'Virement entre comptes']], 'R')}${cpI('cpeL', 'Libellé', 'text', '', 'Ex. Don, vente de cahiers…')}${cpS('cpeK', 'Catégorie', [...CP_REC, ...CP_DEP.filter(c => !CP_REC.includes(c))], 'Autres recettes')}${cpI('cpeM', 'Montant (GNF)', 'number')}${cpS('cpeC', 'Compte', cpAccOpts())}${cpS('cpeC2', 'Vers le compte (virement)', cpAccOpts(), (CP().comptes[1] || CP().comptes[0]).id)}${cpI('cpeR', 'Pièce / référence')}</div><p>${cpBtn('add-ec', 'Enregistrer l\'opération', '', 'btn-primary')}</p><p style="font-size:.8rem; color:var(--muted);">Les paiements des élèves, les salaires, les dépenses, les achats, les charges et les avances arrivent automatiquement dans le journal : on ne les saisit pas deux fois.</p>`;
+    return cpTabs(2, [['journal', 'Journal'], ['saisie', 'Saisir une opération']]) + (tab === 'saisie' ? (edit ? form : '<p>Lecture seule.</p>') : `${filt}<div class="cp-kpis">${cpKpi('Recettes', cpFm(rec), '', 'ok')}${cpKpi('Dépenses', cpFm(dep))}${cpKpi('Solde de la sélection', cpFm(rec - dep), '', rec - dep >= 0 ? 'ok' : 'warn')}${cpKpi('Opérations', list.length)}</div>` + cpT(['Date', 'Origine', 'Libellé', 'Rubrique', 'Compte', 'Recette', 'Dépense', ''], rows, [5, 6]));
+  }
+  function cpP3(L) {
+    const c = CP(), edit = cpEdit(), tab = cpTab(3, 'comptes');
+    const rows = c.comptes.map(a => { const e = cpSum(L, x => x.compte === a.id && x.sens === 'R'), d = cpSum(L, x => x.compte === a.id && x.sens === 'D'); return [esc(a.nom), a.type === 'caisse' ? 'Caisse' : a.type === 'banque' ? 'Banque' : 'Mobile Money', cpFm(a.init || 0), cpFm(e), cpFm(d), `<b style="color:${cpSolde(L, a.id) < 0 ? '#c0392b' : 'inherit'}">${cpFm(cpSolde(L, a.id))}</b>`, edit ? `<button type="button" class="btn btn-outline no-print" data-cpa="ren-cpt" data-id="${a.id}" style="padding:2px 8px;">Modifier</button> <button type="button" class="btn btn-danger no-print" data-cpa="del-cpt" data-id="${a.id}" style="padding:2px 8px;">✕</button>` : '']; });
+    const tot = c.comptes.reduce((s, a) => s + cpSolde(L, a.id), 0);
+    const compt = `<div class="cp-kpis">${cpKpi('Trésorerie totale', cpFm(tot), '', tot >= 0 ? 'ok' : 'warn')}${c.comptes.map(a => cpKpi(esc(a.nom), cpFm(cpSolde(L, a.id)))).join('')}</div>${cpT(['Compte', 'Type', 'Solde initial', 'Encaissements', 'Décaissements', 'Solde', ''], rows, [2, 3, 4, 5], ['Total', '', cpFm(c.comptes.reduce((s, a) => s + (a.init || 0), 0)), cpFm(cpSum(L, x => x.sens === 'R')), cpFm(cpSum(L, x => x.sens === 'D')), cpFm(tot), ''])}`
+      + (edit ? `<h3 class="no-print">Ajouter un compte</h3><div class="cp-form no-print">${cpI('cpaN', 'Nom du compte')}${cpS('cpaT', 'Type', [['caisse', 'Caisse'], ['banque', 'Banque'], ['mobile', 'Mobile Money']])}${cpI('cpaI', 'Solde initial (GNF)', 'number', '0')}</div><p class="no-print">${cpBtn('add-cpt', 'Ajouter le compte', '', 'btn-primary')}</p><h3 class="no-print">Comptes utilisés automatiquement</h3><div class="cp-form no-print">${cpS('cpdP', 'Salaires payés depuis', cpAccOpts(), cpDefAcc('paie'))}${cpS('cpdD', 'Autres dépenses payées depuis', cpAccOpts(), cpDefAcc('dep'))}</div><p style="font-size:.8rem;color:var(--muted);" class="no-print">Les paiements des élèves vont dans la caisse, la banque ou le Mobile Money selon leur mode de paiement.</p>` : '');
+    const id = CPS.rap && c.comptes.some(a => a.id === CPS.rap) ? CPS.rap : (c.comptes.find(a => a.type !== 'caisse') || c.comptes[0]).id, rel = c.releves[id] || {};
+    let ent = L.filter(e => e.compte === id); if (!CPS.rapAll) ent = ent.filter(e => !c.pointage[e.k]);
+    const pt = cpPointe(L, id), ecart = rel.solde === undefined || rel.solde === '' ? null : pt - rel.solde;
+    const rap = `<div class="cp-form no-print">${cpS('cprA', 'Compte à rapprocher', cpAccOpts(), id)}${cpI('cprS', 'Solde du relevé (GNF)', 'number', rel.solde === undefined ? '' : rel.solde)}${cpI('cprD', 'Date du relevé', 'date', rel.date || todayISO())}</div>
+      <div class="cp-kpis">${cpKpi('Solde pointé (livres)', cpFm(pt))}${cpKpi('Solde du relevé', rel.solde === undefined || rel.solde === '' ? '—' : cpFm(rel.solde))}${cpKpi('Écart', ecart === null ? '—' : cpFm(ecart), '', ecart === null ? '' : Math.abs(ecart) < 1 ? 'ok' : 'warn')}</div>
+      <p class="no-print"><label style="display:inline-flex;gap:6px;align-items:center;"><input type="checkbox" id="cprAll" style="width:auto;" ${CPS.rapAll ? 'checked' : ''} /> Afficher aussi les opérations déjà pointées</label> ${edit ? cpBtn('point-all', 'Tout pointer') : ''}</p>
+      ${cpT(['Pointé', 'Date', 'Libellé', 'Recette', 'Dépense'], ent.slice(0, 300).map(e => [`<input type="checkbox" data-cpa="pointe" data-k="${esc(e.k)}" ${c.pointage[e.k] ? 'checked' : ''} ${edit ? '' : 'disabled'} style="width:auto;" />`, fmtDate(e.date), esc(e.lib), e.sens === 'R' ? cpFm(e.montant) : '', e.sens === 'D' ? cpFm(e.montant) : '']), [3, 4])}${ent.length > 300 ? '<p><small>300 premières opérations affichées.</small></p>' : ''}`;
+    return cpTabs(3, [['comptes', 'Comptes'], ['rapprochement', 'Rapprochement']]) + (tab === 'rapprochement' ? rap : compt);
+  }
+  function cpP4(L) {
+    const B = cpBudget(L), edit = cpEdit(), mi = moisIndexNow() + 1;
+    const rowH = (kind, r) => [esc(r.cat), edit ? `<input type="number" min="0" step="1" value="${r.bud || ''}" data-bud="${kind}" data-cat="${esc(r.cat)}" style="width:130px;text-align:right;" />` : cpFm(r.bud), cpFm(r.real), `<span style="color:${(kind === 'rec' ? r.ecart > 0 : r.ecart < 0) ? '#c0392b' : '#1e8449'}">${cpFm(kind === 'rec' ? r.real - r.bud : r.ecart)}</span>`, cpPc(r.real, r.bud), cpFm(r.proj)];
+    const tt = (arr, k) => arr.reduce((s, r) => s + r[k], 0);
+    const head = ['Rubrique', 'Budget annuel', 'Réalisé', 'Écart', 'Exécution', 'Prévision fin d\'année'];
+    const resB = tt(B.rec, 'bud') - tt(B.dep, 'bud'), resR = tt(B.rec, 'real') - tt(B.dep, 'real');
+    return `<div class="cp-kpis">${cpKpi('Recettes budgétées', cpFm(tt(B.rec, 'bud')))}${cpKpi('Recettes réalisées', cpFm(tt(B.rec, 'real')), cpPc(tt(B.rec, 'real'), tt(B.rec, 'bud')), 'ok')}${cpKpi('Dépenses budgétées', cpFm(tt(B.dep, 'bud')))}${cpKpi('Dépenses réalisées', cpFm(tt(B.dep, 'real')), cpPc(tt(B.dep, 'real'), tt(B.dep, 'bud')), tt(B.dep, 'real') > tt(B.dep, 'bud') && tt(B.dep, 'bud') > 0 ? 'warn' : '')}${cpKpi('Résultat budgété', cpFm(resB))}${cpKpi('Résultat réalisé', cpFm(resR), '', resR >= 0 ? 'ok' : 'warn')}</div>
+      ${edit ? `<p class="no-print">${cpBtn('bud-fill', 'Pré-remplir les recettes avec les frais de scolarité attendus')} ${cpBtn('bud-clear', 'Effacer le budget')}</p>` : ''}
+      <h3>Recettes</h3>${cpT(head, B.rec.map(r => rowH('rec', r)), [1, 2, 3, 4, 5], ['Total', cpFm(tt(B.rec, 'bud')), cpFm(tt(B.rec, 'real')), cpFm(tt(B.rec, 'real') - tt(B.rec, 'bud')), cpPc(tt(B.rec, 'real'), tt(B.rec, 'bud')), cpFm(tt(B.rec, 'proj'))])}
+      <h3>Dépenses</h3>${cpT(head, B.dep.map(r => rowH('dep', r)), [1, 2, 3, 4, 5], ['Total', cpFm(tt(B.dep, 'bud')), cpFm(tt(B.dep, 'real')), cpFm(tt(B.dep, 'bud') - tt(B.dep, 'real')), cpPc(tt(B.dep, 'real'), tt(B.dep, 'bud')), cpFm(tt(B.dep, 'proj'))])}
+      <p style="font-size:.78rem;color:var(--muted);">Le réalisé vient du journal. Prévision de fin d'année : rythme des ${mi} mois écoulés prolongé sur les ${MOIS.length} mois de l'année.</p>`;
+  }
+  function cpP5(L) {
+    const c = CP(), edit = cpEdit(), upto = moisIndexNow(), sal = cpSum(L, e => e.cat === 'Salaires'), av = c.avances.reduce((s, a) => s + cpAvanceReste(a), 0);
+    const last = e => Math.max(0, paieCalc(e, paieRec(upto, e.id), upto).net);
+    const rows = appState.employes.map(e => { const k = c.contrats.find(x => x.empId === e.id) || {}; return [esc(e.nom), esc(e.fonction || ''), edit ? `<select data-ct="${esc(e.id)}" data-f="type">${['', 'CDI', 'CDD', 'Vacataire', 'Stage'].map(o => `<option ${k.type === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : esc(k.type || '—'), edit ? `<input type="date" data-ct="${esc(e.id)}" data-f="debut" value="${esc(k.debut || '')}" />` : fmtDate(k.debut), edit ? `<input type="date" data-ct="${esc(e.id)}" data-f="fin" value="${esc(k.fin || '')}" />` : fmtDate(k.fin), cpFm(e.type === 'HORAIRE' ? 0 : e.montant) + (e.type === 'HORAIRE' ? ` <small>(${cpFm(e.montant)}/h)</small>` : ''), cpFm(last(e))]; });
+    const avRows = c.avances.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(a => [fmtDate(a.date), esc(a.emp), cpFm(a.montant), a.mois + ' mois', cpFm(a.montant - cpAvanceReste(a)), cpFm(cpAvanceReste(a)), a.appliquee ? 'Retenue en paie' : 'Non appliquée', edit ? `${a.appliquee ? '' : cpBtn('av-apply', 'Appliquer à la paie', `data-id="${a.id}"`)} <button type="button" class="btn btn-danger" data-cpa="av-del" data-id="${a.id}" style="padding:2px 8px;">✕</button>` : '']);
+    return `<div class="cp-kpis">${cpKpi('Effectif', appState.employes.length)}${cpKpi('Salaires nets versés', cpFm(sal), 'depuis octobre')}${cpKpi('Net moyen du dernier mois', cpFm(appState.employes.length ? appState.employes.reduce((s, e) => s + last(e), 0) / appState.employes.length : 0))}${cpKpi('Avances à rembourser', cpFm(av), '', av > 0 ? 'warn' : '')}</div>
+      <p class="no-print">${cpBtn('goto', 'Ouvrir la paie du personnel', 'data-tab="PAIE"', 'btn-primary')}</p>
+      <h3>Contrats et rémunérations</h3>${cpT(['Employé', 'Fonction', 'Contrat', 'Début', 'Fin', 'Salaire de base', `Net ${MOIS[upto]}`], rows, [5, 6])}
+      <h3>Avances sur salaire</h3>${edit ? `<div class="cp-form no-print">${cpS('cpvE', 'Employé', appState.employes.map(e => [e.id, e.nom]))}${cpI('cpvD', 'Date', 'date', todayISO())}${cpI('cpvM', 'Montant (GNF)', 'number')}${cpI('cpvN', 'Remboursement en (mois)', 'number', '3')}${cpS('cpvC', 'Payée depuis', cpAccOpts(), cpDefAcc('paie'))}</div><p class="no-print">${cpBtn('av-add', 'Enregistrer l\'avance', '', 'btn-primary')}</p>` : ''}${cpT(['Date', 'Employé', 'Montant', 'Durée', 'Remboursé', 'Reste', 'État', ''], avRows, [2, 4, 5])}
+      <p style="font-size:.78rem;color:var(--muted);">« Appliquer à la paie » inscrit la retenue chaque mois sur la fiche de paie : le net du salarié diminue et le journal suit automatiquement.</p>`;
+  }
+
+  function cpP6() {
+    const c = CP(), edit = cpEdit(), tab = cpTab(6, 'achats'), dette = c.achats.reduce((s, a) => s + cpDette(a), 0);
+    if (tab === 'fournisseurs') {
+      const rows = c.fournisseurs.map(f => { const ach = c.achats.filter(a => a.fournisseur === f.nom); return [esc(f.nom), esc(f.tel || ''), esc(f.adresse || ''), ach.length, cpFm(ach.reduce((s, a) => s + a.montant, 0)), cpFm(ach.reduce((s, a) => s + cpDette(a), 0)), edit ? `<button type="button" class="btn btn-danger" data-cpa="fr-del" data-id="${f.id}" style="padding:2px 8px;">✕</button>` : '']; });
+      return cpTabs(6, [['achats', 'Achats et règlements'], ['fournisseurs', 'Fournisseurs']]) + (edit ? `<div class="cp-form no-print">${cpI('cpfN', 'Nom du fournisseur')}${cpI('cpfT', 'Téléphone')}${cpI('cpfA', 'Adresse')}</div><p class="no-print">${cpBtn('fr-add', 'Ajouter le fournisseur', '', 'btn-primary')}</p>` : '') + cpT(['Fournisseur', 'Téléphone', 'Adresse', 'Achats', 'Total acheté', 'Reste dû', ''], rows, [3, 4, 5]);
+    }
+    const ST = { commande: 'Commandé', recu: 'Reçu', facture: 'Facturé' };
+    const open = c.achats.filter(a => cpDette(a) > 0), rows = c.achats.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(a => { const paye = a.montant - cpDette(a); return [fmtDate(a.date), esc(a.fournisseur || '—'), esc(a.objet || '') + (a.ref ? `<br><small>Réf. ${esc(a.ref)}</small>` : ''), cpFm(a.montant), cpFm(paye), `<b style="color:${cpDette(a) > 0 ? '#c0392b' : '#1e8449'}">${cpFm(cpDette(a))}</b>`, ST[a.statut] || a.statut, a.immo ? 'Immobilisation' : 'Consommable', edit ? `${a.statut !== 'facture' ? cpBtn('ac-next', a.statut === 'commande' ? 'Marquer reçu' : 'Marquer facturé', `data-id="${a.id}"`) : ''} ${a.immo && !a.immoCree ? cpBtn('ac-immo', 'Créer l\'immobilisation', `data-id="${a.id}"`) : ''} ${!(a.reglements || []).length ? `<button type="button" class="btn btn-danger" data-cpa="ac-del" data-id="${a.id}" style="padding:2px 8px;">✕</button>` : ''}` : '']; });
+    return cpTabs(6, [['achats', 'Achats et règlements'], ['fournisseurs', 'Fournisseurs']]) + `<div class="cp-kpis">${cpKpi('Total des achats', cpFm(c.achats.reduce((s, a) => s + a.montant, 0)))}${cpKpi('Déjà réglé', cpFm(c.achats.reduce((s, a) => s + a.montant - cpDette(a), 0)), '', 'ok')}${cpKpi('Dettes fournisseurs', cpFm(dette), open.length + ' facture(s) à régler', dette > 0 ? 'warn' : 'ok')}</div>`
+      + (edit ? `<h3 class="no-print">Nouvel achat ou commande</h3><div class="cp-form no-print">${cpI('cpaD', 'Date', 'date', todayISO())}${cpS('cpaF', 'Fournisseur', [['', '— choisir —'], ...c.fournisseurs.map(f => f.nom)])}${cpI('cpaO', 'Objet de l\'achat', 'text', '', 'Ex. Craies, bureaux…')}${cpI('cpaR', 'N° facture / bon')}${cpI('cpaM', 'Montant (GNF)', 'number')}${cpS('cpaS', 'État', [['commande', 'Commandé'], ['recu', 'Reçu'], ['facture', 'Facturé']], 'facture')}${cpS('cpaN', 'Nature', [['cons', 'Consommable / fourniture'], ['immo', 'Immobilisation (matériel durable)']])}${cpI('cpaA', 'Entrer en stock : article')}${cpI('cpaQ', 'Quantité reçue', 'number')}</div><p class="no-print">${cpBtn('ac-add', 'Enregistrer l\'achat', '', 'btn-primary')}</p>
+        <h3 class="no-print">Règlement d'une facture</h3><div class="cp-form no-print">${cpS('cprF', 'Facture à régler', [['', '— choisir —'], ...open.map(a => [a.id, `${a.fournisseur || ''} — ${a.objet || a.ref} — reste ${cpFm(cpDette(a))}`])])}${cpI('cprFD', 'Date', 'date', todayISO())}${cpI('cprFM', 'Montant payé (GNF)', 'number')}${cpS('cprFC', 'Payé depuis', cpAccOpts(), cpDefAcc('dep'))}</div><p class="no-print">${cpBtn('ac-reg', 'Enregistrer le règlement', '', 'btn-primary')}</p>` : '')
+      + cpT(['Date', 'Fournisseur', 'Objet', 'Montant', 'Réglé', 'Reste', 'État', 'Nature', ''], rows, [3, 4, 5]);
+  }
+  function cpStockHtml(c, edit) {
+    const rows = c.stocks.map(s => [esc(s.nom), esc(s.cat || ''), esc(s.unite || ''), `<b style="color:${s.qte <= (s.seuil || 0) ? '#c0392b' : 'inherit'}">${s.qte}</b>`, s.seuil || 0, cpFm(s.pu), cpFm(s.qte * (s.pu || 0)), edit ? `${cpBtn('st-in', '+ Entrée', `data-id="${s.id}"`)} ${cpBtn('st-out', '− Sortie', `data-id="${s.id}"`)} ${cpBtn('st-inv', 'Inventaire', `data-id="${s.id}"`)} <button type="button" class="btn btn-danger" data-cpa="st-del" data-id="${s.id}" style="padding:2px 8px;">✕</button>` : '']);
+    const mv = c.mvts.slice(-15).reverse().map(m => [fmtDate(m.date), esc((c.stocks.find(s => s.id === m.item) || { nom: '?' }).nom), m.sens === 'E' ? '+' + m.qte : m.sens === 'S' ? '−' + m.qte : '= ' + m.qte, esc(m.motif || '')]);
+    return `<div class="cp-kpis">${cpKpi('Articles', c.stocks.length)}${cpKpi('Valeur du stock', cpFm(c.stocks.reduce((s, x) => s + x.qte * (x.pu || 0), 0)))}${cpKpi('Sous le seuil', c.stocks.filter(s => s.qte <= (s.seuil || 0)).length, '', c.stocks.some(s => s.qte <= (s.seuil || 0)) ? 'warn' : 'ok')}</div>`
+      + (edit ? `<div class="cp-form no-print">${cpI('cpsN', 'Article')}${cpS('cpsC', 'Catégorie', ['Fourniture scolaire', 'Produit d\'entretien', 'Matériel', 'Autre'])}${cpI('cpsU', 'Unité', 'text', '', 'ex. boîte, ramette')}${cpI('cpsQ', 'Quantité', 'number', '0')}${cpI('cpsS', 'Seuil d\'alerte', 'number', '0')}${cpI('cpsP', 'Prix unitaire (GNF)', 'number', '0')}</div><p class="no-print">${cpBtn('st-add', 'Ajouter l\'article', '', 'btn-primary')}</p>` : '')
+      + cpT(['Article', 'Catégorie', 'Unité', 'Quantité', 'Seuil', 'Prix unitaire', 'Valeur', ''], rows, [3, 4, 5, 6]) + '<h3>Derniers mouvements</h3>' + cpT(['Date', 'Article', 'Quantité', 'Motif'], mv);
+  }
+  function cpImmoHtml(c, edit) {
+    const rows = c.immos.map(i => { const a = cpAmort(i); return [esc(i.nom), esc(i.cat || ''), fmtDate(i.date), cpFm(i.valeur), (i.duree || 0) + ' ans', cpFm(a.annuel), cpFm(a.cumul), `<b>${cpFm(a.vnc)}</b>`, i.achat ? 'Achat lié' : '', edit ? `<button type="button" class="btn btn-danger" data-cpa="im-del" data-id="${i.id}" style="padding:2px 8px;">✕</button>` : '']; });
+    const tot = k => c.immos.reduce((s, i) => s + (k === 'valeur' ? i.valeur : cpAmort(i)[k]), 0);
+    return `<div class="cp-kpis">${cpKpi('Valeur d\'origine', cpFm(tot('valeur')))}${cpKpi('Amortissements cumulés', cpFm(tot('cumul')))}${cpKpi('Valeur nette comptable', cpFm(tot('vnc')), '', 'ok')}${cpKpi('Dotation annuelle', cpFm(tot('annuel')))}</div>`
+      + (edit ? `<div class="cp-form no-print">${cpI('cpiN', 'Désignation')}${cpS('cpiC', 'Catégorie', ['Mobilier', 'Matériel informatique', 'Matériel pédagogique', 'Bâtiment et aménagements', 'Véhicule', 'Autre'])}${cpI('cpiD', 'Date d\'acquisition', 'date', todayISO())}${cpI('cpiV', 'Valeur (GNF)', 'number')}${cpI('cpiA', 'Durée d\'amortissement (ans)', 'number', '5')}</div><p class="no-print">${cpBtn('im-add', 'Ajouter l\'immobilisation', '', 'btn-primary')}</p>` : '')
+      + cpT(['Désignation', 'Catégorie', 'Acquisition', 'Valeur', 'Durée', 'Dotation/an', 'Cumul', 'VNC', '', ''], rows, [3, 5, 6, 7], ['Total', '', '', cpFm(tot('valeur')), '', cpFm(tot('annuel')), cpFm(tot('cumul')), cpFm(tot('vnc')), '', '']);
+  }
+  const cpP7 = () => { const c = CP(), edit = cpEdit(); return cpTabs(7, [['stocks', 'Stocks et fournitures'], ['immos', 'Immobilisations']]) + (cpTab(7, 'stocks') === 'immos' ? cpImmoHtml(c, edit) : cpStockHtml(c, edit)); };
+  function cpP8() {
+    const c = CP(), edit = cpEdit(), tab = cpTab(8, 'charges');
+    if (tab === 'maint') {
+      const ST = { afaire: 'À faire', encours: 'En cours', fait: 'Terminé' };
+      const rows = c.maint.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(m => [fmtDate(m.date), esc(m.equip), esc(m.desc || ''), m.prio === 'urgent' ? '<b style="color:#c0392b">Urgente</b>' : 'Normale', cpFm(m.cout || 0), ST[m.statut], edit ? `${m.statut === 'afaire' ? cpBtn('mt-go', 'Démarrer', `data-id="${m.id}"`) : ''} ${m.statut !== 'fait' ? cpBtn('mt-end', 'Terminer', `data-id="${m.id}"`) : ''} ${m.statut === 'fait' && m.cout > 0 && !m.charge ? cpBtn('mt-bill', 'Enregistrer en charge', `data-id="${m.id}"`) : ''} ${m.charge ? '<small>Charge créée</small>' : ''} <button type="button" class="btn btn-danger" data-cpa="mt-del" data-id="${m.id}" style="padding:2px 8px;">✕</button>` : '']);
+      return cpTabs(8, [['charges', 'Charges et factures'], ['maint', 'Entretien et réparations']]) + `<div class="cp-kpis">${cpKpi('À faire', c.maint.filter(m => m.statut === 'afaire').length)}${cpKpi('En cours', c.maint.filter(m => m.statut === 'encours').length)}${cpKpi('Coût des travaux terminés', cpFm(c.maint.filter(m => m.statut === 'fait').reduce((s, m) => s + (m.cout || 0), 0)))}</div>`
+        + (edit ? `<div class="cp-form no-print">${cpI('cpmD', 'Date', 'date', todayISO())}${cpI('cpmE', 'Lieu / équipement', 'text', '', 'Ex. Salle 3, groupe électrogène')}${cpI('cpmT', 'Travaux à faire')}${cpS('cpmP', 'Priorité', [['normal', 'Normale'], ['urgent', 'Urgente']])}${cpI('cpmC', 'Coût estimé (GNF)', 'number')}</div><p class="no-print">${cpBtn('mt-add', 'Enregistrer l\'intervention', '', 'btn-primary')}</p>` : '')
+        + cpT(['Date', 'Équipement', 'Travaux', 'Priorité', 'Coût', 'État', ''], rows, [4]);
+    }
+    const ap = c.charges.filter(x => x.statut !== 'paye'), ret = ap.filter(x => x.echeance && cpDays(x.echeance) > 0);
+    const rows = c.charges.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(x => [fmtDate(x.date), esc(x.cat), esc(x.lib), cpFm(x.montant), x.echeance ? fmtDate(x.echeance) : '—', x.statut === 'paye' ? `<span style="color:#1e8449">Payée le ${fmtDate(x.dpaye)}</span>` : (x.echeance && cpDays(x.echeance) > 0 ? '<b style="color:#c0392b">En retard</b>' : 'À payer'), edit ? `${x.statut !== 'paye' ? cpBtn('ch-pay', 'Payer', `data-id="${x.id}"`) : ''} <button type="button" class="btn btn-danger" data-cpa="ch-del" data-id="${x.id}" style="padding:2px 8px;">✕</button>` : '']);
+    return cpTabs(8, [['charges', 'Charges et factures'], ['maint', 'Entretien et réparations']]) + `<div class="cp-kpis">${cpKpi('Charges à payer', cpFm(ap.reduce((s, x) => s + x.montant, 0)), ap.length + ' facture(s)', ap.length ? 'warn' : 'ok')}${cpKpi('En retard', cpFm(ret.reduce((s, x) => s + x.montant, 0)), ret.length + ' facture(s)', ret.length ? 'warn' : 'ok')}${cpKpi('Charges payées', cpFm(c.charges.filter(x => x.statut === 'paye').reduce((s, x) => s + x.montant, 0)))}</div>`
+      + (edit ? `<div class="cp-form no-print">${cpI('cphD', 'Date de la facture', 'date', todayISO())}${cpS('cphK', 'Catégorie', DEP_CATS)}${cpI('cphL', 'Libellé', 'text', '', 'Ex. Facture EDG de décembre')}${cpI('cphM', 'Montant (GNF)', 'number')}${cpI('cphE', 'Échéance', 'date')}${cpS('cphS', 'État', [['a_payer', 'À payer'], ['paye', 'Déjà payée']])}${cpS('cphC', 'Payée depuis', cpAccOpts(), cpDefAcc('dep'))}</div><p class="no-print">${cpBtn('ch-add', 'Enregistrer la charge', '', 'btn-primary')}</p>` : '')
+      + cpT(['Date', 'Catégorie', 'Libellé', 'Montant', 'Échéance', 'État', ''], rows, [3]);
+  }
+  function cpSign() {
+    const d = appState.direction || {}, a = accountant();
+    return `<div class="cp-sign" style="display:flex; margin-top:1rem; font-size:.85rem; break-inside:avoid;"><div style="text-align:center; flex:1;"><strong>Le Comptable</strong><div class="sigbox">${a.img ? '<img class="sig-img" src="' + a.img + '" alt="" />' : ''}</div><span>${esc(a.nom || '')}</span></div><div style="text-align:center; flex:1;"><strong>Le Directeur Général</strong><div class="sigbox">${sigImg('general', d.general || '')}</div><span>${esc(d.general || '')}</span></div></div>`;
+  }
+  function cpP9(L) {
+    const c = CP(), tab = cpTab(9, 'resultat'), prod = cpByCat(cpProduits(L)), ch = cpByCat(cpCharges(L)), P = Object.values(prod).reduce((s, v) => s + v, 0), C = Object.values(ch).reduce((s, v) => s + v, 0);
+    const tabs = cpTabs(9, [['resultat', 'Compte de résultat'], ['patrimoine', 'Situation patrimoniale'], ['balance', 'Balance par rubrique'], ['journal', 'Journal général'], ['controles', 'Vérifications']]);
+    if (tab === 'resultat') {
+      const dot = c.immos.reduce((s, i) => s + cpAmort(i).annuel, 0), r = P - C;
+      return tabs + cpT(['Produits (recettes)', 'Montant', '%'], Object.entries(prod).map(([k, v]) => [esc(k), cpFm(v), cpPc(v, P)]), [1, 2], ['Total des produits', cpFm(P), '100.00 %']) + '<br>' + cpT(['Charges (dépenses)', 'Montant', '%'], Object.entries(ch).map(([k, v]) => [esc(k), cpFm(v), cpPc(v, C)]), [1, 2], ['Total des charges', cpFm(C), '100.00 %'])
+        + `<div class="cp-kpis">${cpKpi('Résultat avant amortissements', cpFm(r), r >= 0 ? 'excédent' : 'déficit', r >= 0 ? 'ok' : 'warn')}${cpKpi('Dotations annuelles aux amortissements', cpFm(dot))}${cpKpi('Résultat après dotations', cpFm(r - dot), '', r - dot >= 0 ? 'ok' : 'warn')}</div><p style="font-size:.78rem;color:var(--muted);">Les avances au personnel, les achats d'immobilisations et les virements entre comptes ne sont pas des charges.</p>`;
+    }
+    if (tab === 'patrimoine') {
+      const sc = cpScol(), vnc = c.immos.reduce((s, i) => s + cpAmort(i).vnc, 0), stk = c.stocks.reduce((s, x) => s + x.qte * (x.pu || 0), 0), av = c.avances.reduce((s, a) => s + cpAvanceReste(a), 0), tr = c.comptes.reduce((s, a) => s + cpSolde(L, a.id), 0);
+      const dF = c.achats.reduce((s, a) => s + cpDette(a), 0), cP = c.charges.filter(x => x.statut !== 'paye').reduce((s, x) => s + x.montant, 0), act = vnc + stk + sc.exig + av + Math.max(0, tr), pas = dF + cP + Math.max(0, -tr);
+      return tabs + `<div class="grid-2" style="gap:1rem;">${cpT(['Actif (ce que possède l\'école)', 'Montant'], [['Immobilisations nettes', cpFm(vnc)], ['Stocks valorisés', cpFm(stk)], ['Frais de scolarité à recevoir (exigibles)', cpFm(sc.exig)], ['Avances au personnel à récupérer', cpFm(av)], ['Trésorerie (caisses et banques)', cpFm(Math.max(0, tr))]], [1], ['Total de l\'actif', cpFm(act)])}${cpT(['Dettes (ce que doit l\'école)', 'Montant'], [['Fournisseurs', cpFm(dF)], ['Charges à payer', cpFm(cP)], ['Découvert de trésorerie', cpFm(Math.max(0, -tr))]], [1], ['Total des dettes', cpFm(pas)])}</div>${cpKpi('Situation nette (actif − dettes)', cpFm(act - pas), '', act - pas >= 0 ? 'ok' : 'warn')}<p style="font-size:.78rem;color:var(--muted);">Situation simplifiée établie à partir des données saisies, pas un bilan comptable légal.</p>`;
+    }
+    if (tab === 'balance') {
+      const cats = [...new Set(L.map(e => e.cat))].sort(), rows = cats.map(k => [esc(k), cpFm(cpSum(L, e => e.cat === k && e.sens === 'R')), cpFm(cpSum(L, e => e.cat === k && e.sens === 'D'))]);
+      return tabs + cpT(['Rubrique', 'Total recettes', 'Total dépenses'], rows, [1, 2], ['Total', cpFm(cpSum(L, e => e.sens === 'R')), cpFm(cpSum(L, e => e.sens === 'D'))]);
+    }
+    if (tab === 'journal') return tabs + cpT(['Date', 'Origine', 'Libellé', 'Rubrique', 'Compte', 'Recette', 'Dépense'], L.map(e => [fmtDate(e.date), esc(e.src), esc(e.lib), esc(e.cat), esc(cpCpt(e.compte).nom), e.sens === 'R' ? cpFm(e.montant) : '', e.sens === 'D' ? cpFm(e.montant) : '']), [5, 6], ['Total', '', '', '', '', cpFm(cpSum(L, e => e.sens === 'R')), cpFm(cpSum(L, e => e.sens === 'D'))]);
+    const ck = cpChecks(L), bad = ck.filter(x => !x.ok).length;
+    return tabs + `<div class="cp-kpis">${cpKpi('Contrôles réussis', (ck.length - bad) + ' / ' + ck.length, '', bad ? 'warn' : 'ok')}${cpKpi('Points à vérifier', bad, '', bad ? 'warn' : 'ok')}</div>` + ck.map(x => `<div class="cp-check ${x.ok ? 'ok' : 'warn'}"><b>${x.ok ? '✅' : '⚠️'} ${esc(x.titre)}</b>${x.det.length ? '<ul>' + x.det.map(d => `<li>${esc(d)}</li>`).join('') + '</ul>' : ''}</div>`).join('');
+  }
+  function cpBars(labels, series, colors, names) {
+    const W = 640, H = 230, pad = 36, max = Math.max(1, ...series.flat()), bw = (W - pad - 8) / labels.length, k = series.length, w = Math.max(4, (bw - 8) / k);
+    const bars = labels.map((l, i) => series.map((s, j) => { const h = (H - pad - 22) * s[i] / max; return `<rect x="${pad + i * bw + 4 + j * w}" y="${H - pad - h}" width="${w - 1}" height="${Math.max(0, h)}" fill="${colors[j]}"><title>${esc(names[j])} — ${esc(l)} : ${cpFm(s[i])}</title></rect>`; }).join('') + `<text x="${pad + i * bw + bw / 2}" y="${H - 14}" font-size="10" text-anchor="middle" fill="#64748b">${esc(l.slice(0, 4))}</text>`).join('');
+    const grid = [0, .5, 1].map(f => `<line x1="${pad}" x2="${W - 4}" y1="${H - pad - (H - pad - 22) * f}" y2="${H - pad - (H - pad - 22) * f}" stroke="#e2e8f0"/><text x="${pad - 4}" y="${H - pad - (H - pad - 22) * f + 3}" font-size="9" text-anchor="end" fill="#64748b">${Math.round(max * f / 1000000 * 10) / 10} M</text>`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%; max-width:760px;" role="img">${grid}${bars}</svg><div style="font-size:.78rem;">${names.map((n, j) => `<span style="margin-right:12px;"><i style="display:inline-block;width:10px;height:10px;background:${colors[j]};border-radius:2px;"></i> ${esc(n)}</span>`).join('')}</div>`;
+  }
+  const cpHBars = (items, color) => items.map(([l, v, p]) => `<div style="margin:4px 0;"><div style="display:flex;justify-content:space-between;font-size:.8rem;"><span>${esc(l)}</span><b>${p}</b></div><div style="background:#e5eaf0;border-radius:4px;height:10px;"><div style="width:${Math.min(100, parseFloat(p))}%;background:${color};height:10px;border-radius:4px;"></div></div><small style="color:var(--muted);">${cpFm(v)}</small></div>`).join('');
+  function cpP10(L) {
+    const c = CP(), sc = cpScol(), prod = cpProduits(L), ch = cpCharges(L), P = cpSum(prod, () => true), C = cpSum(ch, () => true), tr = c.comptes.reduce((s, a) => s + cpSolde(L, a.id), 0), sal = cpSum(L, e => e.cat === 'Salaires');
+    const B = cpBudget(L), bd = B.dep.reduce((s, r) => s + r.bud, 0), br = B.dep.reduce((s, r) => s + r.real, 0), dF = c.achats.reduce((s, a) => s + cpDette(a), 0), cP = c.charges.filter(x => x.statut !== 'paye').reduce((s, x) => s + x.montant, 0), ck = cpChecks(L).filter(x => !x.ok).length;
+    const cat = cpByCat(ch), catItems = Object.entries(cat).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, v, cpPc(v, C)]), clItems = Object.entries(sc.byClass).map(([k, b]) => [k, b.enc, cpPc(b.enc, b.att)]).sort((a, b) => parseFloat(a[2]) - parseFloat(b[2]));
+    return `<div class="cp-kpis">${cpKpi('Recettes', cpFm(P), '', 'ok')}${cpKpi('Dépenses', cpFm(C))}${cpKpi('Résultat', cpFm(P - C), P >= C ? 'excédent' : 'déficit', P >= C ? 'ok' : 'warn')}${cpKpi('Trésorerie', cpFm(tr), '', tr >= 0 ? 'ok' : 'warn')}${cpKpi('Taux de recouvrement', cpPc(sc.enc, sc.att), 'des frais attendus')}${cpKpi('Impayés exigibles', cpFm(sc.exig), '', sc.exig ? 'warn' : 'ok')}${cpKpi('Masse salariale / recettes', cpPc(sal, P))}${cpKpi('Budget dépenses consommé', cpPc(br, bd), bd ? '' : 'budget non saisi')}${cpKpi('Dettes fournisseurs', cpFm(dF), '', dF ? 'warn' : 'ok')}${cpKpi('Charges à payer', cpFm(cP), '', cP ? 'warn' : 'ok')}${cpKpi('Points à vérifier', ck, '', ck ? 'warn' : 'ok')}</div>
+      <h3>Recettes et dépenses par mois</h3>${cpBars(MOIS, [cpByMonth(prod), cpByMonth(ch)], ['#1e8449', '#c0392b'], ['Recettes', 'Dépenses'])}
+      <div class="grid-2" style="gap:1.2rem;"><div><h3>Répartition des dépenses</h3>${cpHBars(catItems, '#c0392b') || '<p>Aucune dépense.</p>'}</div><div><h3>Recouvrement par classe</h3>${cpHBars(clItems, '#2e86c1') || '<p>Aucun élève.</p>'}</div></div>`;
+  }
+
+  function cpStockIn(nom, qte, motif, date, pu) {
+    const c = CP(); let s = c.stocks.find(x => x.nom.toLowerCase() === String(nom).trim().toLowerCase());
+    if (!s) { s = { id: cpUid('s'), nom: String(nom).trim(), cat: 'Fourniture scolaire', unite: '', qte: 0, seuil: 0, pu: 0 }; c.stocks.push(s); }
+    s.qte += qte; if (pu > 0) s.pu = Math.round(pu); c.mvts.push({ id: cpUid('m'), date: date || todayISO(), item: s.id, sens: 'E', qte, motif });
+  }
+  function renderCompta() {
+    const root = document.getElementById('cpRoot'); if (!root) return;
+    if (!cpView()) { root.innerHTML = '<p>Accès non autorisé.</p>'; return; }
+    if (!CPS.page) {
+      root.innerHTML = `<h2>Comptabilité et gestion financière</h2><p style="color:var(--muted); font-size:.85rem;">Dix rubriques reliées entre elles : les paiements des élèves, la paie, les dépenses, les achats, les charges et les avances alimentent un journal unique, d'où sortent la trésorerie, le budget, les rapports et le tableau de bord.</p><div class="cp-home">${CP_PAGES.map(([t, s], i) => `<button type="button" class="cp-row" data-cpa="open" data-p="${i + 1}"><span class="cp-n">${String(i + 1).padStart(2, '0')}</span><span class="cp-tx"><b>${t}</b><small>${s}</small></span><span class="cp-ch">›</span></button>`).join('')}</div>`;
+      return;
+    }
+    const L = cpLedger(), [t, s] = CP_PAGES[CPS.page - 1]; let body;
+    try { body = [cpP1, cpP2, cpP3, cpP4, cpP5, cpP6, cpP7, cpP8, cpP9, cpP10][CPS.page - 1](L); } catch (e) { console.error(e); body = '<p>Cette page n\'a pas pu s\'afficher. Revenez à la liste et réessayez.</p>'; }
+    root.innerHTML = `<div class="cp-head no-print">${cpBtn('back', '← Comptabilité')}${cpBtn('print', '🖨️ Imprimer', '', 'btn-primary')}</div><div class="cp-printonly">${docHeaderHtml('')}</div><h2 class="cp-title">${String(CPS.page).padStart(2, '0')} · ${t}</h2><p class="cp-sub">${s} — Année scolaire ${START_YEAR} - ${START_YEAR + 1}</p>${body}<div class="${[9, 10].includes(CPS.page) ? '' : 'cp-printonly'}">${cpSign()}</div>`;
+  }
+  const cpDone = () => { saveState(false); renderCompta(); };
+  function cpAct(a, el) {
+    const c = CP(), d = el.dataset;
+    if (a === 'open') { CPS.page = +d.p; renderCompta(); window.scrollTo(0, 0); return; }
+    if (a === 'back') { CPS.page = 0; renderCompta(); return; }
+    if (a === 'tab') { CPS.t[d.p] = d.k; renderCompta(); return; }
+    if (a === 'goto') { setTab(d.tab); window.scrollTo(0, 0); return; }
+    if (a === 'print') { window.print(); return; }
+    if (!cpEdit()) return;
+    const L = () => cpLedger(), money = id => Math.round(parseFloat(cpV(id))), bad = m => { showAlert(m); };
+    switch (a) {
+      case 'add-ec': { const type = cpV('cpeT'), montant = money('cpeM'), lib = (cpV('cpeL') || '').trim(); if (!(montant > 0)) return bad('Montant invalide.'); if (!lib && type !== 'V') return bad('Écrivez un libellé.'); if (type === 'V' && cpV('cpeC') === cpV('cpeC2')) return bad('Choisissez deux comptes différents.');
+        c.ecritures.push({ id: cpUid('e'), date: cpV('cpeD') || todayISO(), type, lib, cat: type === 'V' ? 'Virement' : cpV('cpeK'), montant, compte: cpV('cpeC'), compte2: cpV('cpeC2'), ref: (cpV('cpeR') || '').trim() }); CPS.t[2] = 'journal'; return cpDone(); }
+      case 'del-ec': if (confirm('Supprimer cette opération ?')) { c.ecritures = c.ecritures.filter(x => x.id !== d.id); cpDone(); } return;
+      case 'add-cpt': { const nom = (cpV('cpaN') || '').trim(); if (!nom) return bad('Donnez un nom au compte.'); c.comptes.push({ id: cpUid('c'), nom, type: cpV('cpaT'), init: Math.round(parseFloat(cpV('cpaI'))) || 0 }); return cpDone(); }
+      case 'ren-cpt': { const a2 = cpCpt(d.id), nom = prompt('Nom du compte', a2.nom); if (nom === null) return; const init = prompt('Solde initial (GNF)', a2.init || 0); a2.nom = nom.trim() || a2.nom; if (init !== null && !isNaN(parseFloat(init))) a2.init = Math.round(parseFloat(init)); return cpDone(); }
+      case 'del-cpt': { if (c.comptes.length < 2) return bad('Gardez au moins un compte.'); if (L().some(e => e.compte === d.id)) return bad('Ce compte contient des opérations : impossible de le supprimer.'); if (confirm('Supprimer ce compte ?')) { c.comptes = c.comptes.filter(x => x.id !== d.id); cpDone(); } return; }
+      case 'pointe': if (el.checked) c.pointage[d.k] = true; else delete c.pointage[d.k]; return cpDone();
+      case 'point-all': { const id = CPS.rap || (c.comptes.find(x => x.type !== 'caisse') || c.comptes[0]).id; L().filter(e => e.compte === id).forEach(e => { c.pointage[e.k] = true; }); return cpDone(); }
+      case 'bud-fill': { const r = { "Droits d'inscription": 0, 'Droits de réinscription': 0, 'Mensualités de scolarité': 0 }; appState.students.forEach(st => { r[st.typeInsc === 'REINSCRIPTION' ? 'Droits de réinscription' : "Droits d'inscription"] += droitDu(st); r['Mensualités de scolarité'] += MOIS.length * feesOf(st.classe).mensualite; }); c.budget.rec = Object.assign({}, c.budget.rec, r); return cpDone(); }
+      case 'bud-clear': if (confirm('Effacer tout le budget ?')) { c.budget = { rec: {}, dep: {} }; cpDone(); } return;
+      case 'av-add': { const e = appState.employes.find(x => x.id === cpV('cpvE')), montant = money('cpvM'), mois = Math.max(1, parseInt(cpV('cpvN')) || 1); if (!e) return bad('Choisissez un employé.'); if (!(montant > 0)) return bad('Montant invalide.'); c.avances.push({ id: cpUid('v'), empId: e.id, emp: e.nom, date: cpV('cpvD') || todayISO(), montant, mois, compte: cpV('cpvC'), appliquee: false, plan: [] }); return cpDone(); }
+      case 'av-apply': { const v = c.avances.find(x => x.id === d.id); if (!v || v.appliquee) return; const start = cpMonthIdx(v.date) + 1, part = Math.floor(v.montant / v.mois), plan = [];
+        for (let k = 0; k < v.mois; k++) { const mi = start + k; if (mi >= MOIS.length) break; plan.push({ mi, montant: k === v.mois - 1 ? v.montant - part * (v.mois - 1) : part }); }
+        if (!plan.length) return bad('Plus de mois restant cette année pour rembourser : réduisez la durée ou saisissez la retenue manuellement dans la paie.');
+        plan.forEach(p => { const m = (appState.paie[p.mi] = appState.paie[p.mi] || {}), r = (m[v.empId] = m[v.empId] || {}); r.avance = num(r.avance) + p.montant; });
+        v.plan = plan; v.appliquee = true; const tot = plan.reduce((s, p) => s + p.montant, 0); if (tot < v.montant) showAlert('Attention : seulement ' + cpFm(tot) + ' seront retenus avant la fin de l\'année scolaire.'); return cpDone(); }
+      case 'av-del': { const v = c.avances.find(x => x.id === d.id); if (!v || !confirm('Supprimer cette avance ?' + (v.appliquee ? ' Les retenues prévues en paie seront annulées.' : ''))) return; if (v.appliquee) (v.plan || []).forEach(p => { const r = ((appState.paie[p.mi] || {})[v.empId]); if (r) r.avance = Math.max(0, num(r.avance) - p.montant); }); c.avances = c.avances.filter(x => x.id !== d.id); return cpDone(); }
+      case 'fr-add': { const nom = (cpV('cpfN') || '').trim(); if (!nom) return bad('Nom du fournisseur ?'); c.fournisseurs.push({ id: cpUid('f'), nom, tel: (cpV('cpfT') || '').trim(), adresse: (cpV('cpfA') || '').trim() }); return cpDone(); }
+      case 'fr-del': { const f = c.fournisseurs.find(x => x.id === d.id); if (f && c.achats.some(x => x.fournisseur === f.nom)) return bad('Ce fournisseur a des achats enregistrés.'); if (confirm('Supprimer ce fournisseur ?')) { c.fournisseurs = c.fournisseurs.filter(x => x.id !== d.id); cpDone(); } return; }
+      case 'ac-add': { const montant = money('cpaM'), objet = (cpV('cpaO') || '').trim(), statut = cpV('cpaS'), art = (cpV('cpaA') || '').trim(), qte = parseFloat(cpV('cpaQ')) || 0; if (!(montant > 0)) return bad('Montant invalide.'); if (!objet) return bad('Indiquez l\'objet de l\'achat.');
+        const ac = { id: cpUid('a'), date: cpV('cpaD') || todayISO(), fournisseur: cpV('cpaF'), objet, ref: (cpV('cpaR') || '').trim(), montant, statut, immo: cpV('cpaN') === 'immo', reglements: [], art, qteArt: qte, stocke: false };
+        if (art && qte > 0 && statut !== 'commande') { cpStockIn(art, qte, 'Achat : ' + objet, ac.date, montant / qte); ac.stocke = true; } c.achats.push(ac); return cpDone(); }
+      case 'ac-next': { const ac = c.achats.find(x => x.id === d.id); if (!ac) return; if (ac.statut === 'commande') { ac.statut = 'recu'; if (ac.art && ac.qteArt > 0 && !ac.stocke) { cpStockIn(ac.art, ac.qteArt, 'Achat : ' + ac.objet, todayISO(), ac.montant / ac.qteArt); ac.stocke = true; } } else ac.statut = 'facture'; return cpDone(); }
+      case 'ac-reg': { const ac = c.achats.find(x => x.id === cpV('cprF')), montant = money('cprFM'); if (!ac) return bad('Choisissez la facture à régler.'); if (!(montant > 0)) return bad('Montant invalide.'); if (montant > cpDette(ac) && !confirm('Ce montant dépasse le reste dû (' + cpFm(cpDette(ac)) + '). Continuer ?')) return; ac.reglements.push({ id: cpUid('r'), date: cpV('cprFD') || todayISO(), montant, compte: cpV('cprFC') }); return cpDone(); }
+      case 'ac-immo': { const ac = c.achats.find(x => x.id === d.id); if (!ac || ac.immoCree) return; const du = parseInt(prompt('Durée d\'amortissement (années)', '5')); if (!(du > 0)) return; c.immos.push({ id: cpUid('i'), nom: ac.objet, cat: 'Matériel', date: ac.date, valeur: ac.montant, duree: du, achat: ac.id }); ac.immoCree = true; return cpDone(); }
+      case 'ac-del': if (confirm('Supprimer cet achat ?')) { const ac = c.achats.find(x => x.id === d.id); if (ac && ac.immoCree) c.immos = c.immos.filter(x => x.achat !== ac.id); c.achats = c.achats.filter(x => x.id !== d.id); cpDone(); } return;
+      case 'st-add': { const nom = (cpV('cpsN') || '').trim(); if (!nom) return bad('Nom de l\'article ?'); const q = parseFloat(cpV('cpsQ')) || 0, s = { id: cpUid('s'), nom, cat: cpV('cpsC'), unite: (cpV('cpsU') || '').trim(), qte: q, seuil: parseFloat(cpV('cpsS')) || 0, pu: Math.round(parseFloat(cpV('cpsP'))) || 0 }; c.stocks.push(s); if (q > 0) c.mvts.push({ id: cpUid('m'), date: todayISO(), item: s.id, sens: 'E', qte: q, motif: 'Stock initial' }); return cpDone(); }
+      case 'st-in': case 'st-out': { const s = c.stocks.find(x => x.id === d.id); if (!s) return; const q = parseFloat(prompt(a === 'st-in' ? 'Quantité entrée' : 'Quantité sortie')); if (!(q > 0)) return; if (a === 'st-out' && q > s.qte) return bad('Stock insuffisant (' + s.qte + ' disponible).'); const motif = prompt('Motif (facultatif)', a === 'st-in' ? 'Réception' : 'Distribution') || ''; s.qte += a === 'st-in' ? q : -q; c.mvts.push({ id: cpUid('m'), date: todayISO(), item: s.id, sens: a === 'st-in' ? 'E' : 'S', qte: q, motif }); return cpDone(); }
+      case 'st-inv': { const s = c.stocks.find(x => x.id === d.id); if (!s) return; const q = parseFloat(prompt('Quantité comptée à l\'inventaire pour « ' + s.nom + ' »', s.qte)); if (isNaN(q) || q < 0) return; if (q !== s.qte) c.mvts.push({ id: cpUid('m'), date: todayISO(), item: s.id, sens: 'I', qte: q, motif: 'Inventaire (écart ' + (q - s.qte) + ')' }); s.qte = q; return cpDone(); }
+      case 'st-del': if (confirm('Supprimer cet article ?')) { c.stocks = c.stocks.filter(x => x.id !== d.id); c.mvts = c.mvts.filter(x => x.item !== d.id); cpDone(); } return;
+      case 'im-add': { const nom = (cpV('cpiN') || '').trim(), valeur = money('cpiV'); if (!nom) return bad('Désignation ?'); if (!(valeur > 0)) return bad('Valeur invalide.'); c.immos.push({ id: cpUid('i'), nom, cat: cpV('cpiC'), date: cpV('cpiD') || todayISO(), valeur, duree: Math.max(1, parseInt(cpV('cpiA')) || 5) }); return cpDone(); }
+      case 'im-del': if (confirm('Supprimer cette immobilisation ?')) { const im = c.immos.find(x => x.id === d.id); if (im && im.achat) { const ac = c.achats.find(x => x.id === im.achat); if (ac) ac.immoCree = false; } c.immos = c.immos.filter(x => x.id !== d.id); cpDone(); } return;
+      case 'ch-add': { const montant = money('cphM'), lib = (cpV('cphL') || '').trim(), st = cpV('cphS'), date = cpV('cphD') || todayISO(); if (!(montant > 0)) return bad('Montant invalide.'); if (!lib) return bad('Libellé ?'); c.charges.push({ id: cpUid('h'), date, cat: cpV('cphK'), lib, montant, echeance: cpV('cphE') || '', statut: st, dpaye: st === 'paye' ? date : '', compte: cpV('cphC') }); return cpDone(); }
+      case 'ch-pay': { const x = c.charges.find(y => y.id === d.id); if (!x) return; x.statut = 'paye'; x.dpaye = todayISO(); x.compte = cpDefAcc('dep'); return cpDone(); }
+      case 'ch-del': if (confirm('Supprimer cette charge ?')) { const x = c.charges.find(y => y.id === d.id); if (x && x.maintId) { const m = c.maint.find(y => y.id === x.maintId); if (m) m.charge = ''; } c.charges = c.charges.filter(y => y.id !== d.id); cpDone(); } return;
+      case 'mt-add': { const equip = (cpV('cpmE') || '').trim(); if (!equip) return bad('Quel lieu ou équipement ?'); c.maint.push({ id: cpUid('t'), date: cpV('cpmD') || todayISO(), equip, desc: (cpV('cpmT') || '').trim(), prio: cpV('cpmP'), cout: Math.round(parseFloat(cpV('cpmC'))) || 0, statut: 'afaire', charge: '' }); return cpDone(); }
+      case 'mt-go': { const m = c.maint.find(x => x.id === d.id); if (m) m.statut = 'encours'; return cpDone(); }
+      case 'mt-end': { const m = c.maint.find(x => x.id === d.id); if (!m) return; const k = prompt('Coût réel des travaux (GNF), 0 s\'il n\'y en a pas', m.cout || 0); if (k === null) return; m.cout = Math.max(0, Math.round(parseFloat(k)) || 0); m.statut = 'fait'; return cpDone(); }
+      case 'mt-bill': { const m = c.maint.find(x => x.id === d.id); if (!m || m.charge) return; const id = cpUid('h'); c.charges.push({ id, date: todayISO(), cat: 'Entretien et réparations', lib: 'Maintenance — ' + m.equip, montant: m.cout, echeance: '', statut: 'a_payer', dpaye: '', compte: cpDefAcc('dep'), maintId: m.id }); m.charge = id; return cpDone(); }
+      case 'mt-del': if (confirm('Supprimer cette intervention ?')) { c.maint = c.maint.filter(x => x.id !== d.id); cpDone(); } return;
+    }
+  }
+  document.getElementById('cpRoot').addEventListener('click', e => { const b = e.target.closest('[data-cpa]'); if (!b) return; if (b.tagName === 'INPUT' && b.type !== 'checkbox') return; try { cpAct(b.dataset.cpa, b); } catch (err) { console.error(err); showAlert('Action impossible.'); } });
+  document.getElementById('cpRoot').addEventListener('change', e => {
+    const t = e.target, c = CP(); if (!cpView()) return;
+    const flt = { cpfM: 'mois', cpfS: 'sens', cpfC: 'compte', cpfO: 'src' };
+    if (flt[t.id]) { CPS.f[flt[t.id]] = t.value; renderCompta(); return; }
+    if (t.id === 'cprAll') { CPS.rapAll = t.checked; renderCompta(); return; }
+    if (t.id === 'cprA') { CPS.rap = t.value; renderCompta(); return; }
+    if (!cpEdit()) return;
+    if (t.id === 'cprS' || t.id === 'cprD') { const id = CPS.rap || (c.comptes.find(x => x.type !== 'caisse') || c.comptes[0]).id, r = (c.releves[id] = c.releves[id] || {}); if (t.id === 'cprS') r.solde = t.value === '' ? undefined : Math.round(parseFloat(t.value)); else r.date = t.value; cpDone(); return; }
+    if (t.id === 'cpdP' || t.id === 'cpdD') { c.defaut[t.id === 'cpdP' ? 'paie' : 'dep'] = t.value; cpDone(); return; }
+    if (t.dataset.bud) { const v = Math.max(0, Math.round(parseFloat(t.value)) || 0); c.budget[t.dataset.bud] = c.budget[t.dataset.bud] || {}; if (v) c.budget[t.dataset.bud][t.dataset.cat] = v; else delete c.budget[t.dataset.bud][t.dataset.cat]; cpDone(); return; }
+    if (t.dataset.ct) { let k = c.contrats.find(x => x.empId === t.dataset.ct); if (!k) { k = { empId: t.dataset.ct, type: '', debut: '', fin: '' }; c.contrats.push(k); } k[t.dataset.f] = t.value; cpDone(); }
+  });
+  // Passage à la nouvelle année : on garde les soldes, les stocks, les immobilisations, les dettes et les travaux en cours
+  function cpCarryOver() {
+    const c = CP(), L = cpLedger(), soldes = {}; c.comptes.forEach(a => { soldes[a.id] = cpSolde(L, a.id); });
+    c.comptes.forEach(a => { a.init = Math.round(soldes[a.id]); });
+    c.ecritures = []; c.pointage = {}; c.releves = {}; c.budget = { rec: {}, dep: {} }; c.avances = []; c.mvts = [];
+    c.achats = c.achats.filter(a => cpDette(a) > 0).map(a => ({ ...a, objet: (a.objet || '') + ' (report)', montant: cpDette(a), reglements: [], stocke: true, immoCree: true }));
+    c.charges = c.charges.filter(x => x.statut !== 'paye'); c.maint = c.maint.filter(m => m.statut !== 'fait');
+  }
+
   // ===== Recherche d'un élève =====
   function renderRech() {
     const sel = document.getElementById('rechClasse'), keep = sel.value;
@@ -8152,6 +8511,7 @@ return r('./index');})();
     if (currentTab === 'RESULTS') renderResults();
     if (currentTab === 'HONNEUR') renderHonneur();
     if (currentTab === 'INFO') renderInfo();
+    if (currentTab === 'COMPTA') renderCompta();
     if (currentTab === 'COURS') renderCours();
     if (currentTab === 'DIPLOMES') renderDiplomes();
     if (currentTab === 'SATISF') renderSatisf();
@@ -8778,8 +9138,9 @@ let pendingPhoto = null;
     if (exist >= 0 && !confirm(`Une archive « ${label} » existe déjà. La remplacer ?`)) return;
     const snap = { id: 'a_' + Date.now(), annee: label, date: new Date().toISOString().slice(0, 10), partial: false,
       classes: clone(appState.classes), subjects: clone(appState.subjects), fees: clone(appState.fees), students: clone(appState.students),
-      paie: clone(appState.paie || {}), depenses: clone(appState.depenses || {}) };
+      paie: clone(appState.paie || {}), depenses: clone(appState.depenses || {}), compta: clone(appState.compta || {}) };
     if (exist >= 0) appState.archives[exist] = snap; else appState.archives.push(snap);
+    try { cpCarryOver(); } catch (e) { console.error(e); }
     appState.students = [];
     appState.presence = {}; appState.paie = {}; appState.depenses = {}; appState.gouv = {}; appState.satisf = {}; appState.dipl = {};
     appState.anneeDebut = next; START_YEAR = next;
@@ -9333,7 +9694,7 @@ let pendingPhoto = null;
 
   // ===== Synchronisation Firebase (hors ligne / en ligne) =====
   const SYNC_CFG_KEY = 'erp_sync_cfg', SYNC_META_KEY = 'erp_sync_meta';
-  const SYNC_KEYS = ['classes', 'subjects', 'fees', 'direction', 'presenceCfg', 'employes', 'edt', 'rolePerms', 'profsPublic', 'anneeDebut', 'bloquerImpayes', 'periodLock', 'couleurs', 'infos', 'police', 'permsSplit', 'honStyle', 'photoPx'];
+  const SYNC_KEYS = ['classes', 'subjects', 'fees', 'direction', 'presenceCfg', 'employes', 'edt', 'rolePerms', 'profsPublic', 'anneeDebut', 'bloquerImpayes', 'periodLock', 'couleurs', 'infos', 'police', 'permsSplit', 'honStyle', 'photoPx', 'compta'];
   const SYNC_DICTS = { presence: 'pres', paie: 'paie', depenses: 'dep', gouv: 'gov', satisf: 'sat', dipl: 'dip', sigs: 'sig' };
   const SDK = 'https://www.gstatic.com/firebasejs/9.23.0/';
   const sync = { cfg: null, db: null, remote: new Map(), meta: {}, lct: {}, unsub: null, timer: null, running: false, again: false, mode: null, applying: false, pendingRender: false, state: 'off' };
