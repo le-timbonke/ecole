@@ -1005,6 +1005,7 @@
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn btn-primary" id="btnImpChoose">Choisir un fichier Excel / CSV</button>
         <button type="button" class="btn btn-outline" id="btnImpModel">Télécharger le modèle</button>
+        <button type="button" class="btn btn-outline" id="btnDedupStu" style="border-color:var(--danger); color:var(--danger);">🧹 Supprimer les doublons</button>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px;">
         <select id="stuExpClasse" style="max-width:220px;"></select>
@@ -6253,6 +6254,34 @@ return r('./index');})();
     saveState(false); renderConfig();
     msg.innerHTML = `<strong>${added}</strong> élève(s) ajouté(s), <strong>${updated}</strong> mis à jour.` + (created ? ` ${created} classe(s) créée(s).` : '') + (skipped.length ? ` <span style="color:var(--danger);">${skipped.length} ligne(s) ignorée(s) : ${esc(skipped.slice(0, 6).join(' ; '))}${skipped.length > 6 ? '…' : ''}</span>` : '');
   }
+  // Suppression en une fois de tous les élèves en double (même matricule). On garde la fiche la plus complète et on y rattache paiements, notes et comptes liés.
+  document.getElementById('btnDedupStu').addEventListener('click', () => {
+    const msg = document.getElementById('impMsg');
+    const norm = m => String(m || '').trim().toLowerCase();
+    const groups = {};
+    (appState.students || []).forEach(st => { const k = norm(st.matricule); if (k) (groups[k] = groups[k] || []).push(st); });
+    const dups = Object.values(groups).filter(g => g.length > 1);
+    const extra = dups.reduce((n, g) => n + g.length - 1, 0);
+    if (!extra) { msg.innerHTML = '<span style="color:var(--primary)">Aucun doublon : chaque matricule n\'apparaît qu\'une seule fois.</span>'; return; }
+    if (!confirm(extra + ' fiche(s) en double (' + dups.length + ' matricule(s) concerné(s)) vont être supprimées.\nPour chaque élève, la fiche la plus complète est conservée ; ses paiements, notes et comptes parents/élèves liés sont rattachés à cette fiche.\n\nConseil : exportez d\'abord les élèves (Excel) comme sauvegarde.\n\nContinuer ?')) return;
+    const score = st => (st.paiements || []).length * 1000 + JSON.stringify(st.notes || {}).length + JSON.stringify(st.periodes || {}).length + Object.values(st).filter(v => v !== '' && v != null).length;
+    const remap = {}, drop = new Set();
+    dups.forEach(g => {
+      g.sort((x, y) => score(y) - score(x) || String(x.id).localeCompare(String(y.id), undefined, { numeric: true }));
+      const keep = g[0];
+      g.slice(1).forEach(d => {
+        Object.keys(d).forEach(k => { if ((keep[k] === '' || keep[k] == null) && d[k] !== '' && d[k] != null) keep[k] = d[k]; });
+        const ids = new Set((keep.paiements || []).map(p => p.id));
+        keep.paiements = (keep.paiements || []).concat((d.paiements || []).filter(p => !ids.has(p.id)));
+        if (!Object.keys(keep.notes || {}).length && Object.keys(d.notes || {}).length) keep.notes = d.notes;
+        remap[d.id] = keep.id; drop.add(d);
+      });
+    });
+    appState.students = appState.students.filter(st => !drop.has(st));
+    (appState.users || []).forEach(u => { u.eleves = [...new Set((u.eleves || []).map(id => remap[id] !== undefined ? remap[id] : id))]; });
+    saveState(false); renderConfig();
+    document.getElementById('impMsg').innerHTML = '<strong>' + extra + '</strong> doublon(s) supprimé(s). Il reste <strong>' + appState.students.length + '</strong> élève(s).';
+  });
   document.getElementById('btnImpChoose').addEventListener('click', () => document.getElementById('impFile').click());
   document.getElementById('impFile').addEventListener('change', async (ev) => {
     const f = ev.target.files && ev.target.files[0]; if (!f) return;
