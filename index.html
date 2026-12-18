@@ -4059,6 +4059,8 @@ return r('./index');})();
 
   const canMat = () => can('config') || can('matieres');
   const canInsc = () => can('config') || can('inscription') || can('eleves');
+  // Actions destructrices (supprimer les doublons, vider des notes) : administrateur et direction seulement
+  const canWipe = () => !!currentUser && (can('config') || currentUser.role === 'DIRECTION');
   const canArch = () => can('config') || can('archivage');
   // Activités sportives : l'administrateur, plus les trois comptes désignés (président de la commission, chargé du sport, secrétaire)
   const canAct = () => can('config') || (!!currentUser && Object.values((appState.infos || {}).gerants || {}).includes(currentUser.id));
@@ -4302,6 +4304,7 @@ return r('./index');})();
     }
     updateContextBar();
     document.getElementById('btnSaveNotes').classList.toggle('hidden', !can('notes_edit'));
+    document.getElementById('btnClearNotes').classList.toggle('hidden', !canWipe());
     updateBackBtn();
     renderAll();
   }
@@ -4617,6 +4620,7 @@ return r('./index');})();
   function applyConfigPerms() {
     const sec = document.getElementById('sec_CONFIG'), grp = { MATIERES: 'mat', ELEVES: 'elv', CONFIG: 'cfg' }[currentTab] || 'cfg';
     const full = can('config'), mat = canMat(), insc = canInsc(), arch = canArch();
+    document.getElementById('btnDedupStu').style.display = canWipe() ? '' : 'none';
     [...sec.children].forEach(el => {
       const g = el.dataset.grp; let keep = g === grp;
       if (keep && g === 'cfg') keep = full;
@@ -6274,6 +6278,7 @@ return r('./index');})();
   // Suppression en une fois de tous les élèves en double (même matricule). On garde la fiche la plus complète et on y rattache paiements, notes et comptes liés.
   document.getElementById('btnDedupStu').addEventListener('click', () => {
     const msg = document.getElementById('impMsg');
+    if (!canWipe()) return alert('Réservé à la direction / administration.');
     const norm = m => String(m || '').trim().toLowerCase();
     const groups = {};
     (appState.students || []).forEach(st => { const k = norm(st.matricule); if (k) (groups[k] = groups[k] || []).push(st); });
@@ -8983,7 +8988,7 @@ return r('./index');})();
   document.getElementById('btnSaveNotes').addEventListener('click', () => saveState(true));
   // Vider les notes d'une classe : une matière ou toutes, une période ou toutes (les élèves, paiements et autres données ne sont pas touchés)
   document.getElementById('btnClearNotes').addEventListener('click', () => {
-    if (currentUser && currentUser.role === 'PROF') return alert('Réservé à la direction / administration.');
+    if (!canWipe()) return alert('Réservé à la direction / administration.');
     const cl = appState.classe, pid = appState.periode;
     const ms = document.getElementById('matiereSelect'), subId = ms.value;
     const subNom = ms.options[ms.selectedIndex] ? ms.options[ms.selectedIndex].text : subId;
