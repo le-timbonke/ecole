@@ -882,6 +882,7 @@
       <div style="display: flex; gap: 8px;">
         <button type="button" class="btn btn-outline" id="btnPrintNotes">Imprimer la fiche</button>
         <button type="button" class="btn btn-primary" id="btnSaveNotes">Sauvegarder les notes</button>
+        <button type="button" class="btn btn-outline" id="btnClearNotes" style="border-color:var(--danger); color:var(--danger);">🗑️ Vider des notes</button>
       </div>
     </div>
     <div style="overflow-x: auto;">
@@ -8946,6 +8947,31 @@ return r('./index');})();
   document.getElementById('btnPrintBulletin').addEventListener('click', () => printBulletins(false));
   document.getElementById('btnPrintClassBulletins').addEventListener('click', () => printBulletins(true));
   document.getElementById('btnSaveNotes').addEventListener('click', () => saveState(true));
+  // Vider les notes d'une classe : une matière ou toutes, une période ou toutes (les élèves, paiements et autres données ne sont pas touchés)
+  document.getElementById('btnClearNotes').addEventListener('click', () => {
+    if (currentUser && currentUser.role === 'PROF') return alert('Réservé à la direction / administration.');
+    const cl = appState.classe, pid = appState.periode;
+    const ms = document.getElementById('matiereSelect'), subId = ms.value;
+    const subNom = ms.options[ms.selectedIndex] ? ms.options[ms.selectedIndex].text : subId;
+    const pSel = document.getElementById('periodeSelect'), perNom = pSel.options[pSel.selectedIndex] ? pSel.options[pSel.selectedIndex].text : pid;
+    if (pid === 'AN') return alert('La moyenne annuelle est calculée automatiquement : choisissez une période (trimestre, semestre ou mois) pour vider ses notes.');
+    const c = prompt('Classe : ' + cl + '\nQue voulez-vous vider ?\n\n1 = la matière « ' + subNom + ' », période « ' + perNom + ' »\n2 = la matière « ' + subNom + ' », TOUTES les périodes\n3 = TOUTES les matières, période « ' + perNom + ' »\n4 = TOUTES les matières, TOUTES les périodes\n\nTapez 1, 2, 3 ou 4 :');
+    if (!['1', '2', '3', '4'].includes((c || '').trim())) return;
+    const oneSub = c === '1' || c === '2', onePer = c === '1' || c === '3';
+    const list = appState.students.filter(st => st.classe === cl);
+    const quoi = (oneSub ? 'la matière « ' + subNom + ' »' : 'toutes les matières') + (onePer ? ', période « ' + perNom + ' »' : ', toutes les périodes');
+    if (!confirm('Vider les notes de ' + list.length + ' élève(s) de la classe ' + cl + ' : ' + quoi + ' ?\n\nCette action est définitive. Les autres classes ne sont pas touchées.')) return;
+    list.forEach(st => {
+      const per = st.periodes || {};
+      Object.keys(per).forEach(k => {
+        if (onePer && k !== pid) return;
+        if (oneSub) { if (per[k]) delete per[k][subId]; } else delete per[k];
+      });
+      if (!onePer) { if (oneSub) { if (st.notes) delete st.notes[subId]; } else st.notes = {}; }
+    });
+    saveState(false); renderNotes();
+    showAlert('Notes vidées : ' + quoi + ' (' + cl + ').');
+  });
 
   document.getElementById('btnResetAll').addEventListener('click', () => {
     if (confirm('Voulez-vous vraiment réinitialiser toutes les notes et listes ?')) {
