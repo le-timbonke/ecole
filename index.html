@@ -739,9 +739,6 @@
           <select id="regRole"><option value="PROF">Enseignant</option><option value="ELEVE">Élève</option><option value="PARENT">Parent d'élève</option></select></div>
         <div id="regProfBox" style="margin-bottom: 10px;">
           <div style="margin-bottom: 10px;"><label for="regTel">Téléphone</label><input id="regTel" type="tel" /></div>
-          <div style="margin-bottom: 10px;"><label for="regTaux">Taux horaire (GNF)</label><input id="regTaux" type="number" min="0" step="1" /></div>
-          <div style="margin-bottom: 10px;"><label for="regCot">Cotisation mensuelle (GNF)</label><input id="regCot" type="number" min="0" step="1" /></div>
-          <div style="margin-bottom: 10px;"><label for="regTon">Tontine mensuelle (GNF)</label><input id="regTon" type="number" min="0" step="1" /></div>
         </div>
         <div style="margin-bottom: 10px;"><label for="regNote">Précisions pour l'administrateur (classe, nom de l'enfant…)</label><input id="regNote" type="text" /></div>
         <div style="margin-bottom: 10px;"><label for="regPass">Mot de passe (6 caractères minimum)</label><input id="regPass" type="password" minlength="6" autocomplete="new-password" required /></div>
@@ -1725,9 +1722,11 @@
         <div><label for="eExpire">Accès valable jusqu'au (vide = sans limite)</label><input type="date" id="eExpire" /><div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;"><button type="button" class="btn btn-outline" data-ext="1" style="padding:3px 8px;font-size:0.72rem;">+1 mois</button><button type="button" class="btn btn-outline" data-ext="3" style="padding:3px 8px;font-size:0.72rem;">+3 mois</button><button type="button" class="btn btn-outline" data-ext="12" style="padding:3px 8px;font-size:0.72rem;">+1 an</button></div></div>
       </div>
       <div id="eProfBox" class="hidden">
+        <p style="font-size:0.8rem; color:var(--muted); margin:2px 0 6px;">Paie de l'enseignant : à renseigner avant de valider le compte. Choisissez « taux horaire » pour le collège et le lycée, « salaire mensuel fixe » pour le primaire et le préscolaire.</p>
         <div class="form-grid">
           <div><label for="eTel">Téléphone</label><input type="text" id="eTel" /></div>
-          <div><label for="eTaux">Taux horaire (GNF)</label><input type="number" id="eTaux" min="0" step="1" /></div>
+          <div><label for="eTypePaie">Rémunération</label><select id="eTypePaie"><option value="HORAIRE">Taux horaire (collège / lycée)</option><option value="MENSUEL">Salaire mensuel fixe (primaire / préscolaire)</option></select></div>
+          <div><label for="eTaux" id="eTauxLbl">Taux horaire (GNF)</label><input type="number" id="eTaux" min="0" step="1" /></div>
           <div><label for="eCot">Cotisation (GNF)</label><input type="number" id="eCot" min="0" step="1" /></div>
           <div><label for="eTon">Tontine (GNF)</label><input type="number" id="eTon" min="0" step="1" /></div>
         </div>
@@ -5291,7 +5290,9 @@ return r('./index');})();
     toggleBoxes('eRole', 'eAffectBox', 'eElevesBox');
     { const emp = appState.employes.find(x => x.userId === u.id) || {};
       document.getElementById('eTel').value = u.tel || emp.tel || '';
+      document.getElementById('eTypePaie').value = u.typePaie || emp.type || 'HORAIRE';
       document.getElementById('eTaux').value = u.tauxHoraire !== undefined ? u.tauxHoraire : (emp.montant || '');
+      updateTauxLabel();
       document.getElementById('eCot').value = u.cotisation !== undefined ? u.cotisation : (emp.cotisation || '');
       document.getElementById('eTon').value = u.tontine !== undefined ? u.tontine : (emp.tontine || '');
       document.getElementById('eProfBox').classList.toggle('hidden', u.role !== 'PROF'); }
@@ -5304,6 +5305,7 @@ return r('./index');})();
     editingUserId = null;
     document.getElementById('editUserCard').classList.add('hidden');
   }
+  function updateTauxLabel() { document.getElementById('eTauxLbl').textContent = document.getElementById('eTypePaie').value === 'MENSUEL' ? 'Salaire mensuel fixe (GNF)' : 'Taux horaire (GNF)'; }
   function activeAdmins() { return appState.users.filter(x => x.role === 'ADMIN' && x.statut === 'actif').length; }
 
   function applyEdit(statut) {
@@ -5320,9 +5322,10 @@ return r('./index');})();
       if (u.role === 'ADMIN' && role !== 'ADMIN' && u.statut === 'actif' && activeAdmins() <= 1) return alert('Il faut conserver au moins un administrateur actif.');
       const acc = collectAccess(role, 'eAffectList', 'eElevesList');
       if (acc.error) return alert(acc.error);
+      if (u.statut === 'attente' && statut === 'actif' && role === 'PROF' && !(parseFloat(document.getElementById('eTaux').value) > 0)) return alert(document.getElementById('eTypePaie').value === 'MENSUEL' ? "Indiquez le salaire mensuel fixe de l'enseignant avant de valider le compte." : "Indiquez le taux horaire de l'enseignant avant de valider le compte.");
       Object.assign(u, { nom, role, affect: acc.affect, eleves: acc.eleves, statut, expireLe: document.getElementById('eExpire').value || '' });
       if (role === 'PROF') {
-        Object.assign(u, { tel: document.getElementById('eTel').value.trim(), tauxHoraire: parseFloat(document.getElementById('eTaux').value) || 0, cotisation: parseFloat(document.getElementById('eCot').value) || 0, tontine: parseFloat(document.getElementById('eTon').value) || 0 });
+        Object.assign(u, { tel: document.getElementById('eTel').value.trim(), typePaie: document.getElementById('eTypePaie').value, tauxHoraire: parseFloat(document.getElementById('eTaux').value) || 0, cotisation: parseFloat(document.getElementById('eCot').value) || 0, tontine: parseFloat(document.getElementById('eTon').value) || 0 });
         syncEmployeeFromUser(u);
       }
     }
@@ -8724,6 +8727,7 @@ return r('./index');})();
     if (!soft || !emp.email) emp.email = u.username;
     if (!soft || !emp.tel) emp.tel = u.tel || emp.tel || '';
     if (!soft) {
+      if (u.typePaie === 'HORAIRE' || u.typePaie === 'MENSUEL') emp.type = u.typePaie;
       if (u.tauxHoraire !== undefined) emp.montant = parseFloat(u.tauxHoraire) || 0;
       if (u.cotisation !== undefined) emp.cotisation = parseFloat(u.cotisation) || 0;
       if (u.tontine !== undefined) emp.tontine = parseFloat(u.tontine) || 0;
@@ -8749,21 +8753,17 @@ return r('./index');})();
     const email = document.getElementById('regEmail').value.trim();
     const role = document.getElementById('regRole').value;
     const tel = document.getElementById('regTel').value.trim();
-    const taux = parseFloat(document.getElementById('regTaux').value) || 0;
-    const cot = parseFloat(document.getElementById('regCot').value) || 0;
-    const ton = parseFloat(document.getElementById('regTon').value) || 0;
     const note = document.getElementById('regNote').value.trim();
     const pass = document.getElementById('regPass').value;
     if (!prenom || !document.getElementById('regNom').value.trim()) return fail('Indiquez votre prénom et votre nom.');
     if (role === 'PROF' && !tel) return fail('Indiquez votre numéro de téléphone.');
-    if (role === 'PROF' && !taux) return fail('Indiquez votre taux horaire.');
     if (!isEmail(email)) return fail('Saisissez une adresse e-mail valide.');
     if (!['PROF', 'ELEVE', 'PARENT'].includes(role)) return fail('Rôle non autorisé.');
     if (pass.length < 6) return fail('Le mot de passe doit contenir au moins 6 caractères.');
     if (pass !== document.getElementById('regPass2').value) return fail('Les deux mots de passe ne correspondent pas.');
     if (isCloud()) {
       const prof = { username: email, nom, role, roleDemande: role, note, statut: 'attente', affect: [], eleves: [], createdAt: new Date().toISOString() };
-      if (role === 'PROF') Object.assign(prof, { tel, tauxHoraire: taux, cotisation: cot, tontine: ton });
+      if (role === 'PROF') Object.assign(prof, { tel });
       cloudRegister(email, pass, prof).then(() => {
         document.getElementById('registerForm').reset();
         showLoginMode(false, "Demande envoyée. Votre compte sera utilisable dès que l'administrateur l'aura validé.");
@@ -8782,7 +8782,7 @@ return r('./index');})();
       id: 'u_' + Date.now(), username: email, nom, role, roleDemande: role, note,
       pwd: hashPwd(pass), statut: 'attente', affect: [], eleves: [], createdAt: new Date().toISOString()
     };
-    if (role === 'PROF') Object.assign(nu, { tel, tauxHoraire: taux, cotisation: cot, tontine: ton });
+    if (role === 'PROF') Object.assign(nu, { tel });
     appState.users.push(nu);
     syncEmployeeFromUser(nu);
     persistOnly();
@@ -8796,6 +8796,7 @@ return r('./index');})();
 
   // --- Comptes & autorisations (administrateur)
   document.getElementById('uRole').addEventListener('change', toggleUserFormBoxes);
+  document.getElementById('eTypePaie').addEventListener('change', updateTauxLabel);
   document.getElementById('eRole').addEventListener('change', () => { toggleBoxes('eRole', 'eAffectBox', 'eElevesBox'); document.getElementById('eProfBox').classList.toggle('hidden', document.getElementById('eRole').value !== 'PROF'); });
 
   document.getElementById('formAddUser').addEventListener('submit', (e) => {
