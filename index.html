@@ -723,6 +723,7 @@
       </form>
       <p class="login-switch">Pas encore de compte ? <a href="#" id="linkToRegister">Créer un compte</a></p>
       <p class="login-switch"><a href="#" id="linkShareApp">🔗 Partager l'application</a></p>
+      <p class="login-switch"><a href="#" data-privacy>🔒 Politique de confidentialité</a></p>
       <p class="login-switch hidden" id="firstInstallP" style="margin-top:6px;"><a href="#" id="linkFirstInstall">Première installation : créer l'administrateur</a></p>
       <button type="button" class="btn btn-outline hidden" id="btnInstallLogin" style="width:100%; margin-top:10px;">📲 Installer l'application</button>
       <p class="login-switch hidden" id="iosInstallHint" style="font-size:0.78rem;">Sur iPhone / iPad : touchez <strong>Partager</strong> puis <strong>Sur l'écran d'accueil</strong>.</p>
@@ -749,6 +750,7 @@
         <button type="submit" class="btn btn-primary" style="width: 100%; padding: 10px;">Envoyer la demande</button>
       </form>
       <p style="font-size: 0.78rem; color: var(--muted); margin-top: 10px;">Votre compte sera activé après validation par l'administrateur, qui définira votre rôle et vos autorisations.</p>
+      <p style="font-size: 0.78rem; color: var(--muted); margin-top: 6px;">En envoyant cette demande, vous reconnaissez avoir pris connaissance de la <a href="#" data-privacy>politique de confidentialité</a>.</p>
       <p class="login-switch"><a href="#" id="linkToLogin">← Retour à la connexion</a></p>
     </div>
   </div>
@@ -808,6 +810,7 @@
     <button type="button" class="nav-tab" id="tab_ARCHIVES">Archives</button>
     <button type="button" class="nav-tab" id="tab_USERS">Comptes &amp; accès</button>
   </div>
+  <p style="padding:10px 16px; font-size:0.85rem;"><a href="#" data-privacy style="color:var(--primary); font-weight:600; text-decoration:none;">🔒 Politique de confidentialité</a></p>
 </nav>
 
 <main class="container">
@@ -9123,6 +9126,87 @@ return r('./index');})();
     saveState(false); renderPeriodLocks(); updateLockNote();
     showAlert(periodLabel(id) + ' : saisie ' + (e.target.checked ? 'ouverte' : 'fermée') + '.');
   });
+  // ===== Politique de confidentialité =====
+  (function () {
+    const el = document.createElement('div'); el.id = 'privacyModal'; el.className = 'no-print';
+    el.style.cssText = 'position:fixed; inset:0; background:rgba(15,23,42,.75); z-index:3000; display:none; align-items:center; justify-content:center; padding:12px;';
+    el.innerHTML = '<div style="background:#fff; color:#1e293b; width:100%; max-width:760px; max-height:92vh; border-radius:12px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,.4);">' +
+      '<div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-bottom:1px solid #e2e8f0;"><strong style="font-size:1.05rem;">🔒 Politique de confidentialité</strong><button type="button" id="privacyClose" class="btn btn-outline" style="padding:4px 12px;">Fermer ✕</button></div>' +
+      '<div id="privacyBody" style="padding:14px 18px; overflow-y:auto; font-size:0.9rem; line-height:1.55;"></div>' +
+      '<div style="padding:10px 16px; border-top:1px solid #e2e8f0; text-align:right;"><button type="button" id="privacyPrint" class="btn btn-outline" style="margin-right:6px;">Imprimer</button><button type="button" id="privacyOk" class="btn btn-primary">J\'ai compris</button></div></div>';
+    document.body.appendChild(el);
+    const st = document.createElement('style');
+    st.textContent = '#privacyBody h3{font-size:0.98rem;margin:16px 0 4px;color:var(--primary)}#privacyBody p,#privacyBody ul{margin:4px 0}#privacyBody ul{padding-left:20px}@media print{body.print-privacy > *:not(#privacyModal){display:none !important}body.print-privacy #privacyModal{position:static !important;display:block !important;background:none !important;padding:0 !important}body.print-privacy #privacyModal > div{max-height:none !important;box-shadow:none !important}body.print-privacy #privacyModal button{display:none !important}}';
+    document.head.appendChild(st);
+    const close = () => { el.style.display = 'none'; };
+    function open() {
+      const d = (typeof appState !== 'undefined' && appState.direction) || {};
+      const nom = esc(typeof schoolName === 'function' ? schoolName() : 'L\'établissement');
+      const ctc = [d.telephone && 'Tél. : ' + esc(d.telephone), d.email && 'E-mail : ' + esc(d.email), d.adresse && 'Adresse : ' + esc(d.adresse)].filter(Boolean).join(' — ') || 'la direction de l\'établissement';
+      document.getElementById('privacyBody').innerHTML = `
+<p><em>Dernière mise à jour : 19 décembre 2026</em></p>
+<p>Cette application de gestion scolaire est utilisée par <strong>${nom}</strong> (« l'établissement ») pour gérer la scolarité de ses élèves. Cette politique explique quelles données personnelles sont traitées, pourquoi, comment elles sont protégées et quels sont vos droits.</p>
+<h3>1. Responsable des données</h3>
+<p>Le responsable du traitement est l'établissement <strong>${nom}</strong>. Pour toute question ou demande : ${ctc}.</p>
+<h3>2. Données traitées</h3>
+<ul>
+<li><strong>Élèves</strong> : nom, prénom, matricule, sexe, date et lieu de naissance, classe, photo, adresse, noms et coordonnées des parents ou tuteurs.</li>
+<li><strong>Scolarité</strong> : notes, moyennes, bulletins, classements, présences et absences, emplois du temps, cours et devoirs.</li>
+<li><strong>Finances</strong> : frais de scolarité, paiements, reçus et soldes ; pour le personnel, éléments de paie (taux horaire, cotisations).</li>
+<li><strong>Comptes utilisateurs</strong> : nom, adresse e-mail, téléphone, rôle et autorisations. Les mots de passe ne sont pas conservés en clair.</li>
+<li><strong>Échanges</strong> : messages de la messagerie interne et commentaires sur les cours, messages envoyés aux parents.</li>
+</ul>
+<h3>3. Pourquoi ces données sont utilisées</h3>
+<ul>
+<li>inscrire les élèves, saisir les notes, éditer les bulletins et gérer les classes ;</li>
+<li>suivre les paiements et la comptabilité de l'établissement ;</li>
+<li>communiquer avec les parents, les élèves et le personnel ;</li>
+<li>gérer les comptes et contrôler qui peut voir ou modifier quoi ;</li>
+<li>conserver l'historique de l'année et les archives scolaires.</li>
+</ul>
+<p>Les données ne sont <strong>jamais vendues</strong> et ne servent à aucune publicité. L'application n'utilise pas d'outil de suivi statistique ni de cookies publicitaires.</p>
+<h3>4. Enfants</h3>
+<p>La plupart des élèves sont mineurs. Leurs données sont saisies par l'établissement, avec l'accord de leurs parents ou tuteurs lors de l'inscription, et uniquement pour les besoins de la scolarité. Les parents peuvent demander à tout moment à consulter ou corriger les données de leur enfant.</p>
+<h3>5. Qui peut voir les données</h3>
+<ul>
+<li>Chaque personne n'accède qu'à ce que son <strong>rôle</strong> autorise : l'administrateur et la direction voient l'ensemble ; les enseignants voient les matières et classes qui leur sont confiées ; la comptabilité voit les finances ; les parents et élèves voient uniquement le bulletin et la scolarité rattachés à leur compte.</li>
+<li>Les comptes sont créés ou validés par l'administrateur.</li>
+</ul>
+<h3>6. Où sont stockées les données et services tiers</h3>
+<ul>
+<li><strong>Sur l'appareil</strong> : les données sont enregistrées dans le navigateur de l'appareil utilisé (stockage local), ainsi que des copies de sécurité locales.</li>
+<li><strong>Synchronisation en ligne (si activée par l'établissement)</strong> : les données sont envoyées et conservées sur les serveurs <strong>Google Firebase / Firestore</strong>, selon la configuration choisie par l'établissement. Ce service sert aussi à l'authentification et à l'envoi des e-mails de réinitialisation de mot de passe.</li>
+<li><strong>SMS (si activé)</strong> : le numéro du destinataire et le texte du message sont transmis à la passerelle SMS choisie par l'établissement.</li>
+<li><strong>WhatsApp</strong> : lorsqu'un utilisateur choisit d'envoyer un message par WhatsApp, l'application ouvre WhatsApp ; l'échange relève alors des conditions de ce service.</li>
+<li><strong>Bibliothèques techniques</strong> : certaines fonctions (import/export Excel, lecture de PDF et de documents Word) chargent des composants depuis le réseau de diffusion cdnjs (Cloudflare), qui peut voir l'adresse IP de l'appareil.</li>
+<li><strong>Appareil photo</strong> : n'est utilisé que lorsque vous prenez une photo d'élève ; la photo est enregistrée dans l'application.</li>
+</ul>
+<h3>7. Sécurité</h3>
+<ul>
+<li>accès protégé par identifiant et mot de passe (non conservé en clair) ;</li>
+<li>autorisations différentes selon les rôles ;</li>
+<li>copies de sécurité et possibilité d'exporter ou de restaurer les données.</li>
+</ul>
+<p>Aucun système n'est totalement infaillible. Merci de garder votre mot de passe secret, de ne pas le partager, de vous déconnecter sur un appareil partagé et de prévenir la direction en cas de perte ou de vol d'appareil.</p>
+<h3>8. Durée de conservation</h3>
+<p>Les données sont conservées pendant la scolarité de l'élève, puis archivées par l'établissement pour les besoins administratifs et scolaires (bulletins, attestations). L'administrateur peut supprimer ou corriger des données lorsqu'elles ne sont plus nécessaires.</p>
+<h3>9. Vos droits</h3>
+<p>Vous pouvez demander à l'établissement : de <strong>consulter</strong> vos données ou celles de votre enfant, de les <strong>corriger</strong>, de les <strong>supprimer</strong> lorsqu'elles ne sont plus nécessaires, ou de vous <strong>opposer</strong> à un usage particulier. Adressez votre demande à la direction (coordonnées ci-dessus) ; une réponse vous est apportée dans un délai raisonnable. Ces droits s'exercent dans le respect de la législation applicable en matière de protection des données personnelles.</p>
+<h3>10. Modifications</h3>
+<p>Cette politique peut être mise à jour, par exemple lors de l'ajout d'une fonction. La date de dernière mise à jour figure en haut de cette page.</p>
+<h3>11. Contact</h3>
+<p>${ctc}.</p>`;
+      el.style.display = 'flex';
+      document.getElementById('privacyBody').scrollTop = 0;
+    }
+    document.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('[data-privacy]');
+      if (a) { e.preventDefault(); open(); return; }
+      if (e.target.id === 'privacyClose' || e.target.id === 'privacyOk' || e.target === el) close();
+      if (e.target.id === 'privacyPrint') { document.body.classList.add('print-privacy'); window.print(); setTimeout(() => document.body.classList.remove('print-privacy'), 500); }
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && el.style.display === 'flex') close(); });
+  })();
   // Bandeau d'information : affiché 2 jours avant l'ouverture, masqué dès la fermeture, avec le temps restant
   function fmtLeft(ms) {
     const t = Math.max(0, Math.floor(ms / 1000)), j = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60, z = n => String(n).padStart(2, '0');
