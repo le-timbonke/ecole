@@ -9223,7 +9223,10 @@ return r('./index');})();
     const items = [];
     if (currentUser && (can('notes_edit') || can('config'))) {
       const n = Date.now(), seen = {};
-      [...PERIODS.PRIMAIRE, ...PERIODS.COLLEGE, ...MONTH_PERIODS].forEach(p => {
+      // Seules les périodes du cycle de la classe affichée : trimestres pour le primaire, semestres (et mois) pour le collège / lycée
+      const cyc = classCycle(appState.classe);
+      const plist = cyc ? periodsSel(cyc, appState.classe) : [...PERIODS.PRIMAIRE, ...PERIODS.COLLEGE, ...MONTH_PERIODS];
+      plist.forEach(p => {
         if (seen[p.id]) return; seen[p.id] = 1;
         const x = periodSchedule(p.id); if (!x || n >= x.f) return;
         const lab = esc(p.label);
