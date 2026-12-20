@@ -7119,7 +7119,7 @@ return r('./index');})();
     sts.forEach(st => {
       const pid = honPid(st, per); if (!pid || !honComp(st, pid) || (per === 'AN' && isAbandon(st, honCyc(st)))) return;
       const cyc = honCyc(st), b = computeStudentBulletin(st, cyc, pid), bar = cyc === 'PRIMAIRE' ? 10 : 20;
-      if (b.totalCoef > 0 && b.moyGen > 0) rows.push({ st, pid, m: b.moyGen, bar, n20: b.moyGen * 20 / bar });
+      if (b.totalCoef > 0 && b.moyGen > 0) { const m3 = Math.round(b.moyGen * 1000 + 1e-9) / 1000; rows.push({ st, pid, m: m3, bar, n20: Math.round(m3 * 20 / bar * 1000 + 1e-9) / 1000 }); } // moyennes arrondies au millième : classement et affichage
     });
     rows.sort((a, b) => b.n20 - a.n20);
     const top = rows.slice(0, 3); honneurAssign(top);
@@ -7132,7 +7132,7 @@ return r('./index');})();
       const ini = full(d.st).trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
       return `<div class="h2c r${rank}"${EL('c' + rank)}><div class="h2-frame">${ph ? `<img src="${ph}" alt="" />` : `<span>${esc(ini)}</span>`}</div>
         <div class="h2-name">${esc(full(d.st))}</div>
-        <div class="h2-rank"><span class="h2-n">${rank + 1}</span><div><sup>${suf(rank, d.st)}</sup><div class="h2-info">Niveau: ${esc(d.st.classe)}<br>Moyenne : ${d.m.toFixed(2).replace('.', ',')}${d.bar === 10 ? ' / 10' : ''}<br>Mention : ${mention(d.n20)}</div></div></div>
+        <div class="h2-rank"><span class="h2-n">${rank + 1}</span><div><sup>${suf(rank, d.st)}</sup><div class="h2-info">Niveau: ${esc(d.st.classe)}<br>Moyenne : ${d.m.toFixed(3).replace('.', ',')}${d.bar === 10 ? ' / 10' : ''}<br>Mention : ${mention(d.n20)}</div></div></div>
         ${d.pid !== per ? `<small class="h2-sm">${esc(periodLabel(d.pid))}</small>` : ''}
         <div class="hon-com h2-com" contenteditable="true" data-k="${esc(k)}" data-auto="${esc(d.msg)}">${esc(coms[k] || d.msg)}</div></div>`;
     };
@@ -7142,7 +7142,7 @@ return r('./index');})();
     const hcls = ['hon2', 'lay-' + (['ligne', 'escalier'].includes(S.layout) ? S.layout : 'podium'), 'sh-' + (['round', 'circle'].includes(S.shape) ? S.shape : 'rect'), HE.open && HE.move !== false ? 'edit-on' : ''].concat([['info', 'no-info'], ['comment', 'no-comment'], ['compare', 'no-compare'], ['msg', 'no-msg'], ['sign', 'no-sign']].map(([k, c]) => sh[k] === '0' ? c : '')).filter(Boolean).join(' ');
     const ordre = [top[1], top[0], top[2]].filter(Boolean);
     const best = {}; rows.forEach(r => { if (!best[r.st.classe]) best[r.st.classe] = r; });
-    const compare = Object.values(best).map(r => `<span><b>${esc(r.st.classe)}</b> : ${esc(full(r.st))} ${r.m.toFixed(2).replace('.', ',')}/${r.bar}</span>`).join('');
+    const compare = Object.values(best).map(r => `<span><b>${esc(r.st.classe)}</b> : ${esc(full(r.st))} ${r.m.toFixed(3).replace('.', ',')}/${r.bar}</span>`).join('');
     const m = /^(\d+)\s*(er|ère|ème|e)\s+(.*)$/i.exec(label), titre2 = m ? `DU ${m[1]}<sup>${m[2]}</sup> ${esc(m[3]).toUpperCase()}` : esc(label).toUpperCase();
     const pk = 'pill|' + honNiv, pillAuto = 'NIVEAU ' + honNiv.toUpperCase();
     const opt = (v, t, s) => `<option value="${v}" ${v === s ? 'selected' : ''}>${esc(t)}</option>`;
