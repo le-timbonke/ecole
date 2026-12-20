@@ -6342,6 +6342,10 @@ return r('./index');})();
     const err = t => { msgEl.innerHTML = '<span style="color:var(--danger);">' + t + '</span>'; };
     if (ctx.pid === 'AN') return err('Choisissez d\'abord une période (trimestre ou semestre), pas « Annuelle ».');
     if (!ctx.classe) return err('Aucune classe sélectionnée.');
+    if (periodClosed(ctx.pid)) {
+      const st = periodSchedState(ctx.pid), x = periodSchedule(ctx.pid);
+      return err('La saisie des notes de « ' + esc(periodLabel(ctx.pid)) + ' » est fermée' + (st === 'avant' ? ' : elle ouvrira le ' + esc(fmtDT(x.d)) : st === 'apres' ? ' depuis le ' + esc(fmtDT(x.f)) : '') + '. L\'importation est bloquée comme la saisie : aucune note n\'a été importée. Contactez l\'administrateur.');
+    }
     const hi = rows.findIndex(r => r.some(c => impNorm(c) === 'matricule'));
     if (hi < 0) return err('Colonne « Matricule » introuvable dans la première ligne.');
     const { keys, heads, max } = ctx;
