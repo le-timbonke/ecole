@@ -12,6 +12,11 @@
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <title>GESTION SCOLAIRE</title>
+  <script>
+    // Android : le moteur peut émettre "afterprint" pendant la préparation de l'aperçu.
+    // Seul le signal envoyé par l'application à la fin de l'impression est pris en compte.
+    window.addEventListener('afterprint', function (e) { if (window.AndroidPrint && !e.elasy) e.stopImmediatePropagation(); }, true);
+  </script>
   <script src="config.js"></script>
   <style>
     :root {
@@ -527,11 +532,25 @@
       body.cards-sel .card-row.picked:nth-child(4n) { break-after: auto; page-break-after: auto; }
       .id-card { box-shadow: none; }
       body.print-resA #resBlockB { display: none !important; }
+      body.print-resA #resBlockA div, body.print-resB #resBlockB div { overflow: visible !important; }
+      body.print-resA #resBlockA table, body.print-resB #resBlockB table { width: 100% !important; min-width: 0 !important; table-layout: auto; }
+      body.print-resA #resBlockA th, body.print-resA #resBlockA td, body.print-resB #resBlockB th, body.print-resB #resBlockB td { font-size: 8.5px !important; padding: 3px 2px !important; min-width: 0 !important; white-space: normal !important; letter-spacing: 0 !important; }
+      body.print-resB #resBlockB th * { font-size: 7px !important; }
       body.print-resB #resBlockA { display: none !important; }
       body.print-resB #resBlockB { border: 0; box-shadow: none; padding: 0; margin: 0; }
       body.print-slip #paieEtat, body.print-slip #paieEmpCard, body.print-slip #certTravail { display: none !important; }
       body.print-cert #paieEtat, body.print-cert #paieEmpCard, body.print-cert #paieSlip { display: none !important; }
       #certTravail .cert-edit { display: none !important; }
+      body.print-cert #certTravail { height: 196mm; box-sizing: border-box; overflow: hidden; margin: 0 !important; padding: 7mm 9mm !important; display: flex !important; flex-direction: column; break-inside: avoid; page-break-inside: avoid; }
+      body.print-cert #certText { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+      body.print-cert #certText p { line-height: 1.4 !important; margin-top: 0 !important; margin-bottom: 1.6mm !important; font-size: 0.93rem !important; }
+      body.print-cert #certText .bulletin-title { margin: 1mm auto 3mm !important; padding: 3px 18px !important; }
+      body.print-cert #certText > div:last-child { margin-top: auto !important; margin-bottom: 0; }
+      body.print-cert #certText .sigbox { height: 17mm !important; min-height: 0 !important; margin: 0 !important; }
+      body.print-cert #certText .sig-img { max-height: 17mm !important; }
+      body.print-etat #paieEtat .table-wrap { overflow: visible !important; }
+      body.print-etat #paieEtat th, body.print-etat #paieEtat td { font-size: 8px !important; padding: 3px 2px !important; }
+      body.print-etat #paieEtat input { width: 100% !important; min-width: 0 !important; border: 0 !important; padding: 0 !important; font-size: 8px !important; }
       body.print-etat #paieSlip, body.print-etat #paieEmpCard, body.print-etat #certTravail { display: none !important; }
       body.print-batch #bulletinPrintArea, body.print-batch #bulletinSecond { display: none !important; }
       body.print-batch #bulletinBatch { display: block !important; }
@@ -1056,7 +1075,7 @@
         <button type="button" class="btn btn-outline" id="btnPhotosFiles">Ou choisir des fichiers</button>
       </div>
       <div style="margin-top:10px;">
-        <label style="display:flex; gap:8px; align-items:center; font-size:0.85rem; cursor:pointer;"><input type="checkbox" id="phAuto" checked /> Enregistrer automatiquement une copie de chaque photo importée, renommée <code>MATRICULE.jpg</code></label>
+        <label style="display:flex; gap:8px; align-items:center; font-size:0.85rem; cursor:pointer; text-transform:none;"><input type="checkbox" id="phAuto" checked style="width:auto; flex:none;" /><span>Enregistrer automatiquement une copie de chaque photo importée, renommée <code>MATRICULE.jpg</code></span></label>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
           <button type="button" class="btn btn-outline" id="btnPhDir" style="display:none;">📁 Choisir le dossier de sauvegarde</button>
           <button type="button" class="btn btn-outline" id="btnPhAllDir" style="display:none;">📥 Copier toutes les photos dans le dossier</button>
@@ -1248,6 +1267,10 @@
           <thead><tr><th>Matière</th><th class="text-center">Coefficient</th><th class="text-right">Action</th></tr></thead>
           <tbody id="subjectsTableBody"></tbody>
         </table>
+        <div style="margin-top:1rem; display:flex; gap:8px; flex-wrap:wrap; align-items:end;">
+          <div style="flex:1; min-width:180px;"><label for="copySubTarget">Copier ces matières vers la classe</label><select id="copySubTarget"></select></div>
+          <button type="button" class="btn btn-outline" id="btnCopySubs">Copier</button>
+        </div>
       </div>
 
       <div class="card" data-sub="elv">
@@ -3610,7 +3633,44 @@ return r('./index');})();
   function chatChanged() {
     chatClsCheck();
     if (!currentUser) return;
+    notifMessages();
     if (currentTab === 'CHAT') renderChat(); else refreshTabLabels();
+  }
+  // ===== Notifications Android (tant que l'application reste en mémoire) =====
+  const stable = v => Array.isArray(v) ? '[' + v.map(stable).join() + ']' : (v && typeof v === 'object') ? '{' + Object.keys(v).sort().map(k => k + ':' + stable(v[k])).join() + '}' : JSON.stringify(v === undefined ? null : v);
+  function notifSnapshot() {
+    const u = currentUser, fam = u.role === 'ELEVE' || u.role === 'PARENT';
+    const classes = u.role === 'PROF' ? chatMyClasses() : null;
+    const pay = fam || can('fin_view') || can('fin_edit');
+    const snap = new Map();
+    (appState.students || []).forEach(st => {
+      if (fam && !(u.eleves || []).map(String).includes(String(st.id))) return;
+      if (classes && !classes.includes(st.classe)) return;
+      snap.set(String(st.id), { pay: pay ? (st.paiements || []).map(p => p.id) : [], notes: stable([st.notes || {}, st.periodes || {}]), abs: Number(st.absences) || 0 });
+    });
+    return snap;
+  }
+  function notifChanges(before) {
+    if (!window.AndroidNotify || !currentUser || !before || !before.size) return;
+    let pay = 0, notes = 0, abs = 0;
+    notifSnapshot().forEach((now, id) => {
+      const old = before.get(id); if (!old) return;
+      pay += now.pay.filter(p => !old.pay.includes(p)).length;
+      if (now.notes !== old.notes) notes++;
+      if (now.abs > old.abs) abs++;
+    });
+    if (pay) window.AndroidNotify.notify(1, 'Paiements', pay + ' nouveau(x) paiement(s) enregistré(s).');
+    if (notes) window.AndroidNotify.notify(2, 'Notes', 'Notes mises à jour pour ' + notes + ' élève(s).');
+    if (abs) window.AndroidNotify.notify(3, 'Absences', 'Nouvelles absences pour ' + abs + ' élève(s).');
+  }
+  function notifMessages() {
+    if (!window.AndroidNotify || !currentUser) return;
+    const key = 'erp_notif_msg_' + currentUser.id;
+    let since = 0; try { since = Number(localStorage.getItem(key)) || 0; } catch (e) {}
+    const all = chatAll(), last = all.reduce((m, x) => Math.max(m, Number(x.ts) || 0), since);
+    const neuf = since ? all.filter(x => Number(x.ts) > since && x.from !== currentUser.id).length : 0;
+    try { localStorage.setItem(key, String(last || Date.now())); } catch (e) {}
+    if (neuf) window.AndroidNotify.notify(4, 'Messages', neuf + ' nouveau(x) message(s).');
   }
   function chatDetach() { chat.find = ''; chat.rebuild = true; const cf = document.getElementById('chatFind'); if (cf) cf.value = ''; chat.unsubs.forEach(u => { try { u(); } catch (e) {} }); chat.unsubs = []; chat.parts = []; chat.cloud = new Map(); chat.err = ''; }
   function chatAttach() {
@@ -4230,6 +4290,7 @@ return r('./index');})();
   function enterApp(user) {
     if (accessExpired(user)) { showExpiredMsg(user); document.body.classList.add('locked'); return; }
     currentUser = user; tabFresh = true; tabHist.length = 0;
+    if (window.AndroidNotify) window.AndroidNotify.askPermission();
     try { sessionStorage.setItem(SESSION_KEY, user.id); } catch (e) {}
     document.body.classList.remove('locked');
     scopeCycleForUser();
@@ -4673,6 +4734,7 @@ return r('./index');})();
     document.getElementById('dirSousTitre').value = (appState.direction || {}).soustitre || '';
     document.getElementById('cfgCycleLabel').textContent = appState.classe || 'aucune classe';
     const subs = appState.subjects[appState.classe] || [];
+    document.getElementById('copySubTarget').innerHTML = '<option value="">Choisir une classe…</option>' + appState.classes.filter(c => c.nom !== appState.classe).map(c => `<option value="${esc(c.nom)}">${esc(c.nom)}</option>`).join('');
     document.getElementById('subjectsTableBody').innerHTML = subs.map(s => `<tr>
       <td><input type="text" value="${esc(s.nom)}" maxlength="60" data-action="subname" data-subid="${s.id}" style="width:100%; min-width:140px; font-weight:700;" /></td>
       <td class="text-center">
@@ -5646,7 +5708,7 @@ return r('./index');})();
     document.getElementById('paieTitre').textContent = `État de paie du personnel — ${MOIS[paieMois]} ${moisYear(paieMois)}`;
     const ef = (e, f, w, type) => `<input type="${type || 'text'}" value="${esc(e[f] === undefined ? '' : e[f])}" data-efield="${f}" data-eid="${esc(e.id)}" style="width:${w}px;" />`;
     document.getElementById('empBody').innerHTML = appState.employes.map(e => `<tr>
-      <td><code>${esc(e.matricule)}</code></td><td>${ef(e, 'nom', 150)}</td><td>${ef(e, 'fonction', 110)}</td>
+      <td><code>${esc(e.matricule)}</code></td><td><select data-efield="civilite" data-eid="${esc(e.id)}" title="Civilité" style="width:75px;">${['M.', 'Mme', 'Mlle'].map(c => `<option ${(e.civilite || (/^(mme|mlle|madame)/i.test(e.nom || '') ? 'Mme' : 'M.')) === c ? 'selected' : ''}>${c}</option>`).join('')}</select> ${ef(e, 'nom', 150)}</td><td>${ef(e, 'fonction', 110)}</td>
       <td><select data-efield="type" data-eid="${esc(e.id)}" style="width:120px;"><option value="HORAIRE" ${e.type === 'HORAIRE' ? 'selected' : ''}>Taux horaire</option><option value="MENSUEL" ${e.type === 'HORAIRE' ? '' : 'selected'}>Salaire mensuel</option></select></td>
       <td class="text-right">${ef(e, 'montant', 100, 'number')}</td>
       <td class="text-right">${e.type === 'HORAIRE' ? '—' : ef(e, 'tauxHoraire', 80, 'number')}</td>
@@ -5688,19 +5750,20 @@ return r('./index');})();
     const fonction = esc(e.fonction || '………………') + (e.matiere ? ' (' + esc(e.matiere) + ')' : '');
     const ville = d.ville || 'Conakry';
     if (!e.certNo) { appState.certSeq = (appState.certSeq || 0) + 1; e.certNo = 'CT/' + new Date().getFullYear() + '/' + String(appState.certSeq).padStart(4, '0'); saveState(false); }
-    const prof = /enseignant|professeur|instituteur|institutrice|maître|maitre/i.test(e.fonction || '');
+    const prof = metier(e) === 'prof';
     const nomSeul = esc(String(e.nom || '').replace(/^(M\.|Mme|Mlle|Monsieur|Madame)\s+/i, ''));
     const civLong = fem ? 'Madame' : 'Monsieur';
     const niveau = esc(e.niveau || 'secondaire');
     const primaire = /primaire|maternelle|pr[ée]scolaire/i.test(e.niveau || '') || /maître|maitre|institut/i.test(e.fonction || '');
     const titre = primaire ? (fem ? 'Maîtresse' : 'Maître') : (fem ? 'Professeure' : 'Professeur');
-    const qualite = prof ? `${titre}${e.matiere ? ' de <strong>' + esc(e.matiere) + '</strong>' : ''} au niveau <strong>${niveau}</strong>` : `<strong>${fonction}</strong>`;
+    const mats = e.matiere || empTeaching(e).matieres.join(', ');
+    const qualite = prof ? `${titre} au niveau <strong>${niveau}</strong>${!primaire && mats ? `, chargé${ee} de l'enseignement des matières suivantes : <strong>${esc(mats)}</strong>` : ''}` : `<strong>${esc(e.fonction || '………………')}</strong>`;
     const P = 'line-height:1.6; text-align:justify; font-size:0.98rem; margin-bottom:0.55rem;';
     return `<p style="text-align:right; font-size:0.85rem;">N° ${esc(e.certNo)}</p>
       <div class="bulletin-title" style="margin:0.6rem auto 1rem; padding:6px 18px; display:table; font-size:1.3rem; letter-spacing:.08em;">CERTIFICAT DE TRAVAIL</div>
       <p style="${P}">Je soussigné(e), <strong>${esc(d.general || '………………')}</strong>, Directeur Général du <strong>${esc(school)}</strong>, certifie par la présente que :</p>
       <p style="${P}"><strong>${civLong} ${nomSeul}</strong>${naiss} a exercé au sein de notre établissement en qualité de ${qualite}, ${periode}.</p>
-      <p style="${P}">Durant cette période, ${il} a assuré avec sérieux et professionnalisme les activités ${prof ? 'pédagogiques ' : ''}liées à ${fem ? 'sa' : 'sa'} fonction, notamment ${prof ? "la préparation et la dispense des cours, le suivi pédagogique des élèves, l'évaluation des apprentissages ainsi que la participation aux différentes activités éducatives et administratives de l'établissement" : "l'accomplissement des tâches qui lui étaient confiées ainsi que la participation aux différentes activités éducatives et administratives de l'établissement"}.</p>
+      <p style="${P}">Durant cette période, ${il} a assuré avec sérieux et professionnalisme les activités ${prof ? 'pédagogiques ' : ''}liées à ${fem ? 'sa' : 'sa'} fonction, notamment ${prof ? "la préparation et la dispense des cours, le suivi pédagogique des élèves, l'évaluation des apprentissages ainsi que la participation aux différentes activités éducatives et administratives de l'établissement" : (METIERS[metier(e)] ? METIERS[metier(e)][1] : "l'accomplissement des tâches qui lui étaient confiées")}.</p>
       <p style="${P}">Au cours de ${fem ? 'son' : 'son'} service, ${il} a fait preuve de compétence, de ponctualité, de discipline, de responsabilité et d'un engagement appréciable dans l'accomplissement de ses missions ${prof ? 'éducatives' : 'professionnelles'}.</p>
       <p style="${P}">Le présent certificat ${fem ? 'lui' : 'lui'} est délivré pour servir et valoir ce que de droit.</p>
       <p style="margin-top:0.8rem; text-align:right; font-size:0.95rem;">Fait à ${esc(ville)}, le ${new Date().toLocaleDateString('fr-FR')}</p>
@@ -5716,7 +5779,7 @@ return r('./index');})();
         <h2 style="font-size:1.05rem; margin-bottom:0.5rem;">Certificat de travail — ${esc(e.nom)}</h2>
         <div class="form-grid">
           <div><label>Civilité</label><select data-cfield="civilite">${['M.', 'Mme', 'Mlle'].map(c => `<option ${((e.civilite || 'M.') === c) ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
-          ${f('Date de naissance', 'naissance', 'date')}${f('Lieu de naissance', 'lieuNaissance')}${f('Niveau enseigné (ex. secondaire, primaire)', 'niveau', 'text', 'secondaire')}
+          ${f('Date de naissance', 'naissance', 'date')}${f('Lieu de naissance', 'lieuNaissance')}${metier(e) !== 'prof' ? '' : f('Niveau enseigné (ex. secondaire, primaire)', 'niveau', 'text', 'secondaire') + f('Matière(s) enseignée(s) (secondaire)', 'matiere', 'text', empTeaching(e).matieres.join(', '))}
           ${f("Date d'embauche", 'dateEmbauche', 'date')}${f('Date de fin (vide = toujours en poste)', 'dateFin', 'date')}
         </div>
         <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="btn btn-primary" id="btnPrintCert">Imprimer le certificat</button><button type="button" class="btn btn-outline" id="btnCloseCert">Fermer</button></div>
@@ -7098,7 +7161,7 @@ return r('./index');})();
   }
   document.getElementById('btnImgHonneur').addEventListener('click', () => honToImage().catch(err => { console.error(err); showAlert('Impossible de créer l\'image sur cet appareil : utilisez « Imprimer / Enregistrer en PDF ».'); }));
   function honFit() {
-    const el = document.getElementById('honPage'), box = document.getElementById('honArea'); if (!el || !box) return;
+    const el = document.getElementById('honPage'), box = document.getElementById('honArea'); if (!el || !box || document.body.classList.contains('print-hon')) return;
     el.style.width = '1200px'; const w = box.clientWidth; el.style.zoom = w && w < 1200 ? (w / 1200).toFixed(3) : '';
   }
   window.addEventListener('resize', () => { if (currentTab === 'HONNEUR') honFit(); });
@@ -7228,36 +7291,60 @@ return r('./index');})();
     const nom = String(e.nom || '').trim().toLowerCase();
     const mine = (appState.edt || []).filter(x => (e.userId && x.profId === e.userId) || (nom && String(profName(x.profId)).trim().toLowerCase() === nom));
     const u = a => [...new Set(a.filter(Boolean))];
-    return { classes: u(mine.map(x => x.classe)), matieres: u(mine.map(x => x.matiere)) };
+    const list = v => String(v || '').split(',').map(t => t.trim()).filter(Boolean);
+    const classes = u(mine.map(x => x.classe)), matieres = u(mine.map(x => x.matiere));
+    // à défaut d'emploi du temps : ce qui est saisi sur la fiche du personnel
+    return { classes: classes.length ? classes : list(e.classes), matieres: matieres.length ? matieres : list(e.matiere) };
   }
+  // Métier de l'employé : [reconnaissance, missions du certificat, motifs de satisfécit]
+  const METIERS = {
+    surveillant: [/surveill/i, "la surveillance des élèves, le contrôle des présences et le maintien de la discipline au sein de l'établissement", ['sa vigilance et son sens de la discipline', 'son suivi rigoureux des présences et son écoute envers les élèves', 'son dévouement à la sécurité et à la bonne tenue de l\'établissement']],
+    direction: [/direct(eur|rice)|censeur|proviseur|fondat|^\s*principale?\b/i, "la coordination des activités de l'établissement, l'encadrement du personnel et le suivi de son bon fonctionnement", ['son leadership et la qualité de sa gestion', 'son engagement pour la réussite des élèves et l\'encadrement du personnel', 'sa contribution au développement et au rayonnement de l\'école']],
+    comptable: [/comptab|caissi|financ|économe|econome/i, "la tenue de la comptabilité, l'encaissement des frais scolaires, le suivi des dépenses et la préparation de la paie", ['sa rigueur et sa transparence dans la gestion financière', 'la bonne tenue des comptes et le respect des échéances', 'son intégrité et son sens des responsabilités']],
+    secretaire: [/secr[ée]tai/i, "l'accueil des usagers, la tenue des dossiers, la rédaction et le classement des documents administratifs", ['la qualité de son accueil et de son travail administratif', 'son organisation et sa discrétion dans la tenue des dossiers']],
+    bibliothecaire: [/biblioth|documentaliste/i, "la gestion de la bibliothèque, le classement des ouvrages et l'accompagnement des élèves dans leurs lectures", ['la bonne gestion de la bibliothèque et son aide aux élèves']],
+    gardien: [/gardien|vigile|s[ée]curit/i, "la garde des locaux, le contrôle des entrées et des sorties et la protection des biens de l'établissement", ['sa vigilance et sa fidélité dans la garde de l\'établissement']],
+    entretien: [/entretien|m[ée]nage|nettoy|propret|agent de surface|jardinier/i, "l'entretien et la propreté des salles de classe, des bureaux et des espaces communs", ['son soin constant de la propreté et du cadre de travail']],
+    chauffeur: [/chauffeur|conducteur/i, "le transport des personnes et l'entretien du véhicule confié", ['sa prudence, sa ponctualité et le soin apporté au véhicule']]
+  };
+  const PROF_RE = /enseignant|professeur|instituteur|institutrice|maître|maitre|éducat|educat/i;
+  function metier(e) {
+    const f = String(e.fonction || '').trim();
+    const k = Object.keys(METIERS).find(x => METIERS[x][0].test(f));
+    return k || (!f || PROF_RE.test(f) ? 'prof' : 'autre');
+  }
+  const AUTRE_MOTIFS = ['son professionnalisme et la qualité de son travail', 'son assiduité, sa ponctualité et son exemplarité', 'son esprit d\'équipe et son dévouement au service de l\'école'];
+  const motifsDe = e => !e || metier(e) === 'prof' ? SAT_MOTIFS : METIERS[metier(e)] ? METIERS[metier(e)][2].concat(AUTRE_MOTIFS[1]) : AUTRE_MOTIFS;
   function satTitle(e, classes) {
+    if (metier(e) !== 'prof') return e.fonction || 'Membre du personnel';
     const sec = (classes || []).some(c => { const l = levelOf(c); return l === 'Collège' || l === 'Lycée' || l === 'Secondaire'; });
-    const fem = /^\s*(mme|mlle|madame|mademoiselle)\b/i.test(e.nom || '');
+    const fem = /^(mme|mlle)/i.test(e.civilite || '') || (!e.civilite && /^\s*(mme|mlle|madame|mademoiselle)\b/i.test(e.nom || ''));
     if (sec) return fem ? 'Professeure' : 'Professeur';
-    return e.fonction || 'Enseignant';
+    return e.fonction || 'Membre du personnel';
   }
   function renderSatisf() {
     const edit = can('config') || can('fin_edit');
     const emps = (appState.employes || []).slice().sort((a, b) => String(a.nom).localeCompare(String(b.nom), 'fr'));
     if (!emps.some(e => e.id === satSel)) satSel = emps.length ? emps[0].id : '';
     const cur = emps.find(e => e.id === satSel), ph = cur ? empPhoto(cur) : '';
-    document.getElementById('satForm').innerHTML = !emps.length ? '<p style="color:var(--muted);">Aucun membre du personnel. Ajoutez d\'abord les enseignants dans « Paie du personnel ».</p>' : `
+    document.getElementById('satForm').innerHTML = !emps.length ? '<p style="color:var(--muted);">Aucun membre du personnel. Ajoutez d\'abord les membres dans « Paie du personnel ».</p>' : `
       <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; align-items:end;">
-        <div><label for="satEmp">Enseignant(e)</label><select id="satEmp">${emps.map(e => `<option value="${esc(e.id)}" ${e.id === satSel ? 'selected' : ''}>${esc(prenomNom(e.nom))} — ${esc(e.fonction || '')}</option>`).join('')}</select></div>
+        <div><label for="satEmp">Membre du personnel</label><select id="satEmp">${emps.map(e => `<option value="${esc(e.id)}" ${e.id === satSel ? 'selected' : ''}>${esc(prenomNom(e.nom))} — ${esc(e.fonction || '')}</option>`).join('')}</select></div>
         <div><label for="satPhoto">Photo ${ph ? '(déjà enregistrée)' : '(à ajouter)'}</label><input type="file" id="satPhoto" accept="image/*" ${edit ? '' : 'disabled'} /></div>
-        <div><label for="satMotifSel">Motif (modèle)</label><select id="satMotifSel">${SAT_MOTIFS.map(m => `<option>${esc(m)}</option>`).join('')}</select></div>
+        <div><label for="satMotifSel">Motif (modèle)</label><select id="satMotifSel">${motifsDe(cur).map(m => `<option>${esc(m)}</option>`).join('')}</select></div>
         <div><label for="satDate">Date</label><input type="date" id="satDate" value="${todayISO()}" /></div>
-        <div><label for="satClasses">Classe(s) tenue(s)</label><input type="text" id="satClasses" value="${esc(cur ? empTeaching(cur).classes.join(', ') : '')}" placeholder="ex. 10ème A, 11ème B" /></div>
-        <div><label for="satMat">Matière(s) enseignée(s)</label><input type="text" id="satMat" value="${esc(cur ? empTeaching(cur).matieres.join(', ') : '')}" placeholder="ex. Mathématiques" /></div>
+        <div ${cur && metier(cur) !== 'prof' ? 'class="hidden"' : ''}><label for="satClasses">Classe(s) tenue(s)</label><input type="text" id="satClasses" value="${esc(cur ? empTeaching(cur).classes.join(', ') : '')}" placeholder="ex. 10ème A, 11ème B" /></div>
+        <div ${cur && metier(cur) !== 'prof' ? 'class="hidden"' : ''}><label for="satMat">Matière(s) enseignée(s)</label><input type="text" id="satMat" value="${esc(cur ? empTeaching(cur).matieres.join(', ') : '')}" placeholder="ex. Mathématiques" /></div>
       </div>
-      <div style="margin-top:8px;"><label for="satMotif">Motif (modifiable)</label><textarea id="satMotif" rows="2" style="width:100%;">${esc(SAT_MOTIFS[0])}</textarea></div>
+      <div style="margin-top:8px;"><label for="satMotif">Motif (modifiable)</label><textarea id="satMotif" rows="2" style="width:100%;">${esc(motifsDe(cur)[0])}</textarea></div>
       <div style="margin-top:8px; display:flex; gap:10px; align-items:center;">${ph ? `<img src="${ph}" alt="" style="width:46px;height:58px;object-fit:cover;border-radius:6px;" />` : ''}<button type="button" class="btn btn-primary" id="btnSatAdd" ${edit ? '' : 'disabled'}>+ Décerner un satisfecit</button></div>`;
     const sd = Object.values(appState.satisf || {}).sort((a, b) => String(b.date).localeCompare(String(a.date)));
     document.getElementById('satArea').innerHTML = sd.length ? sd.map(x => {
       const e = (appState.employes || []).find(y => y.id === x.empId); if (!e) return '';
       const p = empPhoto(e), nm = prenomNom(e.nom), tch = empTeaching(e);
       const split = v => String(v).split(',').map(t => t.trim()).filter(Boolean);
-      const cls = x.classes !== undefined ? split(x.classes) : tch.classes, mat = x.matieres !== undefined ? split(x.matieres) : tch.matieres;
+      const ens = metier(e) === 'prof';
+      const cls = !ens ? [] : x.classes !== undefined ? split(x.classes) : tch.classes, mat = !ens ? [] : x.matieres !== undefined ? split(x.matieres) : tch.matieres;
       return `<div class="dipl-wrap" data-id="${esc(x.id)}"><div class="dipl-bar no-print"><label style="display:flex;gap:4px;align-items:center;"><input type="checkbox" class="sat-sel" checked /> Imprimer</label>${edit ? '<button type="button" class="btn btn-outline sat-del" style="padding:2px 8px;">Supprimer</button>' : ''}</div>
         <div class="dipl">${certHeader()}
           <div><h2 class="d-title" style="font-size:2.1rem;">Satisfecit professionnel</h2><div class="d-sub">Année scolaire ${yearTxt()}</div></div>
@@ -7280,7 +7367,7 @@ return r('./index');})();
   });
   document.getElementById('satForm').addEventListener('click', (e) => {
     if (e.target.id !== 'btnSatAdd' || !(can('config') || can('fin_edit'))) return;
-    const motif = document.getElementById('satMotif').value.trim(); if (!satSel || !motif) return alert('Choisissez un enseignant et un motif.');
+    const motif = document.getElementById('satMotif').value.trim(); if (!satSel || !motif) return alert('Choisissez un membre du personnel et un motif.');
     const id = newId('s'); appState.satisf = appState.satisf || {};
     appState.satisf[id] = { id, empId: satSel, classes: document.getElementById('satClasses').value.trim(), matieres: document.getElementById('satMat').value.trim(), motif: motif.replace(/[.\s]+$/, ''), date: document.getElementById('satDate').value || todayISO() };
     saveState(false); renderSatisf(); showAlert('Satisfecit ajouté.');
@@ -8171,16 +8258,17 @@ return r('./index');})();
     if (!r.ok) throw new Error('HTTP ' + r.status);
   }
   // File d'envoi SMS sans passerelle : un message par touche, chaque personne reçoit le sien
-  function smsQueue(items) {
+  function smsQueue(items, canal = 'SMS') {
+    const nom = chanName(canal);
     const ov = document.createElement('div'); ov.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:9999; display:flex; align-items:center; justify-content:center; padding:16px;';
     let i = 0;
     const draw = () => {
-      ov.innerHTML = `<div style="background:#fff; border-radius:14px; max-width:440px; width:100%; padding:20px; max-height:90vh; overflow:auto;"><h3 style="margin-bottom:6px;">SMS à envoyer (${i}/${items.length})</h3>
-        <p style="font-size:0.85rem; color:#475569; margin-bottom:8px;">À chaque fois, l'application SMS de ce téléphone s'ouvre avec le message de la personne, prêt à envoyer. Touchez « Envoyer » dans l'application SMS, puis revenez ici.</p>
+      ov.innerHTML = `<div style="background:#fff; border-radius:14px; max-width:440px; width:100%; padding:20px; max-height:90vh; overflow:auto;"><h3 style="margin-bottom:6px;">${nom} à envoyer (${i}/${items.length})</h3>
+        <p style="font-size:0.85rem; color:#475569; margin-bottom:8px;">À chaque fois, l'application ${nom} de ce téléphone s'ouvre avec le message de la personne, prêt à envoyer. Touchez « Envoyer » dans l'application ${nom}, puis revenez ici.</p>
         ${i < items.length ? `<p><strong>Suivant :</strong> ${esc(items[i].st.nom)} — ${esc(items[i].st.contact || '')}</p>` : '<p><strong>Terminé ✅</strong></p>'}
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">${i < items.length ? '<button type="button" class="btn btn-primary" id="smsNext">Ouvrir le SMS suivant</button>' : ''}<button type="button" class="btn btn-outline" id="smsClose">Fermer</button></div></div>`;
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">${i < items.length ? '<button type="button" class="btn btn-primary" id="smsNext">Ouvrir le message suivant (${nom})</button>' : ''}<button type="button" class="btn btn-outline" id="smsClose">Fermer</button></div></div>`;
       ov.querySelector('#smsClose').onclick = () => ov.remove();
-      const nx = ov.querySelector('#smsNext'); if (nx) nx.onclick = () => { const it = items[i++]; openSms(smsUrl(it.st, it.msg)); draw(); };
+      const nx = ov.querySelector('#smsNext'); if (nx) nx.onclick = () => { const it = items[i++]; openChan(it.st, it.msg, canal); draw(); };
     };
     document.body.appendChild(ov); draw();
   }
@@ -8190,6 +8278,7 @@ return r('./index');})();
     items = items.filter(x => chanUrl(x.st, 'x', canal));
     if (!items.length) return alert('Aucun destinataire avec un numéro valide.');
     if (canal !== 'SMS') {
+      if (window.AndroidPrint) return smsQueue(items, 'WA'); // Android : une conversation à la fois
       if (!confirm(`Ouvrir ${items.length} conversation(s) WhatsApp ? Si le navigateur bloque les fenêtres, autorisez les pop-up pour cette page, puis recommencez (ou utilisez « Envoyer au suivant »).`)) return;
       items.forEach(x => window.open(waUrl(x.st, x.msg), '_blank'));
       return;
@@ -8356,7 +8445,10 @@ return r('./index');})();
     const lib = p => p.type === 'DROIT' ? droitLabel(st) : 'Mensualité ' + MOIS[p.mois] + ' ' + moisYear(p.mois);
     const acc = accountant(), par = pays[0].par || '';
     const rcpt = par ? { nom: par, img: sigData(sigNameKey(par)) || (acc.nom === par ? acc.img : '') || '' } : acc;
-    const w = window.open('', '_blank');
+    // Application Android : pas de 2e fenêtre, le HTML est envoyé à l'imprimante native
+    let buf = '';
+    const natif = window.AndroidPrint && window.AndroidPrint.printHtml;
+    const w = natif ? { document: { write: h => { buf += h; }, close() {} } } : window.open('', '_blank');
     if (!w) return alert("Autorisez les fenêtres pop-up pour imprimer le reçu.");
     const css = '@page{margin:4mm}@media print{body{margin:0 auto!important}}body{font-family:Segoe UI,Arial,sans-serif;max-width:640px;margin:20px auto;color:#111}h1{font-size:1.2rem;text-align:center;margin:0}p{margin:3px 0;font-size:.9rem}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{border:1px solid #444;padding:5px 8px;font-size:.88rem;text-align:left}th{background:#e6f4ef}.r{text-align:right}.sig{display:flex;justify-content:space-between;margin-top:36px;font-size:.88rem}';
     w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Reçu ${esc(recu)}</title><style>${css}</style></head><body>
@@ -8376,8 +8468,14 @@ return r('./index');})();
       <div class="sig"><div style="text-align:center"><strong>Le Parent</strong><br><br><br><br>${esc([st.pere, st.mere].filter(Boolean).join(' & ') || '……………………')}</div><div style="text-align:center"><strong>Le Comptable</strong><br>${rcpt.img ? '<img src="' + rcpt.img + '" style="max-height:44px;max-width:150px;" alt="" />' : '<br><br>'}<br>${esc(rcpt.nom || '……………………')}</div></div>
       <p style="font-size:.74rem;margin-top:14px">Édité le ${fmtDate(new Date().toISOString().slice(0, 10))}</p>
       <script>window.onload=function(){window.print();}<\/script></body></html>`);
+    if (natif) {
+      const doc = new DOMParser().parseFromString(buf, 'text/html');
+      try { if (window.__i18nDoc) window.__i18nDoc(doc); } catch (e) {}
+      doc.querySelectorAll('script').forEach(x => x.remove());
+      window.AndroidPrint.printHtml('<!doctype html>' + doc.documentElement.outerHTML);
+      return;
+    }
     try { w.document.close(); if (window.__i18nDoc) window.__i18nDoc(w.document); } catch (e) {}
-    w.document.close();
   }
   function renderRecouv() {
     const card = document.getElementById('recouvCard'), priv = can('fin_view') || can('fin_edit');
@@ -8649,8 +8747,11 @@ return r('./index');})();
   document.getElementById('btnPrintHonneur').addEventListener('click', () => {
     const el = document.getElementById('honPage'); if (!el) return;
     el.style.width = '1200px'; el.style.zoom = ''; const z = Math.min(1, (1200 / 1.45) / el.scrollHeight); el.style.width = (1200 / z) + 'px'; el.style.zoom = z;
-    window.addEventListener('afterprint', () => { el.style.width = el.style.zoom = ''; honFit(); }, { once: true });
+    if (window.AndroidPrint) { // largeur utile d'un A4 paysage ≈ 1060 px
+      el.style.width = '1200px'; el.style.zoom = Math.min(1060 / 1200, 720 / el.scrollHeight); el.style.margin = '0 auto';
+    }
     printPaie('print-hon');
+    window.addEventListener('afterprint', () => { el.style.width = el.style.zoom = el.style.margin = ''; honFit(); }, { once: true });
   });
 
   // --- Connexion
@@ -8679,13 +8780,15 @@ return r('./index');})();
   });
   async function shareApp(e) {
     if (e && e.preventDefault) e.preventDefault();
-    const url = location.href.split('#')[0].split('?')[0], title = (typeof schoolName === 'function' ? schoolName() : '') || 'Gestion scolaire';
+    const url = (window.AndroidDownload || window.desktop) ? ((window.ERP_CONFIG || {}).appUrl || '') : location.href.split('#')[0].split('?')[0], title = (typeof schoolName === 'function' ? schoolName() : '') || 'Gestion scolaire';
     const text = 'Voici le lien de l\'application « ' + title + ' » : ' + url;
     try { if (navigator.share) { await navigator.share({ title, text, url }); return; } } catch (er) { if (er && er.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(url); alert('Lien copié :\n' + url + '\n\nCollez-le dans WhatsApp, un SMS ou un e-mail.'); }
     catch (er) { prompt('Copiez ce lien pour le partager :', url); }
   }
   ['btnShareApp', 'linkShareApp'].forEach(id => document.getElementById(id).addEventListener('click', shareApp));
+  // Android sans adresse Web configurée (appUrl dans config.js) : pas de lien à partager
+  if (window.AndroidDownload && !(window.ERP_CONFIG || {}).appUrl) ['btnShareApp', 'linkShareApp'].forEach(id => { document.getElementById(id).style.display = 'none'; });
   document.getElementById('linkToRegister').addEventListener('click', (e) => { e.preventDefault(); showLoginMode(true); });
   document.getElementById('linkToLogin').addEventListener('click', (e) => { e.preventDefault(); showLoginMode(false); });
 
@@ -9208,7 +9311,7 @@ return r('./index');})();
       const a = e.target.closest && e.target.closest('[data-privacy]');
       if (a) { e.preventDefault(); open(); return; }
       if (e.target.id === 'privacyClose' || e.target.id === 'privacyOk' || e.target === el) close();
-      if (e.target.id === 'privacyPrint') { document.body.classList.add('print-privacy'); window.print(); setTimeout(() => document.body.classList.remove('print-privacy'), 500); }
+      if (e.target.id === 'privacyPrint') { document.body.classList.add('print-privacy'); window.addEventListener('afterprint', () => document.body.classList.remove('print-privacy'), { once: true }); window.print(); }
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && el.style.display === 'flex') close(); });
   })();
@@ -9293,6 +9396,27 @@ return r('./index');})();
     showAlert('Classe créée : ' + nom);
   });
 
+  // Nom comparé sans tenir compte des majuscules, des accents ni des espaces en trop
+  const matKey = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  document.getElementById('btnCopySubs').addEventListener('click', () => {
+    if (!canMat()) return;
+    const dest = document.getElementById('copySubTarget').value, src = appState.subjects[appState.classe] || [];
+    if (!dest) return alert('Choisissez la classe qui doit recevoir les matières.');
+    if (!src.length) return alert('Cette classe n\'a aucune matière à copier.');
+    const list = (appState.subjects[dest] || []).slice(), noms = new Set(list.map(s => matKey(s.nom))), ids = new Set(list.map(s => s.id));
+    const ajout = [];
+    src.forEach((s, i) => {
+      if (noms.has(matKey(s.nom))) return;
+      const c = JSON.parse(JSON.stringify(s));
+      if (ids.has(c.id)) c.id = 'sub_' + Date.now() + '_' + i;
+      noms.add(matKey(c.nom)); ids.add(c.id); ajout.push(c);
+    });
+    if (!ajout.length) return alert('Toutes ces matières existent déjà en ' + dest + '.');
+    if (!confirm(`Copier ${ajout.length} matière(s) de ${appState.classe} vers ${dest} ? Les matières déjà présentes ne sont pas modifiées.`)) return;
+    appState.subjects[dest] = list.concat(ajout);
+    populateSubjectsSelect(); saveState(true); renderConfig(); showAlert(ajout.length + ' matière(s) copiée(s) vers ' + dest + '.');
+  });
+
   // Formulaires Configuration
   document.getElementById('formAddSubject').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -9301,6 +9425,7 @@ return r('./index');})();
     const coef = parseFloat(document.getElementById('newSubCoef').value) || 1;
     if (!nom) return;
     if (!appState.classe) return alert('Choisissez d\'abord une classe.');
+    if ((appState.subjects[appState.classe] || []).some(s => matKey(s.nom) === matKey(nom))) return alert('Cette matière existe déjà dans la classe.');
     (appState.subjects[appState.classe] = appState.subjects[appState.classe] || []).push({ id: 'sub_' + Date.now(), nom, coef });
     document.getElementById('newSubName').value = '';
     populateSubjectsSelect();
@@ -9422,7 +9547,8 @@ let pendingPhoto = null;
     });
   }
   // ----- Copie renommée des photos : dossier choisi (ordinateur) ou fichier ZIP (téléphone) -----
-  const PH_DIR_OK = typeof window.showDirectoryPicker === 'function';
+  const PH_DIR_OK = !window.AndroidDownload && typeof window.showDirectoryPicker === 'function';
+  if (window.AndroidDownload) document.getElementById('btnPhotosFolder').style.display = 'none';
   const phIdb = () => new Promise((res, rej) => { const r = indexedDB.open('erp_photo_dir', 1); r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
   async function phDirGet() { try { const db = await phIdb(); return await new Promise(res => { const q = db.transaction('h').objectStore('h').get('dir'); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } }
   async function phDirSet(h) { const db = await phIdb(); await new Promise((res, rej) => { const t = db.transaction('h', 'readwrite'); t.objectStore('h').put(h, 'dir'); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
@@ -9502,7 +9628,7 @@ let pendingPhoto = null;
     appState.photos = appState.photos || {};
     let ok = 0; const missing = [], doneKeys = [];
     for (const f of files) {
-      const base = f.name.replace(/\.[^.]+$/, '').trim().toLowerCase();
+      const base = f.name.replace(/(\.(jpe?g|png|webp|gif|bmp))+$/i, '').replace(/\s*\(\d+\)$/, '').trim().toLowerCase();
       try {
         appState.photos[base] = await resizePhoto(f); doneKeys.push(base);
         const shown = phName(base) + ((f.name.match(/\.[^.]+$/) || [''])[0]).toLowerCase();
@@ -9521,7 +9647,7 @@ let pendingPhoto = null;
   // Un seul clic : choisir le dossier (ordinateur) -> toutes les images du dossier et de ses sous-dossiers sont importées.
   // Sur téléphone (pas de choix de dossier) : la galerie s'ouvre, sélectionnez toutes les photos d'un coup.
   document.getElementById('btnPhotosAll').addEventListener('click', async () => {
-    if (typeof window.showDirectoryPicker !== 'function') { document.getElementById('photosFiles').click(); return; }
+    if (!PH_DIR_OK) { document.getElementById('photosFiles').click(); return; }
     try {
       const dir = await window.showDirectoryPicker({ mode: 'read' }), files = [];
       const walk = async (d, depth) => { for await (const [name, h] of d.entries()) { if (h.kind === 'file') { if (/\.(jpe?g|png|webp|gif|bmp)$/i.test(name)) files.push(await h.getFile()); } else if (depth < 3) await walk(h, depth + 1); } };
@@ -9786,7 +9912,7 @@ let pendingPhoto = null;
       const list = appState.subjects[appState.classe] || [], cur = list.find(s => s.id === subId);
       if (!cur) return;
       if (!nv) { e.target.value = cur.nom; return alert('Le nom de la matière ne peut pas être vide.'); }
-      if (list.some(s => s.id !== subId && s.nom.toLowerCase() === nv.toLowerCase())) { e.target.value = cur.nom; return alert('Cette matière existe déjà dans la classe.'); }
+      if (list.some(s => s.id !== subId && matKey(s.nom) === matKey(nv))) { e.target.value = cur.nom; return alert('Cette matière existe déjà dans la classe.'); }
       const old = cur.nom;
       appState.subjects[appState.classe] = list.map(s => s.id === subId ? { ...s, nom: nv } : s);
       appState.edt.forEach(x => { if (x.classe === appState.classe && x.matiere === old) x.matiere = nv; });
@@ -10138,6 +10264,7 @@ let pendingPhoto = null;
       });
       let changed = false;
       if (take.length || drop.length || Object.keys(mrg).length) safetyBackup();
+      const avant = (window.AndroidNotify && currentUser && (take.length || Object.keys(mrg).length)) ? notifSnapshot() : null;
       sync.applying = true;
       Object.keys(mrg).forEach(id => { try { applyRemoteDoc(id, mrg[id]); local[id] = mrg[id]; push.push(id); changed = true; } catch (e) {} });
       take.forEach(id => { try { applyRemoteDoc(id, sync.remote.get(id).j); sync.meta[id] = { j: sync.remote.get(id).j }; delete sync.lct[id]; changed = true; } catch (e) {} });
@@ -10145,6 +10272,7 @@ let pendingPhoto = null;
       sync.applying = false;
       if (changed) {
         normalizeState();
+        try { notifChanges(avant); } catch (e) {}
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
         const ae = document.activeElement;
         if (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) sync.pendingRender = true; else if (currentUser) renderAll();
@@ -10164,6 +10292,7 @@ let pendingPhoto = null;
         }
       } else syncStatus(navigator.onLine ? 'ok' : 'offline');
     } catch (err) { syncStatus('error', err && err.message); }
+    sync.applying = false;
     sync.running = false;
     if (sync.again) { sync.again = false; runReconcile(); }
   }
