@@ -97,6 +97,16 @@
       .dipl { page-break-after: auto !important; break-after: auto !important; height: 182mm; overflow: hidden; }
       .dipl-wrap { page-break-after: always; break-after: page; }
       #diplArea .dipl-wrap:last-child, #satArea .dipl-wrap:last-child { page-break-after: auto; break-after: auto; }
+      /* satisfécit : toute la page, signatures comprises */
+      #satArea .dipl { height: 196mm; padding: 7mm 10mm 6mm !important; }
+      #satArea .dipl .d-logo { width: 58px; height: 58px; }
+      #satArea .dipl h2.d-title { font-size: 1.75rem !important; margin: 0; }
+      #satArea .dipl .d-photo-lg { width: 80px; height: 100px; }
+      #satArea .dipl .d-name { font-size: 1.65rem; }
+      #satArea .dipl .d-sub { font-size: .86rem; line-height: 1.3; }
+      #satArea .dipl .d-text { font-size: .95rem; line-height: 1.35; margin-top: 3px !important; margin-bottom: 0; }
+      #satArea .dipl .d-sign .sigbox { height: 17mm; min-height: 0; margin: 0; }
+      #satArea .dipl .d-sign .sig-img { max-height: 17mm; }
       body.print-dipl { background: #fff; }
       .gv-card { break-inside: avoid; }
     }
