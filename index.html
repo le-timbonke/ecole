@@ -1429,7 +1429,11 @@
         <div><label for="chatTo">Destinataire</label><input id="chatFind" type="search" placeholder="Rechercher un nom ou une classe…" autocomplete="off" style="margin-bottom:6px;" /><div id="chatResults" style="display:none; max-height:220px; overflow:auto; border:1px solid var(--border); border-radius:10px; margin-bottom:6px; background:#fff;"></div><small id="chatDirInfo" style="display:block; color:var(--muted); margin-bottom:4px;"></small><select id="chatTo"></select></div>
       </div>
       <div style="margin-top:8px;"><label for="chatText">Message</label><textarea id="chatText" rows="3" maxlength="1000" style="width:100%;" placeholder="Écrivez votre message…"></textarea></div>
-      <div style="margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><button type="button" class="btn btn-primary" id="chatSend">Envoyer</button><small id="chatCount" style="color:var(--muted)"></small></div>
+      <div style="margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><button type="button" class="btn btn-primary" id="chatSend">Envoyer</button><small id="chatCount" style="color:var(--muted)"></small><button type="button" class="btn btn-outline" id="chatVoice">🎤 Vocal</button></div>
+      <div id="callBox" class="hidden" style="margin-top:12px; display:flex; gap:8px; align-items:end; flex-wrap:wrap;">
+        <div style="flex:1; min-width:200px;"><label for="callStu">Appeler un parent</label><select id="callStu"></select></div>
+        <button type="button" class="btn btn-outline" id="callTel">📞 Appeler</button><button type="button" class="btn btn-outline" id="callWa">WhatsApp</button>
+      </div>
     </div>
   </section>
   <!-- MESSAGES AUX PARENTS -->
@@ -3601,6 +3605,7 @@ return r('./index');})();
     } }
     if (isCloud() && currentUser.role === 'ADMIN' && chat.lastTab !== 'CHAT') { try { pushAnnuaire(); } catch (e) {} }
     if (chat.lastTab !== 'CHAT') chat.viewSeen = chatSeen();
+    renderCallBox();
     const inbox = chat.view === 'in', allv = chat.view === 'all';
     document.getElementById('chatTabAll').className = 'btn ' + (chat.view === 'all' ? 'btn-primary' : 'btn-outline');
     document.getElementById('chatTabIn').className = 'btn ' + (chat.view === 'in' ? 'btn-primary' : 'btn-outline');
@@ -3621,7 +3626,7 @@ return r('./index');})();
       const who = sent ? `À : <strong>${esc(m.toNom || m.to)}</strong>` : `De : <strong>${esc(m.fromNom)}</strong> <small style="color:var(--muted)">(${esc((ROLES[m.fromRole] || {}).label || '')})</small>`;
       return sep + `<div style="display:flex; justify-content:${sent ? 'flex-end' : 'flex-start'}; margin-bottom:8px;"><div style="max-width:88%; min-width:55%; border:1px solid ${fresh ? '#34d399' : (sent ? '#86efac' : 'var(--border)')}; border-radius:14px; padding:8px 12px; background:${fresh ? '#ecfdf5' : (sent ? '#dcfce7' : '#fff')};">
         <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:0.85rem;"><span>${who}${fresh ? ' <span class="badge badge-ok">Nouveau</span>' : ''}</span><strong style="color:var(--primary);" title="${sent ? 'Envoyé' : 'Reçu'} le ${dt.toLocaleString('fr-FR')}">${sent ? 'Envoyé' : 'Reçu'} à ${hh}</strong></div>
-        <div style="white-space:pre-wrap; margin:6px 0; word-break:break-word;">${esc(m.text)}</div>
+        <div style="white-space:pre-wrap; margin:6px 0; word-break:break-word;">${esc(m.text)}</div>${/^data:audio\//.test(m.audio || '') ? `<audio controls preload="none" src="${esc(m.audio)}" style="width:100%;"></audio>` : ''}
         <div style="display:flex; gap:6px;">${recv ? `<button type="button" class="btn btn-outline" data-chat="reply" data-id="${esc(m.id)}" style="padding:3px 10px; font-size:0.75rem;">Répondre</button>` : ''}${(sent || currentUser.role === 'ADMIN') ? `<button type="button" class="btn btn-danger" data-chat="del" data-id="${esc(m.id)}" style="padding:3px 10px; font-size:0.75rem;">Supprimer</button>` : ''}</div>
       </div></div>`;
     }).join('') : `<p style="color:var(--muted); font-size:0.88rem;">${allv ? 'Aucun message.' : (inbox ? 'Aucun message reçu.' : 'Aucun message envoyé.')}</p>`;
@@ -3698,6 +3703,49 @@ return r('./index');})();
       chatChanged();
     }, err => { chat.err = (err && err.message) || 'erreur'; chatChanged(); })));
   }
+  // ===== Appels et messages vocaux =====
+  function renderCallBox() {
+    const staff = ['ADMIN', 'DIRECTION', 'COMPTABLE', 'PROF'].includes(currentUser.role);
+    const classes = currentUser.role === 'PROF' ? chatMyClasses() : null;
+    const list = !staff ? [] : appState.students.filter(st => msgPhone(st) && (!classes || classes.includes(st.classe)))
+      .map(st => ({ id: String(st.id), l: `${st.prenom || ''} ${st.nom || ''} — ${st.classe || ''}` })).sort((a, b) => a.l.localeCompare(b.l));
+    const sel = document.getElementById('callStu'), prev = sel.value;
+    sel.innerHTML = list.map(o => `<option value="${esc(o.id)}">${esc(o.l)}</option>`).join('');
+    if (list.some(o => o.id === prev)) sel.value = prev;
+    document.getElementById('callBox').classList.toggle('hidden', !list.length);
+  }
+  const callTarget = () => appState.students.find(z => String(z.id) === document.getElementById('callStu').value);
+  document.getElementById('callTel').addEventListener('click', () => { const st = callTarget(); if (st) openSms('tel:' + msgPhone(st)); });
+  document.getElementById('callWa').addEventListener('click', () => { const st = callTarget(); if (st) window.open('https://wa.me/' + msgPhone(st).slice(1), '_blank'); });
+  let rec = null;
+  document.getElementById('chatVoice').addEventListener('click', async e => {
+    const btn = e.currentTarget, sel = document.getElementById('chatTo');
+    if (rec) return rec.stop();
+    if (!sel.value) return showAlert('Choisissez un destinataire.');
+    if (!isCloud() || !sync.db) return showAlert('Les messages vocaux nécessitent la connexion au serveur.');
+    const to = sel.value, toNom = sel.selectedOptions[0].textContent;
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+    catch (err) { return alert('Micro indisponible : autorisez l\'accès au micro.'); }
+    if (rec) return stream.getTracks().forEach(t => t.stop());
+    const parts = [], r = new MediaRecorder(stream, { audioBitsPerSecond: 48000 });
+    rec = r; btn.textContent = '⏹ Arrêter (1 min max)';
+    const limit = setTimeout(() => { if (r.state !== 'inactive') r.stop(); }, 60000);
+    r.ondataavailable = ev => parts.push(ev.data);
+    r.onstop = () => {
+      clearTimeout(limit); stream.getTracks().forEach(t => t.stop()); rec = null; btn.textContent = '🎤 Vocal';
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const audio = String(reader.result).replace(/^data:([^;,]+)[^,]*;base64,/, 'data:$1;base64,');
+        if (audio.length > 700000) return showAlert('Message vocal trop long.');
+        if (!confirm('Envoyer le message vocal à ' + toNom + ' ?')) return;
+        try { await fcol('messages').add({ from: currentUser.id, fromNom: currentUser.nom, fromRole: currentUser.role, to, toNom, text: '🎤 Message vocal', audio, ts: Date.now() }); }
+        catch (err) { showAlert('Envoi impossible : ' + ((err && err.message) || '')); }
+      };
+      reader.readAsDataURL(new Blob(parts, { type: r.mimeType || 'audio/webm' }));
+    };
+    r.start();
+  });
   async function chatSend() {
     const sel = document.getElementById('chatTo'), ta = document.getElementById('chatText');
     const text = ta.value.trim(); if (!sel.value || !text) return;
@@ -5767,11 +5815,11 @@ return r('./index');})();
     const primaire = /primaire|maternelle|pr[ée]scolaire/i.test(e.niveau || '') || /maître|maitre|institut/i.test(e.fonction || '');
     const titre = primaire ? (fem ? 'Maîtresse' : 'Maître') : (fem ? 'Professeure' : 'Professeur');
     const mats = e.matiere || empTeaching(e).matieres.join(', ');
-    const qualite = prof ? `${titre} au niveau <strong>${niveau}</strong>${!primaire && mats ? `, chargé${ee} de l'enseignement des matières suivantes : <strong>${esc(mats)}</strong>` : ''}` : `<strong>${esc(e.fonction || '………………')}</strong>`;
+    const qualite = prof ? `${titre} au niveau <strong>${niveau}</strong>${!primaire && mats ? `, chargé${ee} de l'enseignement des matières suivantes : <strong>${esc(mats)}</strong>` : ''}` : `<strong>${esc(fem ? feminize(e.fonction || '………………') : e.fonction || '………………')}</strong>`;
     const P = 'line-height:1.6; text-align:justify; font-size:0.98rem; margin-bottom:0.55rem;';
     return `<p style="text-align:right; font-size:0.85rem;">N° ${esc(e.certNo)}</p>
       <div class="bulletin-title" style="margin:0.6rem auto 1rem; padding:6px 18px; display:table; font-size:1.3rem; letter-spacing:.08em;">CERTIFICAT DE TRAVAIL</div>
-      <p style="${P}">Je soussigné(e), <strong>${esc(d.general || '………………')}</strong>, Directeur Général du <strong>${esc(school)}</strong>, certifie par la présente que :</p>
+      <p style="${P}">Je soussigné(e), <strong>${esc(d.general || '………………')}</strong>, ${titreF('Directeur Général', d.general)} du <strong>${esc(school)}</strong>, certifie par la présente que :</p>
       <p style="${P}"><strong>${civLong} ${nomSeul}</strong>${naiss} a exercé au sein de notre établissement en qualité de ${qualite}, ${periode}.</p>
       <p style="${P}">Durant cette période, ${il} a assuré avec sérieux et professionnalisme les activités ${prof ? 'pédagogiques ' : ''}liées à ${fem ? 'sa' : 'sa'} fonction, notamment ${prof ? "la préparation et la dispense des cours, le suivi pédagogique des élèves, l'évaluation des apprentissages ainsi que la participation aux différentes activités éducatives et administratives de l'établissement" : (METIERS[metier(e)] ? METIERS[metier(e)][1] : "l'accomplissement des tâches qui lui étaient confiées")}.</p>
       <p style="${P}">Au cours de ${fem ? 'son' : 'son'} service, ${il} a fait preuve de compétence, de ponctualité, de discipline, de responsabilité et d'un engagement appréciable dans l'accomplissement de ses missions ${prof ? 'éducatives' : 'professionnelles'}.</p>
@@ -6138,7 +6186,7 @@ return r('./index');})();
         const fond = `<svg class="pro-bg" viewBox="0 0 856 540" preserveAspectRatio="none"><defs><linearGradient id="gd${esc(e.id)}" x1="0" x2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--or) 55%,#000)"/><stop offset=".5" style="stop-color:color-mix(in srgb,var(--or) 55%,#fff)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--or) 80%,#000)"/></linearGradient></defs><path d="M640 0 H856 V300 C790 220 760 120 640 0Z" fill="url(#gd${esc(e.id)})"/><path d="M0 330 C120 470 260 520 420 540 H0Z" fill="url(#gd${esc(e.id)})"/><path d="M540 540 C700 470 800 400 856 390 V540Z" fill="url(#gd${esc(e.id)})"/></svg>`;
         const fondV = `<svg class="pro-bg" viewBox="0 0 856 540" preserveAspectRatio="none"><defs><linearGradient id="gv${esc(e.id)}" x1="0" x2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--or) 80%,#000)"/><stop offset=".45" style="stop-color:color-mix(in srgb,var(--or) 55%,#fff)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--or) 60%,#000)"/></linearGradient></defs><path d="M0 370 H600 C700 370 770 345 856 335 V540 H0Z" fill="url(#gv${esc(e.id)})"/><path d="M0 0 H856 V8 H0Z" fill="#c9a227" opacity=".0"/></svg>`;
         const recto = `<div class="id-card ${classes}" style="${styleCarte}">${fond}${logo ? `<img class="pro-logo"${EL(posPro, port, 'r', 'logo')} src="${dir.logo}" alt="" />` : ''}<div class="pro-titre"${EL(posPro, port, 'r', 'titre')}><b style="font-size:${taille(port ? 50 : 44)}pt">${schoolNameHtml(nomEc)}</b><span>${esc(devise)}</span></div><div class="pro-drap"${EL(posPro, port, 'r', 'drap')}>${dirFlags(dir).slice(0, 1).join('')}Travail<br>Justice<br>Solidarité</div><div class="pro-photo2"${EL(posPro, port, 'r', 'photo')}>${ph ? `<img src="${ph}" alt="" />` : 'Photo'}</div><div class="pro-corps"${EL(posPro, port, 'r', 'corps')}><div class="nom">${esc(e.nom)}</div><div class="fn">${esc(e.fonction || 'Personnel')}</div>${sigle ? `<div class="l"><em>🏛</em>Établissement : ${esc(sigle)}</div>` : ''}<div class="l"><em>📍</em>${esc(ville)}</div><div class="l"><em>🪪</em>N° Professionnel : ${esc(e.matricule)}</div></div>${dir.pro_devbas ? `<div class="pro-devise"${EL(posPro, port, 'r', 'devbas')}>${esc(dir.pro_devbas)}</div>` : ''}<div class="pro-sig2"${EL(posPro, port, 'r', 'sig')}>Signature du Titulaire${sigTit ? `<img src="${sigTit}" alt="" />` : ''}</div></div>`;
-        const verso = `<div class="id-card ${classes}" style="${styleCarte}">${fondV}<div class="pro-v-t"${EL(posPro, port, 'v', 'vt')}><b style="font-size:${taille(port ? 48 : 76)}pt">${schoolNameHtml(nomEc)}</b><span>${esc(dir.pro_titredos || 'Carte Professionnelle')}</span></div><div class="pro-v-l"${EL(posPro, port, 'v', 'vl')}><div><em>📞</em>Tél. : ${esc(dir.telephone || '—')}</div><div><em>✉️</em>E-mail : ${esc(dir.email || '—')}</div><div><em>📍</em>Adresse : ${esc([dir.adresse, dir.ville].filter(Boolean).join(', ') || '—')}</div><div><em>📅</em>Délivrée le : ${delivre}</div><div><em>⏳</em>Expire le : ${expire}</div></div><div class="pro-qr"${EL(posPro, port, 'v', 'qr')}>${qr}Vérifiez cette carte</div><div class="pro-bas"><span${EL(posPro, port, 'v', 'txtbas')}>${esc(txtbas)}</span><span class="dir"${EL(posPro, port, 'v', 'dir')}>Le Directeur<div class="sigdir">${sig ? `<img src="${sig}" alt="" />` : ''}</div>${esc(dir.general || '')}</span></div></div>`;
+        const verso = `<div class="id-card ${classes}" style="${styleCarte}">${fondV}<div class="pro-v-t"${EL(posPro, port, 'v', 'vt')}><b style="font-size:${taille(port ? 48 : 76)}pt">${schoolNameHtml(nomEc)}</b><span>${esc(dir.pro_titredos || 'Carte Professionnelle')}</span></div><div class="pro-v-l"${EL(posPro, port, 'v', 'vl')}><div><em>📞</em>Tél. : ${esc(dir.telephone || '—')}</div><div><em>✉️</em>E-mail : ${esc(dir.email || '—')}</div><div><em>📍</em>Adresse : ${esc([dir.adresse, dir.ville].filter(Boolean).join(', ') || '—')}</div><div><em>📅</em>Délivrée le : ${delivre}</div><div><em>⏳</em>Expire le : ${expire}</div></div><div class="pro-qr"${EL(posPro, port, 'v', 'qr')}>${qr}Vérifiez cette carte</div><div class="pro-bas"><span${EL(posPro, port, 'v', 'txtbas')}>${esc(txtbas)}</span><span class="dir"${EL(posPro, port, 'v', 'dir')}>${titreF('Le Directeur', dir.general)}<div class="sigdir">${sig ? `<img src="${sig}" alt="" />` : ''}</div>${esc(dir.general || '')}</span></div></div>`;
         return `<div class="card-row${port ? ' pro-row' : ''}${cardPicked.has(e.id) ? ' picked' : ''}" data-sid="${e.id}"><label class="card-pick no-print"><input type="checkbox" data-pick="${e.id}" ${cardPicked.has(e.id) ? 'checked' : ''} />Choisir : ${esc(e.nom)} (${esc(e.fonction || 'Personnel')})</label>${recto}${verso}</div>`;
       }).join('') || '<p>Aucun employé enregistré.</p>';
       cardEditorSync();
@@ -6754,7 +6802,7 @@ return r('./index');})();
   function orgaHtml() {
     const o = orgaData(), edit = can('config');
     const f = (path, v) => edit ? `<div class="orga-f" contenteditable="true" data-o="${path}">${esc(v)}</div>` : `<div class="orga-f">${esc(v) || '—'}</div>`;
-    const poste = (p, i) => `<div class="orga-n${i ? '' : ' orga-top'}">${edit ? f('u.' + i + '.role', p.role) : `<strong>${esc(p.role)}</strong>`}${f('u.' + i + '.nom', p.nom)}${edit && i ? `<button type="button" class="btn btn-outline no-print" data-pdel="${esc(p.id)}" style="padding:1px 6px; font-size:.7rem;">Retirer</button>` : ''}</div>`;
+    const poste = (p, i) => `<div class="orga-n${i ? '' : ' orga-top'}">${edit ? f('u.' + i + '.role', titreF(p.role, p.nom)) : `<strong>${esc(titreF(p.role, p.nom))}</strong>`}${f('u.' + i + '.nom', p.nom)}${edit && i ? `<button type="button" class="btn btn-outline no-print" data-pdel="${esc(p.id)}" style="padding:1px 6px; font-size:.7rem;">Retirer</button>` : ''}</div>`;
     return `<div id="orgaBox"><h3 style="text-align:center; margin:18px 0 8px;">🏅 Organigramme de la commission culturelle et sportive</h3>
       ${o.bureau.slice(0, 1).map(poste).join('')}<div class="orga-line"></div><div class="orga-row">${o.bureau.slice(1).map((p, i) => poste(p, i + 1)).join('')}</div>
       ${edit ? '<div class="no-print" style="text-align:center; margin:8px 0;"><button type="button" class="btn btn-outline" id="pAdd">+ Ajouter un poste</button></div>' : ''}<h4 style="text-align:center; margin:12px 0 6px;">Activités</h4>
@@ -7238,6 +7286,36 @@ return r('./index');})();
   });
 
   // ===== Diplômes (préscolaire), satisfecit, gouvernement des élèves =====
+  // ===== Titres au féminin =====
+  function feminize(t) {
+    const FEM = { président: 'présidente', secrétaire: 'secrétaire', directeur: 'directrice', fondateur: 'fondatrice', général: 'générale', adjoint: 'adjointe', trésorier: 'trésorière', chargé: 'chargée', professeur: 'professeure', principal: 'principale', maître: 'maîtresse', chef: 'cheffe', surveillant: 'surveillante', enseignant: 'enseignante', instituteur: 'institutrice', éducateur: 'éducatrice', conseiller: 'conseillère', délégué: 'déléguée', caissier: 'caissière', infirmier: 'infirmière', censeur: 'censeure', proviseur: 'proviseure', intendant: 'intendante', gardien: 'gardienne', employé: 'employée', employeur: 'employeuse', ambassadeur: 'ambassadrice', animateur: 'animatrice', coordinateur: 'coordinatrice' };
+    return String(t || '').replace(/[\p{L}]+/gu, w => { const f = FEM[w.toLowerCase()]; return !f ? w : w[0] === w[0].toUpperCase() ? f[0].toUpperCase() + f.slice(1) : f; }).replace(/^Le(?=\s)/, 'La');
+  }
+  function nomKey(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function femNom(nom) {
+    const n = nomKey(nom); if (!n) return false;
+    if (/^(mme|mlle|madame|mademoiselle)\b/.test(n)) return true;
+    if (/^(m\.|mr\b|monsieur)/.test(n)) return false;
+    const e = (appState.employes || []).find(x => nomKey(x.nom) === n);
+    if (e && e.civilite) return /^(mme|mlle)/i.test(e.civilite);
+    const st = (appState.students || []).find(x => nomKey([x.prenom, x.nomFamille].filter(Boolean).join(' ') || x.nom) === n);
+    return !!st && st.sexe === 'F';
+  }
+  function titreF(titre, nom) { return femNom(nom) ? feminize(titre) : titre; }
+  // Blocs de signature : un titre en gras suivi du nom
+  function fixTitres(root) {
+    root.querySelectorAll('strong').forEach(el => {
+      const base = el.dataset.t0 && el.textContent === el.dataset.t1 ? el.dataset.t0 : el.textContent;
+      if (!/^(Le |La |L['’])/.test(base) || !el.parentElement) return;
+      const span = Array.from(el.parentElement.children).find(c => c.tagName === 'SPAN');
+      if (!span) return;
+      const want = titreF(base, span.textContent);
+      if (el.textContent !== want) { el.dataset.t0 = base; el.dataset.t1 = want; el.textContent = want; }
+    });
+  }
+  new MutationObserver(() => { try { fixTitres(document.body); } catch (e) {} }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  window.addEventListener('beforeprint', () => fixTitres(document.body));
+
   const stuFull = st => [st.prenom, st.nomFamille].filter(Boolean).join(' ') || st.nom || '';
   const initials = t => (String(t).trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('') || '?').toUpperCase();
   const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -7326,6 +7404,8 @@ return r('./index');})();
   const AUTRE_MOTIFS = ['son professionnalisme et la qualité de son travail', 'son assiduité, sa ponctualité et son exemplarité', 'son esprit d\'équipe et son dévouement au service de l\'école'];
   const motifsDe = e => !e || metier(e) === 'prof' ? SAT_MOTIFS : METIERS[metier(e)] ? METIERS[metier(e)][2].concat(AUTRE_MOTIFS[1]) : AUTRE_MOTIFS;
   function satTitle(e, classes) {
+    const femme = /^(mme|mlle)/i.test(e.civilite || '') || (!e.civilite && femNom(e.nom));
+    if (metier(e) !== 'prof' && femme) return feminize(e.fonction || 'Membre du personnel');
     if (metier(e) !== 'prof') return e.fonction || 'Membre du personnel';
     const sec = (classes || []).some(c => { const l = levelOf(c); return l === 'Collège' || l === 'Lycée' || l === 'Secondaire'; });
     const fem = /^(mme|mlle)/i.test(e.civilite || '') || (!e.civilite && /^\s*(mme|mlle|madame|mademoiselle)\b/i.test(e.nom || ''));
@@ -7404,13 +7484,13 @@ return r('./index');})();
         <button type="button" class="btn btn-dark" id="btnGouvAdd">+ Ajouter le poste</button>
         <button type="button" class="btn btn-outline" id="btnGouvClear" style="color:var(--danger);">Vider</button></div>` : '') +
       (list.length ? `<div class="table-wrap"><table><thead><tr><th class="text-center">Rang</th><th>Poste</th><th>Élève</th>${edit ? '<th class="text-center">Ordre</th>' : ''}</tr></thead><tbody>${list.map((g, i) => `<tr data-id="${esc(g.id)}"><td class="text-center">${i + 1}</td>
-        <td>${edit ? `<input type="text" class="gv-titre" value="${esc(g.titre)}" />` : esc(g.titre)}</td>
+        <td>${edit ? `<input type="text" class="gv-titre" value="${esc(g.titre)}" />` : esc(studs.some(x => String(x.id) === String(g.eleveId) && x.sexe === 'F') ? feminize(g.titre) : g.titre)}</td>
         <td>${edit ? `<select class="gv-eleve">${opt(g.eleveId)}</select>` : esc((() => { const s = studs.find(x => String(x.id) === String(g.eleveId)); return s ? stuFull(s) : '—'; })())}</td>
         ${edit ? `<td class="text-center" style="white-space:nowrap;"><button type="button" class="btn btn-outline gv-up" ${i ? '' : 'disabled'}>↑</button> <button type="button" class="btn btn-outline gv-down" ${i < list.length - 1 ? '' : 'disabled'}>↓</button> <button type="button" class="btn btn-outline gv-del" style="color:var(--danger);">✕</button></td>` : ''}</tr>`).join('')}</tbody></table></div>` : '<p style="color:var(--muted);">Aucun poste. Cliquez sur « Charger la structure standard » pour commencer.</p>');
     // organigramme
     const card = (g, top) => {
       const s = studs.find(x => String(x.id) === String(g.eleveId)), ph = s ? photoOf(s) : '', nm = s ? stuFull(s) : '…………………';
-      return `<div class="gv-card ${top ? 'top' : ''}">${ph ? `<img class="gv-ph" src="${ph}" alt="" />` : `<div class="gv-ph">${s ? esc(initials(nm)) : '?'}</div>`}<div class="gv-t">${esc(g.titre)}</div><div class="gv-n">${esc(nm)}</div><div class="gv-c">${s ? esc(s.classe) : ''}</div></div>`;
+      return `<div class="gv-card ${top ? 'top' : ''}">${ph ? `<img class="gv-ph" src="${ph}" alt="" />` : `<div class="gv-ph">${s ? esc(initials(nm)) : '?'}</div>`}<div class="gv-t">${esc(s && s.sexe === 'F' ? feminize(g.titre) : g.titre)}</div><div class="gv-n">${esc(nm)}</div><div class="gv-c">${s ? esc(s.classe) : ''}</div></div>`;
     };
     let rows = '', i = 0; const sizes = [1, 3];
     while (i < list.length) { const n = sizes.length ? sizes.shift() : 4; rows += (i ? '<div class="gv-lines">│</div>' : '') + `<div class="gv-grid">${list.slice(i, i + n).map(g => card(g, i === 0)).join('')}</div>`; i += n; }
@@ -8475,7 +8555,7 @@ return r('./index');})();
       ${[st.pere, st.mere].filter(Boolean).length ? '<p>Parent(s) : <strong>' + esc([st.pere, st.mere].filter(Boolean).join(' & ')) + '</strong></p>' : ''}
       <table><thead><tr><th>Objet</th><th class="r">Montant</th></tr></thead><tbody>${pays.map(p => `<tr><td>${esc(lib(p))}</td><td class="r">${formatGNF(p.montant)}</td></tr>`).join('')}</tbody>
       <tfoot><tr><th>TOTAL PAYÉ</th><th class="r">${formatGNF(total)}</th></tr><tr><td>Reste à payer sur l'année</td><td class="r">${formatGNF(resteTotal(st))}</td></tr></tfoot></table>
-      <div class="sig"><div style="text-align:center"><strong>Le Parent</strong><br><br><br><br>${esc([st.pere, st.mere].filter(Boolean).join(' & ') || '……………………')}</div><div style="text-align:center"><strong>Le Comptable</strong><br>${rcpt.img ? '<img src="' + rcpt.img + '" style="max-height:44px;max-width:150px;" alt="" />' : '<br><br>'}<br>${esc(rcpt.nom || '……………………')}</div></div>
+      <div class="sig"><div style="text-align:center"><strong>Le Parent</strong><br><br><br><br>${esc([st.pere, st.mere].filter(Boolean).join(' & ') || '……………………')}</div><div style="text-align:center"><strong>${titreF('Le Comptable', rcpt.nom)}</strong><br>${rcpt.img ? '<img src="' + rcpt.img + '" style="max-height:44px;max-width:150px;" alt="" />' : '<br><br>'}<br>${esc(rcpt.nom || '……………………')}</div></div>
       <p style="font-size:.74rem;margin-top:14px">Édité le ${fmtDate(new Date().toISOString().slice(0, 10))}</p>
       <script>window.onload=function(){window.print();}<\/script></body></html>`);
     if (natif) {
