@@ -284,7 +284,27 @@
     .pro-bas .dir { text-align: center; color: var(--bas, var(--f2)); font-size: 6pt; font-weight: 800; }
     .pro-bas .sigdir { background: var(--sigd, var(--pill, var(--ivoire-clair))); border-radius: 1.2mm; padding: .4mm 1.6mm; margin: .6mm auto; min-height: 8mm; }
     .pro-bas .dir img { display: block; height: 9mm; max-width: 28mm; object-fit: contain; margin: 0 auto; }
-    /* Options de disposition */
+    .id-card.pro:not(.port) .pro-logo { left: auto; right: 4mm; }
+.id-card.pro:not(.port) .pro-titre { left: 20mm; right: 20mm; }
+.id-card.pro:not(.port) .pro-v-t { left: 20mm; right: 20mm; text-align: center; white-space: normal; }
+.id-card.pro.port .pro-drap { top: 37mm; right: 2mm; }
+.id-head .id-flags:not(.multi) { flex-direction: column; justify-content: center; gap: .5mm; }
+.id-head .id-flags:not(.multi) .fl, .id-head .id-flags:not(.multi) img.fl { height: 4.4mm; width: 6.6mm; }
+.id-mepu, .pro-mepu { font-weight: 800; line-height: 1.3; text-align: left; }
+.id-mepu b, .pro-mepu b { display: block; overflow-wrap: anywhere; }
+.id-mepu { width: 18mm; flex: none; font-size: 4.4pt; }
+.id-head .id-balance { width: 18mm; justify-content: flex-end; }
+.pro-mepu { position: absolute !important; left: 2.4mm; top: 2.4mm; width: 17.6mm; font-size: 4.4pt; color: var(--tit, var(--or)); }
+.id-card.port .id-mepu, .id-card.port .id-head .id-balance { width: 12.5mm; }
+.id-card.port .id-mepu, .id-card.port .pro-mepu { font-size: 3.6pt; }
+.id-card.pro.port .pro-mepu { width: 16.5mm; }
+.id-card.pro:not(.port) .pro-qr { right: 21mm; top: 13mm; }
+.id-head .t > span { letter-spacing: .02em; }
+.id-head .id-mepu { width: 19mm; font-size: 4.2pt; line-height: 1.25; }
+.id-card.port .id-head .id-mepu { width: 13mm; font-size: 3.4pt; }
+.id-head .t > span { white-space: nowrap; letter-spacing: .02em; font-size: 5pt; }
+.id-card.port .id-head .t > span { white-space: normal; }
+/* Options de disposition */
     .id-card.pro.no-logo .pro-logo, .id-card.pro.no-drap .pro-drap, .id-card.pro.no-devise .pro-titre span, .id-card.pro.no-sig .pro-sig2, .id-card.pro.no-decor .pro-bg, .id-card.pro.no-qr .pro-qr { display: none !important; }
     .id-card.pro.phd .pro-photo2 { left: auto; right: 4mm; }
     .id-card.pro.phd .pro-corps { left: 4mm; right: 28mm; }
@@ -305,7 +325,7 @@
     .port .pro-bas > span:first-child { max-width: 28mm; }
     @media print { .card-row.pro-row:nth-child(4n) { break-after: auto; page-break-after: auto; } .card-row.pro-row:nth-child(3n) { break-after: page; page-break-after: always; } }
     .id-card { position: relative; width: 85.6mm; height: 54mm; border-radius: 3.2mm; overflow: hidden; background: var(--card-bg); display: flex; flex-direction: column; font-size: 6.4pt; line-height: 1.25; color: var(--card-txt); box-shadow: 0 2px 10px rgba(7,59,48,.25); border: .3mm solid #0b5d4b; -webkit-print-color-adjust: exact; print-color-adjust: exact; background-image: radial-gradient(circle at 92% 108%, rgba(217,162,27,.14) 0 22mm, transparent 22.5mm), radial-gradient(circle at 100% 100%, rgba(11,93,75,.08) 0 34mm, transparent 34.5mm); }
-    .id-head { display: flex; align-items: center; gap: 2mm; height: 11mm; padding: 0 2.6mm; background: linear-gradient(110deg, var(--card-1), var(--card-2) 70%, var(--card-3)); color: var(--on-card); border-bottom: .7mm solid var(--card-acc); }
+    .id-head { display: flex; align-items: center; gap: 2mm; min-height: 13mm; flex: none; padding: .5mm 2mm; background: linear-gradient(110deg, var(--card-1), var(--card-2) 70%, var(--card-3)); color: var(--on-card); border-bottom: .7mm solid var(--card-acc); }
     .id-head img { height: 8mm; width: 8mm; object-fit: contain; background: #fff; border-radius: 50%; padding: .4mm; }
     .id-head .id-side { display: flex; align-items: center; gap: 1mm; flex: none; }
     .id-head .id-flags { justify-content: flex-end; }
@@ -317,7 +337,8 @@
     .id-head .t b.two { font-size: 7.2pt; white-space: normal; line-height: 1.12; overflow: visible; }
     .id-head .t b.long { font-size: 7pt; white-space: normal; line-height: 1.12; overflow: visible; }
     .id-head .t b.vlong { font-size: 6.2pt; white-space: normal; line-height: 1.12; overflow: visible; }
-    .id-head .t span { font-size: 5.6pt; letter-spacing: .18em; color: var(--sub, #f6d98a); font-weight: 700; }
+    .id-head .t > span { display: block; overflow-wrap: anywhere; }
+.id-head .t span { font-size: 5.6pt; letter-spacing: .18em; color: var(--sub, #f6d98a); font-weight: 700; }
     .id-body { display: flex; gap: 2.4mm; padding: 2mm 2.6mm 0; flex: 1; min-height: 0; }
     .id-phwrap { position: relative; width: 22mm; height: 28mm; flex-shrink: 0; }
     .id-sig { position: absolute; left: 50%; bottom: -7.3mm; transform: translateX(-50%); width: 27mm; height: 10mm; object-fit: contain; object-position: center bottom; z-index: 3; pointer-events: none; }
@@ -329,7 +350,7 @@
     .id-info .r i { font-style: normal; font-size: 5.2pt; text-transform: uppercase; letter-spacing: .05em; color: #5f766f; font-weight: 700; }
     .id-info .r b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .id-foot { display: flex; justify-content: space-between; gap: 2mm; margin-top: 1.2mm; padding: 1mm 2.6mm; background: var(--cardfoot-bg); color: var(--cardfoot-on); font-size: 5.6pt; font-weight: 600; }
-    .id-foot span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .id-foot span { white-space: normal; overflow-wrap: anywhere; min-width: 0; line-height: 1.15; }
     .id-back-body { display: flex; gap: 2.6mm; padding: 2mm 2.6mm 0; flex: 1; min-height: 0; }
     .id-rules { flex: 1; min-width: 0; }
     .id-rules h4 { font-size: 6.2pt; color: var(--card-ink); text-transform: uppercase; letter-spacing: .08em; border-bottom: .25mm solid var(--card-acc); margin-bottom: .8mm; padding-bottom: .4mm; }
@@ -341,12 +362,11 @@
     /* Carte scolaire : options de disposition */
     .id-card:not(.pro) .id-info, .id-card:not(.pro) .id-rules { font-size: calc(6.4pt * var(--ech, 1)); }
     .id-card.phd .id-body { flex-direction: row-reverse; }
-    .id-card.no-flags .id-flags, .id-card.no-logo .id-head .id-side:first-child { visibility: hidden; }
+    .id-card.no-flags .id-flags, .id-card.no-logo .id-head .id-logo { visibility: hidden; }
     .id-card.no-sig .id-sig, .id-card.no-qr .id-qr svg, .id-card.no-qr .id-qr small { display: none; }
     .id-card.port { width: 54mm; height: 85.6mm; }
     .id-card.port .id-head { height: auto; min-height: 12mm; padding: 1.2mm 1.6mm; gap: 1mm; }
-    .id-card.port .id-head .id-side { width: auto !important; }
-    .id-card.port .id-head img { height: 7mm; width: 7mm; }
+        .id-card.port .id-head img { height: 7mm; width: 7mm; }
     .id-card.port .id-head .id-flags .fl, .id-card.port .id-head .id-flags img.fl { width: 5mm; height: 3.4mm; }
     .id-card.port .id-head .t b, .id-card.port .id-head .t b.two, .id-card.port .id-head .t b.long, .id-card.port .id-head .t b.vlong { font-size: 6pt; white-space: normal; line-height: 1.1; overflow: visible; }
     .id-card.port .id-head .t span { font-size: 4.6pt; letter-spacing: .1em; }
@@ -6155,8 +6175,10 @@ return r('./index');})();
     const list = (sel.value ? appState.students.filter(x => x.classe === sel.value) : appState.students).filter(x => !q || (String(x.nom) + ' ' + String(x.matricule)).toLowerCase().includes(q)).slice().sort((a, b) => String(a.classe).localeCompare(String(b.classe)) || String(a.nom).localeCompare(String(b.nom)));
     const logo = dir.logo ? `<img src="${dir.logo}" alt="" />` : '';
     const flagList = dirFlags(dir), multi = flagList.length >= 3, sideW = Math.max(logo ? 8 : 0, multi ? 12.6 : flagList.length * 8.8);
-    const headL = sideW ? `<div class="id-side" style="width:${sideW}mm">${logo}</div>` : '', headR = sideW ? `<div class="id-side id-flags${multi ? ' multi' : ''}" style="width:${sideW}mm">${flagList.join('')}</div>` : '';
+    const headL = sideW ? `<div class="id-side id-logo" style="width:${sideW}mm">${logo}</div>` : '', headR = sideW ? `<div class="id-side id-flags${multi ? ' multi' : ''}" style="width:${sideW}mm">${flagList.join('')}</div>` : '';
     const contact = [dir.telephone ? 'Tél : ' + dir.telephone : '', dir.email].filter(Boolean).join(' • ');
+    const mepu = `<b>${esc(dir.mepu || 'MEPU-A')}</b>` + [['IRE', dir.ire], ['DCE', dir.dce], ['DSEE', dir.dsee]].map(([k, v]) => `<b>${k} : ${esc(v || '……')}</b>`).join('');
+    const rectoL = `<div class="id-mepu">${mepu}</div>`, rectoR = `<div class="id-side id-logo id-balance">${logo}</div>`;
     // Réglages de la carte scolaire (couleurs et disposition)
     const hexOk = x => /^#[0-9a-f]{6}$/i.test(x || ''), VARS = { h1: '--card-1', h2: '--card-2', h3: '--card-3', on: '--on-card', sub: '--sub', acc: '--card-acc', ink: '--card-ink', bg: '--card-bg', txt: '--card-txt', fbg: '--cardfoot-bg', fon: '--cardfoot-on' };
     const scoStyle = Object.entries(VARS).filter(([k]) => hexOk(dir['sco_' + k])).map(([k, v]) => `${v}:${dir['sco_' + k]}`).concat(`--ech:${['0.9', '1', '1.1', '1.2'].includes(dir.sco_ech) ? dir.sco_ech : 1}`).join(';');
@@ -6185,8 +6207,8 @@ return r('./index');})();
         const sigTit = sigData(sigNameKey(e.nom)) || (e.userId ? sigData('u_' + e.userId) : ''), delivre = dir.pro_delivre ? frDate(dir.pro_delivre) : new Date().toLocaleDateString('fr-FR'), expire = dir.pro_expire ? frDate(dir.pro_expire) : fv, sigle = dir.pro_sigle || '', txtbas = (dir.pro_txtbas || 'Cette carte reste la propriété de l\'établissement. En cas de perte, veuillez la retourner à (ECOLE).').replace('(ECOLE)', sigle || 'l\'établissement');
         const fond = `<svg class="pro-bg" viewBox="0 0 856 540" preserveAspectRatio="none"><defs><linearGradient id="gd${esc(e.id)}" x1="0" x2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--or) 55%,#000)"/><stop offset=".5" style="stop-color:color-mix(in srgb,var(--or) 55%,#fff)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--or) 80%,#000)"/></linearGradient></defs><path d="M640 0 H856 V300 C790 220 760 120 640 0Z" fill="url(#gd${esc(e.id)})"/><path d="M0 330 C120 470 260 520 420 540 H0Z" fill="url(#gd${esc(e.id)})"/><path d="M540 540 C700 470 800 400 856 390 V540Z" fill="url(#gd${esc(e.id)})"/></svg>`;
         const fondV = `<svg class="pro-bg" viewBox="0 0 856 540" preserveAspectRatio="none"><defs><linearGradient id="gv${esc(e.id)}" x1="0" x2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--or) 80%,#000)"/><stop offset=".45" style="stop-color:color-mix(in srgb,var(--or) 55%,#fff)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--or) 60%,#000)"/></linearGradient></defs><path d="M0 370 H600 C700 370 770 345 856 335 V540 H0Z" fill="url(#gv${esc(e.id)})"/><path d="M0 0 H856 V8 H0Z" fill="#c9a227" opacity=".0"/></svg>`;
-        const recto = `<div class="id-card ${classes}" style="${styleCarte}">${fond}${logo ? `<img class="pro-logo"${EL(posPro, port, 'r', 'logo')} src="${dir.logo}" alt="" />` : ''}<div class="pro-titre"${EL(posPro, port, 'r', 'titre')}><b style="font-size:${taille(port ? 50 : 44)}pt">${schoolNameHtml(nomEc)}</b><span>${esc(devise)}</span></div><div class="pro-drap"${EL(posPro, port, 'r', 'drap')}>${dirFlags(dir).slice(0, 1).join('')}Travail<br>Justice<br>Solidarité</div><div class="pro-photo2"${EL(posPro, port, 'r', 'photo')}>${ph ? `<img src="${ph}" alt="" />` : 'Photo'}</div><div class="pro-corps"${EL(posPro, port, 'r', 'corps')}><div class="nom">${esc(e.nom)}</div><div class="fn">${esc(e.fonction || 'Personnel')}</div>${sigle ? `<div class="l"><em>🏛</em>Établissement : ${esc(sigle)}</div>` : ''}<div class="l"><em>📍</em>${esc(ville)}</div><div class="l"><em>🪪</em>N° Professionnel : ${esc(e.matricule)}</div></div>${dir.pro_devbas ? `<div class="pro-devise"${EL(posPro, port, 'r', 'devbas')}>${esc(dir.pro_devbas)}</div>` : ''}<div class="pro-sig2"${EL(posPro, port, 'r', 'sig')}>Signature du Titulaire${sigTit ? `<img src="${sigTit}" alt="" />` : ''}</div></div>`;
-        const verso = `<div class="id-card ${classes}" style="${styleCarte}">${fondV}<div class="pro-v-t"${EL(posPro, port, 'v', 'vt')}><b style="font-size:${taille(port ? 48 : 76)}pt">${schoolNameHtml(nomEc)}</b><span>${esc(dir.pro_titredos || 'Carte Professionnelle')}</span></div><div class="pro-v-l"${EL(posPro, port, 'v', 'vl')}><div><em>📞</em>Tél. : ${esc(dir.telephone || '—')}</div><div><em>✉️</em>E-mail : ${esc(dir.email || '—')}</div><div><em>📍</em>Adresse : ${esc([dir.adresse, dir.ville].filter(Boolean).join(', ') || '—')}</div><div><em>📅</em>Délivrée le : ${delivre}</div><div><em>⏳</em>Expire le : ${expire}</div></div><div class="pro-qr"${EL(posPro, port, 'v', 'qr')}>${qr}Vérifiez cette carte</div><div class="pro-bas"><span${EL(posPro, port, 'v', 'txtbas')}>${esc(txtbas)}</span><span class="dir"${EL(posPro, port, 'v', 'dir')}>${titreF('Le Directeur', dir.general)}<div class="sigdir">${sig ? `<img src="${sig}" alt="" />` : ''}</div>${esc(dir.general || '')}</span></div></div>`;
+        const recto = `<div class="id-card ${classes}" style="${styleCarte}">${fond}${logo ? `<img class="pro-logo"${EL(posPro, port, 'r', 'logo')} src="${dir.logo}" alt="" />` : ''}<div class="pro-mepu">${mepu}</div><div class="pro-titre"${EL(posPro, port, 'r', 'titre')}><b style="font-size:${taille(port ? 50 : 44)}pt">${schoolNameHtml(nomEc)}</b><span>${esc(devise)}</span></div><div class="pro-photo2"${EL(posPro, port, 'r', 'photo')}>${ph ? `<img src="${ph}" alt="" />` : 'Photo'}</div><div class="pro-corps"${EL(posPro, port, 'r', 'corps')}><div class="nom">${esc(e.nom)}</div><div class="fn">${esc(e.fonction || 'Personnel')}</div>${sigle ? `<div class="l"><em>🏛</em>Établissement : ${esc(sigle)}</div>` : ''}<div class="l"><em>📍</em>${esc(ville)}</div><div class="l"><em>🪪</em>N° Professionnel : ${esc(e.matricule)}</div></div>${dir.pro_devbas ? `<div class="pro-devise"${EL(posPro, port, 'r', 'devbas')}>${esc(dir.pro_devbas)}</div>` : ''}<div class="pro-sig2"${EL(posPro, port, 'r', 'sig')}>Signature du Titulaire${sigTit ? `<img src="${sigTit}" alt="" />` : ''}</div></div>`;
+        const verso = `<div class="id-card ${classes}" style="${styleCarte}">${fondV}<div class="pro-drap"${EL(posPro, port, 'v', 'drap')}>${dirFlags(dir).slice(0, 2).join('')}Travail<br>Justice<br>Solidarité</div><div class="pro-v-t"${EL(posPro, port, 'v', 'vt')}><span>${esc(dir.pro_titredos || 'Carte Professionnelle')}</span></div><div class="pro-v-l"${EL(posPro, port, 'v', 'vl')}><div><em>📞</em>Tél. : ${esc(dir.telephone || '—')}</div><div><em>✉️</em>E-mail : ${esc(dir.email || '—')}</div><div><em>📍</em>Adresse : ${esc([dir.adresse, dir.ville].filter(Boolean).join(', ') || '—')}</div><div><em>📅</em>Délivrée le : ${delivre}</div><div><em>⏳</em>Expire le : ${expire}</div></div><div class="pro-qr"${EL(posPro, port, 'v', 'qr')}>${qr}Vérifiez cette carte</div><div class="pro-bas"><span${EL(posPro, port, 'v', 'txtbas')}>${esc(txtbas)}</span><span class="dir"${EL(posPro, port, 'v', 'dir')}>${titreF('Le Directeur', dir.general)}<div class="sigdir">${sig ? `<img src="${sig}" alt="" />` : ''}</div>${esc(dir.general || '')}</span></div></div>`;
         return `<div class="card-row${port ? ' pro-row' : ''}${cardPicked.has(e.id) ? ' picked' : ''}" data-sid="${e.id}"><label class="card-pick no-print"><input type="checkbox" data-pick="${e.id}" ${cardPicked.has(e.id) ? 'checked' : ''} />Choisir : ${esc(e.nom)} (${esc(e.fonction || 'Personnel')})</label>${recto}${verso}</div>`;
       }).join('') || '<p>Aucun employé enregistré.</p>';
       cardEditorSync();
@@ -6197,7 +6219,7 @@ return r('./index');})();
       const qr = qrSvg(`${schoolName()}|${st.matricule}|${name}|${st.classe}|${validite}`);
       const row = (l, v) => `<div class="r"><i>${l}</i><b>${esc(v || '—')}</b></div>`;
       const recto = `<div class="${scoCls}" style="${scoStyle}">
-        <div class="id-head"${EL(posSco, scoPort, 'r', 'head')}>${headL}<div class="t"><b><span class="school-name">GROUPE SCOLAIRE EXCELLENCE</span></b><span>${dir.sco_soustitre ? esc(dir.sco_soustitre) : `CARTE SCOLAIRE &bull; ${START_YEAR}-${START_YEAR + 1}`}</span></div>${headR}</div>
+        <div class="id-head"${EL(posSco, scoPort, 'r', 'head')}>${rectoL}<div class="t"><b><span class="school-name">GROUPE SCOLAIRE EXCELLENCE</span></b><span>${dir.sco_soustitre ? esc(dir.sco_soustitre) : `CARTE SCOLAIRE &bull; <span style="white-space:nowrap">${START_YEAR}-${START_YEAR + 1}</span>`}</span></div>${rectoR}</div>
         <div class="id-body">
           <div class="id-phwrap"${EL(posSco, scoPort, 'r', 'photo')}><div class="id-photo">${ph ? `<img src="${ph}" alt="" />` : 'Photo'}</div>${sigData('general') || sigData(sigNameKey(dir.general)) ? `<img class="id-sig" src="${sigData(sigNameKey(dir.general)) || sigData('general')}" alt="" />` : ''}</div>
           <div class="id-info"${EL(posSco, scoPort, 'r', 'info')}>
@@ -6209,7 +6231,7 @@ return r('./index');})();
         <div class="id-foot"${EL(posSco, scoPort, 'r', 'foot')}><span>Directeur Général : ${esc(dir.general || '—')}</span><span>${esc(dir.telephone ? 'Tél : ' + dir.telephone : '')}</span></div>
       </div>`;
       const verso = `<div class="${scoCls}" style="${scoStyle}">
-        <div class="id-head"${EL(posSco, scoPort, 'v', 'head')}>${headL}<div class="t"><b><span class="school-name">GROUPE SCOLAIRE EXCELLENCE</span></b><span>RÈGLEMENT &bull; VALIDITÉ</span></div>${headR}</div>
+        <div class="id-head"${EL(posSco, scoPort, 'v', 'head')}>${headL}<div class="t"><span>RÈGLEMENT &bull; VALIDITÉ</span></div>${headR}</div>
         <div class="id-back-body">
           <div class="id-rules"${EL(posSco, scoPort, 'v', 'rules')}><h4>Règlement de la carte</h4><ol>${rules.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
           <div class="id-qr"${EL(posSco, scoPort, 'v', 'qr')}>${qr}<small>Scanner pour vérifier</small><div class="id-valid">Valable jusqu'au ${fv}</div></div>
@@ -6244,11 +6266,9 @@ return r('./index');})();
     if (!cardPicked.size) return alert('Cochez 1 ou 2 élèves à imprimer.');
     document.querySelectorAll('#cardsGrid .card-row').forEach(r => r.classList.toggle('picked', cardPicked.has(isNaN(Number(r.dataset.sid)) ? r.dataset.sid : Number(r.dataset.sid))));
     document.body.classList.add('cards-sel');
-    const done = () => { document.body.classList.remove('cards-sel'); window.removeEventListener('afterprint', done); };
-    window.addEventListener('afterprint', done);
     window.print();
   });
-  document.getElementById('btnPrintCards').addEventListener('click', () => window.print());
+  document.getElementById('btnPrintCards').addEventListener('click', () => { document.body.classList.remove('cards-sel'); window.print(); });
 
   // ===== Import d'élèves (Excel / CSV) =====
   const IMP_KEYS = { matricule: ['matricule', 'mat'], prenom: ['prenom', 'prenoms'], nom: ['nom', 'nomdefamille', 'nomfamille'], sexe: ['sexe', 'genre'], classe: ['classe'], naissance: ['datedenaissance', 'datenaissance', 'naissance'], lieu: ['lieudenaissance', 'lieunaissance', 'lieu'], pere: ['pere', 'nomdupere'], mere: ['mere', 'nomdelamere'], adresse: ['adresse'], contact: ['contact', 'contactparents', 'contactdesparents', 'telephone', 'tel'] };
