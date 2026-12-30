@@ -1789,6 +1789,7 @@
         </div>
       </div>
       <div id="eAffectBox" class="hidden"><label>Matières et classes tenues par l'enseignant (classe et matière)</label><div id="eAffectList" class="check-list"></div></div>
+      <div id="eVoirToutBox" class="hidden" style="margin-top:8px;"><label style="display:flex; gap:8px; align-items:center; text-transform:none;"><input type="checkbox" id="eVoirTout" style="width:auto; flex:none;" /><span id="eVoirToutLbl"></span></label></div>
       <div id="eElevesBox" class="hidden"><label>Élève(s) rattaché(s)</label><div id="eElevesList" class="check-list"></div></div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;">
         <button type="button" class="btn btn-primary" id="btnEditValidate">Valider le compte</button>
@@ -4268,9 +4269,18 @@ return r('./index');})();
   function hasPeriodData(student, pid) {
     return !!(student.periodes && student.periodes[pid] && Object.keys(student.periodes[pid]).length);
   }
+  // Classes dont la personne est le maître ou le professeur principal (nom saisi sur la classe)
+  function classesTitulaire(u) {
+    const cle = v => nomKey(v).replace(/^(m\.|mr|mme|mlle|monsieur|madame|mademoiselle)\s+/, '');
+    const n = cle(u && u.nom);
+    return !n || u.role !== 'PROF' ? [] : appState.classes.filter(c => cle(c.titulaire) === n).map(c => c.nom);
+  }
+  // Autorisation individuelle : toutes les matières de sa propre classe
+  const voitToutClasse = classe => !!(currentUser && currentUser.voirTout) && classesTitulaire(currentUser).includes(classe);
+  function voitMatiere(classe, subId) { return !isScopedTeacher() || isAssigned(classe, subId) || voitToutClasse(classe); }
   function teacherClasses() {
     if (!currentUser || currentUser.role !== 'PROF') return null;
-    return [...new Set((currentUser.affect || []).map(a => a.classe))];
+    return [...new Set((currentUser.affect || []).map(a => a.classe).concat(currentUser.voirTout ? classesTitulaire(currentUser) : []))];
   }
 
   function classStudents() {
@@ -5260,6 +5270,13 @@ return r('./index');})();
       + `<p style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Période : ${pid !== 'AN' ? esc(periodLabel()) : 'moyenne annuelle'} • trait rouge = moyenne (50 %)</p>`;
   }
 
+  // Enseignant sans autorisation « toutes les matières » : moyenne sur ses seules matières
+  function profMoy(st) {
+    const cyc = classCycle(st.classe) || appState.cycle;
+    let total = 0, coefs = 0;
+    (appState.subjects[st.classe] || []).forEach(x => { if (!voitMatiere(st.classe, x.id)) return; const c = Number(x.coef) || 1; total += getSubjectNote(st, x.id, cyc).moy * c; coefs += c; });
+    return coefs ? total / coefs : 0;
+  }
   function renderDash() {
     const cycle = appState.cycle;
     const bareme = cycle === 'PRIMAIRE' ? 10 : 20;
@@ -5274,11 +5291,11 @@ return r('./index');})();
       { const _lg = (appState.direction || {}).logo; document.getElementById('dashHero').innerHTML = `<div style="display:flex;align-items:center;">${_lg ? `<img class="dash-logo" src="${_lg}" alt="" />` : ''}<div><h2>${hi}, ${esc((currentUser && currentUser.nom) || '')}</h2><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p><span class="dash-chip">Classe ${esc(appState.classe)}</span><span class="dash-chip">${esc(periodLabel())}</span><span class="dash-chip">Barème /${bareme}</span></div></div><div style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;"><div style="font-weight:800; letter-spacing:.05em; opacity:.95;">${esc(schoolName())}</div><div class="dash-clock" id="dashClock">${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</div></div>`; } }
     document.getElementById('dashFinBlock').classList.toggle('hidden', !showFin);
 
-    { const all = (can('config') || can('users') || can('fin_view') || can('bulletin_all')) ? appState.students : visibleStudents();
+    { const all = isScopedTeacher() ? appState.students.filter(x => (teacherClasses() || []).includes(x.classe)) : (can('config') || can('users') || can('fin_view') || can('bulletin_all')) ? appState.students : visibleStudents();
       const cnt = {}; all.forEach(st => { const l = levelOf(st.classe); (cnt[l] = cnt[l] || []).push(st); });
       const card = (lab, arr) => `<div class="kpi"><div class="kpi-label">${lab}</div><div class="kpi-value">${arr.length}</div><div class="kpi-sub">${arr.filter(x => x.sexe === 'F').length} filles • ${arr.filter(x => x.sexe !== 'F').length} garçons</div></div>`;
       document.getElementById('dashLevels').innerHTML = card('Total des élèves', all) + ['Préscolaire', 'Primaire', 'Collège', 'Lycée', 'Secondaire'].filter(l => (l !== 'Secondaire' && l !== 'Préscolaire') || cnt[l]).map(l => card(l, cnt[l] || [])).join(''); }
-    const data = students.map(s => ({ s, moy: computeStudentBulletin(s).moyGen }));
+    const data = students.map(s => ({ s, moy: isScopedTeacher() ? profMoy(s) : computeStudentBulletin(s).moyGen }));
     const n = data.length;
     const kpis = document.getElementById('dashKpis');
     if (!n) {
@@ -5307,7 +5324,7 @@ return r('./index');})();
     kpis.innerHTML = kp.map(k => `<div class="kpi ${k.c || ''}"><div class="kpi-ic">${k.i || ''}</div><div class="kpi-label">${k.l}</div><div class="kpi-value">${k.v}</div><div class="kpi-sub">${k.s}</div></div>`).join('');
 
     // Moyenne par matière
-    const subs = appState.subjects[appState.classe] || [];
+    const subs = (appState.subjects[appState.classe] || []).filter(x => voitMatiere(appState.classe, x.id));
     document.getElementById('dashSubjects').innerHTML = subs.length ? svgColumns(subs.map(sub => {
       const m = students.reduce((a, st) => a + getSubjectNote(st, sub.id, cycle).moy, 0) / n;
       return { label: sub.nom, sub: 'coef ' + sub.coef, bars: [{ v: m, max: bareme, color: chartCol(m / bareme * 100), text: fmt(m), name: 'Moyenne /' + bareme }] };
@@ -5428,6 +5445,10 @@ return r('./index');})();
     document.getElementById('eAffectList').innerHTML = affectListHtml(u.affect);
     document.getElementById('eElevesList').innerHTML = elevesListHtml(u.eleves);
     toggleBoxes('eRole', 'eAffectBox', 'eElevesBox');
+    { const tit = classesTitulaire(u);
+      document.getElementById('eVoirToutBox').classList.toggle('hidden', !tit.length);
+      document.getElementById('eVoirTout').checked = !!u.voirTout;
+      document.getElementById('eVoirToutLbl').textContent = 'Autoriser à voir toutes les matières de sa classe (' + tit.join(', ') + ')'; }
     { const emp = appState.employes.find(x => x.userId === u.id) || {};
       document.getElementById('eTel').value = u.tel || emp.tel || '';
       document.getElementById('eTypePaie').value = u.typePaie || emp.type || 'HORAIRE';
@@ -5464,6 +5485,7 @@ return r('./index');})();
       if (acc.error) return alert(acc.error);
       if (u.statut === 'attente' && statut === 'actif' && role === 'PROF' && !(parseFloat(document.getElementById('eTaux').value) > 0)) return alert(document.getElementById('eTypePaie').value === 'MENSUEL' ? "Indiquez le salaire mensuel fixe de l'enseignant avant de valider le compte." : "Indiquez le taux horaire de l'enseignant avant de valider le compte.");
       Object.assign(u, { nom, role, affect: acc.affect, eleves: acc.eleves, statut, expireLe: document.getElementById('eExpire').value || '' });
+      u.voirTout = document.getElementById('eVoirTout').checked && classesTitulaire(u).length > 0;
       if (role === 'PROF') {
         Object.assign(u, { tel: document.getElementById('eTel').value.trim(), typePaie: document.getElementById('eTypePaie').value, tauxHoraire: parseFloat(document.getElementById('eTaux').value) || 0, cotisation: parseFloat(document.getElementById('eCot').value) || 0, tontine: parseFloat(document.getElementById('eTon').value) || 0 });
         syncEmployeeFromUser(u);
@@ -8250,9 +8272,9 @@ return r('./index');})();
   addTableTools('#recouvArea', true);
 
   function renderTopLevels() {
-    const pool = (can('config') || can('users') || can('fin_view')) ? appState.students : visibleStudents();
+    const pool = isScopedTeacher() ? appState.students.filter(x => (teacherClasses() || []).includes(x.classe)) : (can('config') || can('users') || can('fin_view')) ? appState.students : visibleStudents();
     const groups = {};
-    pool.forEach(st => { const b = computeStudentBulletin(st); if (b.totalCoef > 0 && b.moyGen > 0) (groups[levelOf(st.classe)] = groups[levelOf(st.classe)] || []).push({ st, m: b.moyGen, bar: classCycle(st.classe) === 'PRIMAIRE' ? 10 : 20 }); });
+    pool.forEach(st => { const b = isScopedTeacher() ? { totalCoef: 1, moyGen: profMoy(st) } : computeStudentBulletin(st); if (b.totalCoef > 0 && b.moyGen > 0) (groups[levelOf(st.classe)] = groups[levelOf(st.classe)] || []).push({ st, m: b.moyGen, bar: classCycle(st.classe) === 'PRIMAIRE' ? 10 : 20 }); });
     const html = ['Préscolaire', 'Primaire', 'Collège', 'Lycée', 'Secondaire'].filter(l => groups[l]).map(l =>
       `<p style="margin:10px 0 4px; font-size:0.78rem; font-weight:800; color:var(--primary); text-transform:uppercase;">${l}</p>` +
       groups[l].sort((a, b) => b.m - a.m).slice(0, 3).map((d, i) => `<div class="rank-row"><span><strong>${i + 1}.</strong> ${esc(d.st.nom)} <small style="color:var(--muted)">${esc(d.st.classe)}</small></span><span class="badge badge-ok">${fmt(d.m)} / ${d.bar}</span></div>`).join('')).join('');
